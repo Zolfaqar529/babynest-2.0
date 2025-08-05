@@ -1,0 +1,273 @@
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Slider } from "@/components/ui/slider";
+import { 
+  Heart, 
+  Moon, 
+  Activity, 
+  Scale, 
+  Smile,
+  Frown,
+  Meh,
+  Check,
+  ArrowLeft
+} from "lucide-react";
+
+interface TrackingData {
+  mood: number;
+  energy: number;
+  sleep: number;
+  symptoms: string[];
+  weight: string;
+  exercise: string;
+  notes: string;
+}
+
+interface DailyTrackingProps {
+  onBack: () => void;
+  onSave: (data: TrackingData) => void;
+}
+
+export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
+  const [trackingData, setTrackingData] = useState<TrackingData>({
+    mood: 5,
+    energy: 5,
+    sleep: 7,
+    symptoms: [],
+    weight: "",
+    exercise: "",
+    notes: ""
+  });
+
+  const commonSymptoms = [
+    "Kvalme", "Hovedpine", "Træthed", "Rygsmerter", 
+    "Hævede fødder", "Heartburn", "Forstoppelse", "Søvnløshed",
+    "Kramper", "Svimmelhed", "Åndedrætsbesvær", "Hyppig vandladning"
+  ];
+
+  const handleSymptomToggle = (symptom: string) => {
+    setTrackingData(prev => ({
+      ...prev,
+      symptoms: prev.symptoms.includes(symptom)
+        ? prev.symptoms.filter(s => s !== symptom)
+        : [...prev.symptoms, symptom]
+    }));
+  };
+
+  const getMoodIcon = (mood: number) => {
+    if (mood <= 3) return <Frown className="w-6 h-6 text-destructive" />;
+    if (mood <= 7) return <Meh className="w-6 h-6 text-warning" />;
+    return <Smile className="w-6 h-6 text-success" />;
+  };
+
+  const getMoodLabel = (mood: number) => {
+    if (mood <= 3) return "Dårligt";
+    if (mood <= 7) return "Okay";
+    return "Godt";
+  };
+
+  const handleSave = () => {
+    onSave(trackingData);
+    // Show success toast
+    alert("Dine data er gemt! 📊");
+    onBack();
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4">
+      <div className="max-w-2xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="flex items-center space-x-4 mb-6">
+          <Button variant="ghost" size="sm" onClick={onBack}>
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Tilbage
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold">Daglig tracking</h1>
+            <p className="text-muted-foreground">Registrer hvordan du har det i dag</p>
+          </div>
+        </div>
+
+        {/* Mood */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Heart className="w-5 h-5 mr-2 text-primary" />
+              Humør
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Meget dårligt</span>
+              <span className="text-sm text-muted-foreground">Fantastisk</span>
+            </div>
+            <Slider
+              value={[trackingData.mood]}
+              onValueChange={([value]) => setTrackingData(prev => ({ ...prev, mood: value }))}
+              max={10}
+              min={1}
+              step={1}
+              className="w-full"
+            />
+            <div className="flex items-center justify-center space-x-2">
+              {getMoodIcon(trackingData.mood)}
+              <span className="font-medium">{getMoodLabel(trackingData.mood)} ({trackingData.mood}/10)</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Energy */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Activity className="w-5 h-5 mr-2 text-success" />
+              Energiniveau
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Meget træt</span>
+              <span className="text-sm text-muted-foreground">Fuld af energi</span>
+            </div>
+            <Slider
+              value={[trackingData.energy]}
+              onValueChange={([value]) => setTrackingData(prev => ({ ...prev, energy: value }))}
+              max={10}
+              min={1}
+              step={1}
+              className="w-full"
+            />
+            <div className="text-center">
+              <span className="font-medium">{trackingData.energy}/10</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Sleep */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Moon className="w-5 h-5 mr-2 text-accent" />
+              Søvn i nat
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="sleep">Antal timer</Label>
+              <Slider
+                value={[trackingData.sleep]}
+                onValueChange={([value]) => setTrackingData(prev => ({ ...prev, sleep: value }))}
+                max={12}
+                min={1}
+                step={0.5}
+                className="w-full"
+              />
+              <div className="text-center">
+                <span className="font-medium">{trackingData.sleep} timer</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Symptoms */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Symptomer i dag</CardTitle>
+            <p className="text-sm text-muted-foreground">Vælg alle der passer</p>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+              {commonSymptoms.map((symptom, index) => (
+                <Badge
+                  key={index}
+                  variant={trackingData.symptoms.includes(symptom) ? "default" : "outline"}
+                  className="cursor-pointer text-center py-2 px-3 hover:bg-primary hover:text-primary-foreground transition-all"
+                  onClick={() => handleSymptomToggle(symptom)}
+                >
+                  {trackingData.symptoms.includes(symptom) && (
+                    <Check className="w-3 h-3 mr-1" />
+                  )}
+                  {symptom}
+                </Badge>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Weight & Exercise */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Scale className="w-5 h-5 mr-2 text-warning" />
+                Vægt
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <Label htmlFor="weight">Vægt i kg (valgfrit)</Label>
+                <Input
+                  id="weight"
+                  type="number"
+                  placeholder="68.5"
+                  value={trackingData.weight}
+                  onChange={(e) => setTrackingData(prev => ({ ...prev, weight: e.target.value }))}
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Activity className="w-5 h-5 mr-2 text-success" />
+                Motion
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <Label htmlFor="exercise">Aktivitet i dag</Label>
+                <Input
+                  id="exercise"
+                  placeholder="Gåtur 30 min"
+                  value={trackingData.exercise}
+                  onChange={(e) => setTrackingData(prev => ({ ...prev, exercise: e.target.value }))}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Notes */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Dagbog</CardTitle>
+            <p className="text-sm text-muted-foreground">Hvordan har din dag været?</p>
+          </CardHeader>
+          <CardContent>
+            <Textarea
+              placeholder="Skriv dine tanker og oplevelser fra i dag..."
+              value={trackingData.notes}
+              onChange={(e) => setTrackingData(prev => ({ ...prev, notes: e.target.value }))}
+              rows={4}
+            />
+          </CardContent>
+        </Card>
+
+        {/* Save button */}
+        <Button 
+          onClick={handleSave}
+          className="w-full bg-gradient-to-r from-primary to-primary-glow hover:opacity-90 text-lg py-6"
+        >
+          <Check className="w-5 h-5 mr-2" />
+          Gem dagens data
+        </Button>
+      </div>
+    </div>
+  );
+}
