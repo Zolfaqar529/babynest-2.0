@@ -125,48 +125,30 @@ export default function WeeklyBabyDisplay({
             <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-primary-glow/20 to-primary/10 rounded-3xl blur-2xl animate-soft-glow" />
             
             <div className="relative flex flex-col items-center space-y-6 p-8 bg-card/40 backdrop-blur-sm rounded-3xl border border-primary/10">
-              {/* Baby or fruit illustration with enhanced animations */}
-              {shouldShowBabyIllustration() ? (
+              {/* Fruit illustration with enhanced animations */}
+              {getFruitImage() ? (
                 <div className="relative">
                   {/* Enhanced breathing glow */}
                   <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-primary-glow/30 rounded-full blur-xl animate-baby-breathe" />
                   <img 
-                    src={getBabyIllustration()} 
-                    alt={`Baby udvikling uge ${currentWeek}`}
-                    className="relative w-44 h-44 md:w-56 md:h-56 object-contain drop-shadow-2xl animate-baby-breathe hover:scale-105 transition-transform duration-500 max-w-[90%] max-h-[90%]"
-                    style={{ filter: 'drop-shadow(0 0 20px rgba(var(--primary), 0.3))' }}
-                  />
-                </div>
-              ) : getFruitImage() ? (
-                <div className="relative">
-                  {/* Additional glow behind fruit image */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/30 to-primary-glow/40 rounded-full blur-lg animate-pulse" />
-                  <img 
                     src={getFruitImage()} 
                     alt={babySize}
-                    className="relative w-24 h-24 md:w-32 md:h-32 object-contain drop-shadow-2xl animate-baby-breathe hover:scale-110 transition-transform duration-300"
+                    className="relative w-44 h-44 md:w-56 md:h-56 object-contain drop-shadow-2xl animate-baby-breathe hover:scale-105 transition-transform duration-500 max-w-[90%] max-h-[90%]"
+                    style={{ filter: 'drop-shadow(0 0 20px rgba(var(--primary), 0.3))' }}
                   />
                 </div>
               ) : (
                 <div className="relative">
                   <div className="absolute inset-0 bg-gradient-to-r from-primary/30 to-primary-glow/40 rounded-full blur-lg animate-pulse" />
-                  <Apple className="relative w-24 h-24 md:w-32 md:h-32 text-primary drop-shadow-2xl animate-baby-breathe hover:scale-110 transition-transform duration-300" />
+                  <Apple className="relative w-44 h-44 md:w-56 md:h-56 text-primary drop-shadow-2xl animate-baby-breathe hover:scale-105 transition-transform duration-300" />
                 </div>
               )}
               
               <div className="text-center space-y-2">
-                {shouldShowBabyIllustration() ? (
-                  <p className="text-mobile-lg font-medium text-primary">
-                    Se din babys udvikling denne uge! 👶
-                  </p>
-                ) : (
-                  <>
-                    <p className="font-medium text-muted-foreground">Din baby er nu på størrelse med</p>
-                    <p className="text-3xl md:text-4xl font-bold text-primary bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
-                      {babySize}
-                    </p>
-                  </>
-                )}
+                <p className="font-medium text-muted-foreground">Din baby er nu på størrelse med</p>
+                <p className="text-3xl md:text-4xl font-bold text-primary bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
+                  {babySize}
+                </p>
               </div>
 
               {/* Development description */}
