@@ -94,6 +94,7 @@ interface WeeklyBabyDisplayProps {
   currentWeek: number;
   daysLeft: number;
   babySize: string;
+  onNavigate?: (page: string) => void;
 }
 
 // Map weeks to development stages
@@ -108,7 +109,8 @@ export default function WeeklyBabyDisplay({
   userProfile, 
   currentWeek, 
   daysLeft, 
-  babySize 
+  babySize,
+  onNavigate
 }: WeeklyBabyDisplayProps) {
   const [weekData, setWeekData] = useState<any>(null);
 
@@ -170,7 +172,10 @@ export default function WeeklyBabyDisplay({
 
       {/* Open button */}
       <div className="absolute bottom-4 right-4 z-10">
-        <button className="bg-white/90 backdrop-blur-sm rounded-full px-6 py-2 shadow-gentle hover:bg-white transition-colors duration-200 flex items-center gap-2">
+        <button 
+          onClick={() => onNavigate?.("baby-detail")}
+          className="bg-white/90 backdrop-blur-sm rounded-full px-6 py-2 shadow-gentle hover:bg-white transition-colors duration-200 flex items-center gap-2"
+        >
           <span className="text-sm font-medium text-warm-text">Åbn</span>
           <svg className="w-4 h-4 text-warm-text" fill="currentColor" viewBox="0 0 20 20">
             <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />

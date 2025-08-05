@@ -5,6 +5,7 @@ import DailyTracking from "@/components/DailyTracking";
 import AIChat from "@/components/AIChat";
 import DataHistory from "@/components/DataHistory";
 import BabyDevelopment from "@/components/BabyDevelopment";
+import BabyDevelopmentDetail from "@/components/BabyDevelopmentDetail";
 import Wellbeing from "@/components/Wellbeing";
 import Profile from "@/components/Profile";
 import BottomTabNavigation from "@/components/BottomTabNavigation";
@@ -183,6 +184,13 @@ const Index = () => {
         />
       );
     
+    case "baby-detail":
+      return (
+        <BabyDevelopmentDetail 
+          userProfile={userProfile}
+          onBack={() => handleTabChange("dashboard")}
+        />
+      );
     
     default:
       return (

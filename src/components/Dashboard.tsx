@@ -235,6 +235,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
             currentWeek={currentWeek}
             daysLeft={daysLeft}
             babySize={babySize}
+            onNavigate={onNavigate}
           />
         </div>
 
