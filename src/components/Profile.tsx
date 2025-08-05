@@ -66,7 +66,7 @@ export default function Profile({ userProfile, onBack, onProfileUpdate }: Profil
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4">
+    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-28">
       <div className="max-w-2xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center space-x-4">
