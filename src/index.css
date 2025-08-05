@@ -235,6 +235,10 @@
   animation: soft-glow 4s ease-in-out infinite;
 }
 
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
 /* Enhanced Nordic card styling with modern warm aesthetic */
 .nordic-card {
   @apply bg-gradient-to-br from-card to-card/95 backdrop-blur-sm rounded-3xl border border-border/40 shadow-soft hover:shadow-gentle transition-all duration-300 p-6;

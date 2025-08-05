@@ -103,69 +103,94 @@ export default function BabyDevelopmentDetail({
     if (currentWeek <= 8) {
       return (
         <div className="flex items-center justify-center">
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 100 100" className="animate-baby-breathe">
+          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-baby-breathe">
             <defs>
               <radialGradient id="seedGradient" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.8" />
                 <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.2" />
               </radialGradient>
             </defs>
-            <circle cx="50" cy="50" r="8" fill="url(#seedGradient)" className="animate-pulse" />
-            <circle cx="50" cy="50" r="12" fill="none" stroke="hsl(var(--primary))" strokeWidth="1" opacity="0.4" className="animate-ping" />
-          </svg>
-        </div>
-      );
-    } else if (currentWeek <= 16) {
-      return (
-        <div className="flex items-center justify-center">
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 100 100" className="animate-baby-breathe">
-            <defs>
-              <linearGradient id="sproutGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="hsl(var(--success))" />
-                <stop offset="100%" stopColor="hsl(var(--primary))" />
-              </linearGradient>
-            </defs>
-            <circle cx="50" cy="70" r="6" fill="hsl(var(--primary))" opacity="0.8" />
-            <path d="M50 70 Q45 50 40 35 Q45 30 50 35 Q55 30 60 35 Q55 50 50 70" 
-                  fill="url(#sproutGradient)" opacity="0.9" className="animate-float" />
-            <circle cx="50" cy="50" r="20" fill="none" stroke="hsl(var(--primary))" strokeWidth="1" opacity="0.2" className="animate-pulse" />
-          </svg>
-        </div>
-      );
-    } else if (currentWeek <= 28) {
-      return (
-        <div className="flex items-center justify-center">
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 100 100" className="animate-baby-breathe">
-            <defs>
-              <radialGradient id="growthGradient" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.9" />
-                <stop offset="70%" stopColor="hsl(var(--accent))" stopOpacity="0.6" />
-                <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.2" />
-              </radialGradient>
-            </defs>
-            <ellipse cx="50" cy="55" rx="20" ry="25" fill="url(#growthGradient)" className="animate-gentle-pulse" />
-            <circle cx="45" cy="45" r="3" fill="hsl(var(--foreground))" opacity="0.6" />
-            <circle cx="55" cy="45" r="3" fill="hsl(var(--foreground))" opacity="0.6" />
-            <circle cx="50" cy="50" r="35" fill="none" stroke="hsl(var(--primary))" strokeWidth="1" opacity="0.15" className="animate-pulse" />
+            <circle cx="100" cy="100" r="16" fill="url(#seedGradient)" className="animate-pulse" />
+            <circle cx="100" cy="100" r="24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" opacity="0.4" className="animate-ping" />
           </svg>
         </div>
       );
     } else {
+      // Detailed 3D floating baby visualization
       return (
         <div className="flex items-center justify-center">
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 100 100" className="animate-baby-breathe">
+          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-baby-breathe">
             <defs>
-              <radialGradient id="babyGradient" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="1" />
-                <stop offset="50%" stopColor="hsl(var(--accent))" stopOpacity="0.8" />
-                <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.3" />
+              <radialGradient id="babyBodyGradient" cx="40%" cy="30%" r="70%">
+                <stop offset="0%" stopColor="hsl(var(--primary) / 0.9)" />
+                <stop offset="40%" stopColor="hsl(var(--primary) / 0.7)" />
+                <stop offset="80%" stopColor="hsl(var(--primary) / 0.4)" />
+                <stop offset="100%" stopColor="hsl(var(--primary) / 0.2)" />
               </radialGradient>
+              <radialGradient id="babyHeadGradient" cx="35%" cy="25%" r="65%">
+                <stop offset="0%" stopColor="hsl(var(--primary) / 0.95)" />
+                <stop offset="60%" stopColor="hsl(var(--primary) / 0.75)" />
+                <stop offset="100%" stopColor="hsl(var(--primary) / 0.3)" />
+              </radialGradient>
+              <radialGradient id="limbGradient" cx="30%" cy="20%" r="80%">
+                <stop offset="0%" stopColor="hsl(var(--primary) / 0.85)" />
+                <stop offset="70%" stopColor="hsl(var(--primary) / 0.6)" />
+                <stop offset="100%" stopColor="hsl(var(--primary) / 0.25)" />
+              </radialGradient>
+              <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                <feMerge> 
+                  <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
             </defs>
-            <ellipse cx="50" cy="60" rx="25" ry="35" fill="url(#babyGradient)" className="animate-gentle-pulse" />
-            <circle cx="42" cy="45" r="2" fill="hsl(var(--foreground))" />
-            <circle cx="58" cy="45" r="2" fill="hsl(var(--foreground))" />
-            <path d="M45 55 Q50 58 55 55" stroke="hsl(var(--foreground))" strokeWidth="1" fill="none" opacity="0.7" />
-            <circle cx="50" cy="50" r="45" fill="none" stroke="hsl(var(--primary))" strokeWidth="1" opacity="0.1" className="animate-pulse" />
+            
+            {/* Amniotic fluid effect */}
+            <circle cx="100" cy="100" r="90" fill="hsl(var(--primary) / 0.08)" className="animate-pulse" />
+            <circle cx="100" cy="100" r="75" fill="none" stroke="hsl(var(--primary) / 0.15)" strokeWidth="1" className="animate-ping" />
+            
+            {/* Baby body - positioned in fetal position */}
+            <g transform="translate(100,110) rotate(-15)" filter="url(#softGlow)" className="animate-float">
+              
+              {/* Main body/torso */}
+              <ellipse cx="0" cy="0" rx="22" ry="35" fill="url(#babyBodyGradient)" />
+              
+              {/* Head */}
+              <ellipse cx="-2" cy="-45" rx="18" ry="20" fill="url(#babyHeadGradient)" />
+              
+              {/* Arms */}
+              <ellipse cx="-25" cy="-15" rx="8" ry="20" fill="url(#limbGradient)" transform="rotate(-20)" />
+              <ellipse cx="20" cy="-10" rx="8" ry="18" fill="url(#limbGradient)" transform="rotate(25)" />
+              
+              {/* Legs (bent in fetal position) */}
+              <ellipse cx="-18" cy="25" rx="10" ry="22" fill="url(#limbGradient)" transform="rotate(-35)" />
+              <ellipse cx="15" cy="30" rx="10" ry="20" fill="url(#limbGradient)" transform="rotate(30)" />
+              
+              {/* Hands/feet details */}
+              <ellipse cx="-35" cy="0" rx="4" ry="6" fill="url(#limbGradient)" transform="rotate(-45)" />
+              <ellipse cx="32" cy="5" rx="4" ry="6" fill="url(#limbGradient)" transform="rotate(60)" />
+              <ellipse cx="-35" cy="45" rx="5" ry="7" fill="url(#limbGradient)" transform="rotate(-60)" />
+              <ellipse cx="32" cy="50" rx="5" ry="7" fill="url(#limbGradient)" transform="rotate(45)" />
+              
+              {/* Facial features (subtle) */}
+              <circle cx="-7" cy="-50" r="1.5" fill="hsl(var(--foreground) / 0.4)" />
+              <circle cx="3" cy="-50" r="1.5" fill="hsl(var(--foreground) / 0.4)" />
+              <ellipse cx="-2" cy="-45" rx="0.8" ry="1.2" fill="hsl(var(--foreground) / 0.3)" />
+              
+              {/* Umbilical cord suggestion */}
+              <path d="M5 15 Q15 25 25 40 Q35 55 45 70" 
+                    stroke="hsl(var(--primary) / 0.3)" 
+                    strokeWidth="2" 
+                    fill="none" 
+                    className="animate-pulse" />
+            </g>
+            
+            {/* Floating particles/bubbles effect */}
+            <circle cx="60" cy="60" r="1.5" fill="hsl(var(--primary) / 0.3)" className="animate-ping" style={{animationDelay: "0s"}} />
+            <circle cx="140" cy="80" r="1" fill="hsl(var(--primary) / 0.4)" className="animate-ping" style={{animationDelay: "1s"}} />
+            <circle cx="80" cy="140" r="1.2" fill="hsl(var(--primary) / 0.25)" className="animate-ping" style={{animationDelay: "2s"}} />
+            <circle cx="150" cy="130" r="0.8" fill="hsl(var(--primary) / 0.35)" className="animate-ping" style={{animationDelay: "1.5s"}} />
           </svg>
         </div>
       );
