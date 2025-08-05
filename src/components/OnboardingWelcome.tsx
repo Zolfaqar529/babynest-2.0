@@ -29,8 +29,8 @@ export default function OnboardingWelcome({ onUserChoice, onLoginRequest, onTest
           {/* App Logo with Heart Icon */}
           <div className="text-center space-y-6">
             <div className="animate-float">
-              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-pink-400 to-pink-500 flex items-center justify-center shadow-warm">
-                <Heart className="w-10 h-10 text-white fill-white" />
+              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-primary to-primary-glow flex items-center justify-center shadow-warm">
+                <Heart className="w-10 h-10 text-primary-foreground fill-primary-foreground" />
               </div>
               <h1 className="text-4xl font-playfair font-bold text-foreground tracking-tight">
                 BabyNest<span className="text-primary">+</span>
@@ -53,13 +53,13 @@ export default function OnboardingWelcome({ onUserChoice, onLoginRequest, onTest
               <Button
                 variant="default"
                 size="lg"
-                className={`w-full h-16 text-left justify-start gap-4 text-lg font-medium bg-gradient-to-r from-pink-400 to-pink-500 hover:from-pink-500 hover:to-pink-600 text-white ${
-                  selectedChoice === 'expecting' ? 'ring-2 ring-pink-300 scale-105' : ''
+                className={`w-full h-16 text-left justify-start gap-4 text-lg font-medium ${
+                  selectedChoice === 'expecting' ? 'ring-2 ring-primary/50 scale-105' : ''
                 }`}
                 onClick={() => handleChoiceSelect('expecting')}
               >
                 <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                  <Smile className="w-5 h-5 text-white" />
+                  <Smile className="w-5 h-5 text-primary-foreground" />
                 </div>
                 <span>JEG VENTER BARN</span>
               </Button>
@@ -68,13 +68,13 @@ export default function OnboardingWelcome({ onUserChoice, onLoginRequest, onTest
               <Button
                 variant="outline"
                 size="lg" 
-                className={`w-full h-16 text-left justify-start gap-4 text-lg font-medium border-2 border-foreground/20 bg-background/80 hover:bg-muted/50 ${
+                className={`w-full h-16 text-left justify-start gap-4 text-lg font-medium ${
                   selectedChoice === 'hasChild' ? 'ring-2 ring-primary/50 scale-105' : ''
                 }`}
                 onClick={() => handleChoiceSelect('hasChild')}
               >
-                <div className="w-10 h-10 rounded-full bg-pink-100 flex items-center justify-center">
-                  <Heart className="w-5 h-5 text-pink-500" />
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Heart className="w-5 h-5 text-primary" />
                 </div>
                 <span>JEG HAR ET BARN</span>
               </Button>
