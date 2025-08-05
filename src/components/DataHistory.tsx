@@ -12,7 +12,8 @@ import {
   Trash2,
   Smile,
   Frown,
-  Meh
+  Meh,
+  Brain
 } from "lucide-react";
 
 interface TrackingData {
@@ -32,9 +33,12 @@ interface DataHistoryProps {
 
 export default function DataHistory({ onBack }: DataHistoryProps) {
   const [historyData, setHistoryData] = useState<TrackingData[]>([]);
+  const [wellbeingHistory, setWellbeingHistory] = useState<any[]>([]);
 
   useEffect(() => {
     const savedHistory = localStorage.getItem("mammatracker_history");
+    const savedWellbeing = localStorage.getItem("mammatracker_wellbeing");
+    
     if (savedHistory) {
       const data = JSON.parse(savedHistory);
       // Sort by date descending (newest first)
@@ -42,6 +46,14 @@ export default function DataHistory({ onBack }: DataHistoryProps) {
         new Date(b.date).getTime() - new Date(a.date).getTime()
       );
       setHistoryData(sortedData);
+    }
+    
+    if (savedWellbeing) {
+      const data = JSON.parse(savedWellbeing);
+      const sortedData = data.sort((a: any, b: any) => 
+        new Date(b.date).getTime() - new Date(a.date).getTime()
+      );
+      setWellbeingHistory(sortedData);
     }
   }, []);
 
@@ -96,7 +108,7 @@ export default function DataHistory({ onBack }: DataHistoryProps) {
         </div>
 
         {/* History list */}
-        {historyData.length === 0 ? (
+        {historyData.length === 0 && wellbeingHistory.length === 0 ? (
           <Card>
             <CardContent className="p-12 text-center">
               <Calendar className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
@@ -111,12 +123,16 @@ export default function DataHistory({ onBack }: DataHistoryProps) {
           </Card>
         ) : (
           <div className="space-y-4">
+            {/* Tracking Data */}
             {historyData.map((entry, index) => (
-              <Card key={entry.date} className="overflow-hidden">
+              <Card key={`tracking-${entry.date}`} className="overflow-hidden">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <CardTitle className="text-lg">{formatDate(entry.date)}</CardTitle>
+                      <CardTitle className="text-lg flex items-center">
+                        <Activity className="w-5 h-5 mr-2 text-primary" />
+                        Daglig tracking - {formatDate(entry.date)}
+                      </CardTitle>
                       <p className="text-sm text-muted-foreground">{getDaysAgo(entry.date)}</p>
                     </div>
                     <Button
@@ -196,6 +212,104 @@ export default function DataHistory({ onBack }: DataHistoryProps) {
                       <p className="font-medium mb-1">Noter:</p>
                       <p className="text-muted-foreground bg-muted/30 p-3 rounded-lg">
                         {entry.notes}
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+
+            {/* Wellbeing Data */}
+            {wellbeingHistory.map((entry, index) => (
+              <Card key={`wellbeing-${entry.date}`} className="overflow-hidden border-success/20">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="text-lg flex items-center">
+                        <Heart className="w-5 h-5 mr-2 text-success" />
+                        Mit velbefindende - {formatDate(entry.date)}
+                      </CardTitle>
+                      <p className="text-sm text-muted-foreground">{getDaysAgo(entry.date)}</p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        const newHistory = wellbeingHistory.filter((_, i) => i !== index);
+                        setWellbeingHistory(newHistory);
+                        localStorage.setItem("mammatracker_wellbeing", JSON.stringify(newHistory));
+                      }}
+                      className="text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardHeader>
+                
+                <CardContent className="space-y-4">
+                  {/* Physical symptoms */}
+                  {entry.physicalSymptoms && entry.physicalSymptoms.length > 0 && (
+                    <div>
+                      <p className="font-medium mb-2 flex items-center">
+                        <Heart className="w-4 h-4 mr-1 text-primary" />
+                        Kropsfornemmelser:
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {entry.physicalSymptoms.map((symptom: string, idx: number) => (
+                          <Badge key={idx} variant="outline" className="border-primary/20 text-primary">
+                            {symptom}
+                          </Badge>
+                        ))}
+                      </div>
+                      {entry.otherPhysical && (
+                        <p className="text-sm text-muted-foreground mt-2 italic">
+                          Andet: {entry.otherPhysical}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Emotional state */}
+                  {entry.emotionalState && entry.emotionalState.length > 0 && (
+                    <div>
+                      <p className="font-medium mb-2 flex items-center">
+                        <Brain className="w-4 h-4 mr-1 text-accent" />
+                        Følelsesmæssigt:
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {entry.emotionalState.map((emotion: string, idx: number) => (
+                          <Badge key={idx} variant="outline" className="border-accent/20 text-accent">
+                            {emotion}
+                          </Badge>
+                        ))}
+                      </div>
+                      {entry.otherEmotional && (
+                        <p className="text-sm text-muted-foreground mt-2 italic">
+                          Andet: {entry.otherEmotional}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Comment */}
+                  {entry.comment && (
+                    <div>
+                      <p className="font-medium mb-1">Dine tanker:</p>
+                      <p className="text-muted-foreground bg-muted/30 p-3 rounded-lg">
+                        {entry.comment}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* AI Response */}
+                  {entry.aiResponse && (
+                    <div className="p-3 bg-gradient-to-r from-success/5 to-accent/5 rounded-lg border border-success/20">
+                      <p className="font-medium mb-1 text-success flex items-center">
+                        <Heart className="w-4 h-4 mr-1" />
+                        AI Rådgiver:
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {entry.aiResponse}
                       </p>
                     </div>
                   )}

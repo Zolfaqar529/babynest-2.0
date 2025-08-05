@@ -124,6 +124,13 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
       action: () => onNavigate("tracking")
     },
     { 
+      title: "Mit velbefindende", 
+      description: "Hvordan har du det i dag?",
+      icon: Heart,
+      color: "bg-success",
+      action: () => onNavigate("wellbeing")
+    },
+    { 
       title: "Baby udvikling", 
       description: "Se din babys udvikling",
       icon: Baby,
@@ -134,14 +141,14 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
       title: "AI Rådgiver", 
       description: "Stil spørgsmål om graviditet",
       icon: MessageCircle,
-      color: "bg-success",
+      color: "bg-warning",
       action: () => onNavigate("chat")
     },
     { 
       title: "Mine data", 
       description: "Se historik og indsigter",
       icon: TrendingUp,
-      color: "bg-warning",
+      color: "bg-secondary",
       action: () => onNavigate("insights")
     }
   ];
@@ -245,8 +252,16 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           ))}
         </div>
 
-        {/* Quick add button */}
-        <div className="fixed bottom-6 right-6">
+        {/* Bottom navigation */}
+        <div className="fixed bottom-6 left-6 right-6 flex justify-center space-x-4">
+          <Button 
+            size="lg"
+            className="flex-1 max-w-48 bg-gradient-to-r from-success to-accent text-white shadow-xl hover:shadow-2xl"
+            onClick={() => onNavigate("wellbeing")}
+          >
+            <Heart className="w-5 h-5 mr-2" />
+            Mit velbefindende
+          </Button>
           <Button 
             size="lg"
             className="rounded-full w-16 h-16 bg-gradient-to-r from-primary to-primary-glow shadow-xl hover:shadow-2xl"

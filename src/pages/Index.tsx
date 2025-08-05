@@ -5,6 +5,7 @@ import DailyTracking from "@/components/DailyTracking";
 import AIChat from "@/components/AIChat";
 import DataHistory from "@/components/DataHistory";
 import BabyDevelopment from "@/components/BabyDevelopment";
+import Wellbeing from "@/components/Wellbeing";
 
 interface UserProfile {
   motherName: string;
@@ -113,6 +114,13 @@ const Index = () => {
     case "insights":
       return (
         <DataHistory 
+          onBack={() => navigateToPage("dashboard")} 
+        />
+      );
+    
+    case "wellbeing":
+      return (
+        <Wellbeing 
           onBack={() => navigateToPage("dashboard")} 
         />
       );
