@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import Onboarding from "@/components/Onboarding";
+import OnboardingWelcome from "@/components/OnboardingWelcome";
 import Dashboard from "@/components/Dashboard";
 import DailyTracking from "@/components/DailyTracking";
 import AIChat from "@/components/AIChat";
@@ -112,7 +113,16 @@ const Index = () => {
   }
 
   if (!userProfile) {
-    return <Onboarding onComplete={handleOnboardingComplete} />;
+    return <OnboardingWelcome 
+      onUserChoice={(choice) => {
+        // Handle user choice logic here
+        setCurrentPage("onboarding");
+      }}
+      onLoginRequest={() => {
+        // Handle login request
+        console.log("Login requested");
+      }}
+    />;
   }
 
   // Main tab pages show bottom navigation
