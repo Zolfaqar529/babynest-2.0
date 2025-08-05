@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import DailyReport from "./DailyReport";
 import { 
   ArrowLeft,
   Heart,
@@ -106,6 +107,15 @@ export default function DataHistory({ onBack }: DataHistoryProps) {
             </p>
           </div>
         </div>
+
+        {/* Daily Report Component */}
+        <DailyReport userProfile={{
+          motherName: "Sara",
+          expectedDate: "2024-12-15",
+          babyName: "Luna",
+          babyGender: "pige",
+          isPostpartum: false
+        }} />
 
         {/* History list */}
         {historyData.length === 0 && wellbeingHistory.length === 0 ? (

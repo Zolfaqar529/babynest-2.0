@@ -144,7 +144,7 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
     return fruitSizes[currentWeek] || "frugt";
   };
 
-  const getBabyVisualization = () => {
+  const getBabyVisualization = (size = 200) => {
     // Scale fruit size proportionally with pregnancy week
     const minSize = 120;
     const maxSize = 200;

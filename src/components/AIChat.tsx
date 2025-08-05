@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { AIService, UserContext, DailyData } from "@/lib/aiService";
+import { GPTService } from "@/lib/gptService";
 import { 
   MessageCircle, 
   Send, 
@@ -81,9 +82,9 @@ export default function AIChat({ onBack, userProfile }: AIChatProps) {
     setInputText("");
     setIsTyping(true);
 
-    // Simulate AI response
-    setTimeout(() => {
-      const aiResponse = generateAIResponse(text);
+    // Generate AI response
+    setTimeout(async () => {
+      const aiResponse = await generateAIResponse(text);
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
         text: aiResponse,
@@ -93,10 +94,31 @@ export default function AIChat({ onBack, userProfile }: AIChatProps) {
       
       setMessages(prev => [...prev, aiMessage]);
       setIsTyping(false);
+      
+      // Save chat messages for daily report
+      const chatHistory = JSON.parse(localStorage.getItem("babynest_chat") || "[]");
+      chatHistory.push(userMessage, aiMessage);
+      localStorage.setItem("babynest_chat", JSON.stringify(chatHistory));
     }, 1500);
   };
 
-  const generateAIResponse = (question: string): string => {
+  const generateAIResponse = async (question: string): Promise<string> => {
+    const pregnancyWeek = AIService.calculatePregnancyWeek(userProfile.expectedDate, userProfile.isPostpartum);
+    
+    // Try advanced GPT response first
+    try {
+      const gptResponse = await GPTService.generateContextualResponse(
+        question,
+        { ...userProfile, pregnancyWeek },
+        recentData,
+        messages.slice(-5).map(m => m.text) // Last 5 messages for context
+      );
+      return gptResponse;
+    } catch (error) {
+      console.error('GPT service failed, falling back to basic AI:', error);
+    }
+
+    // Fallback to existing logic
     const lowerQuestion = question.toLowerCase();
     
     // Check for emotional support questions
