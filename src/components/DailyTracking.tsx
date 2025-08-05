@@ -121,17 +121,17 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
         </div>
 
         {/* Mood */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Heart className="w-5 h-5 mr-2 text-primary" />
-              Humør
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <div className="nordic-card">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <Heart className="w-5 h-5 text-primary" />
+            </div>
+            <h3 className="text-lg font-playfair font-medium text-foreground">Humør</h3>
+          </div>
+          <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Meget dårligt</span>
-              <span className="text-sm text-muted-foreground">Fantastisk</span>
+              <span className="text-sm text-muted-foreground font-light">Meget dårligt</span>
+              <span className="text-sm text-muted-foreground font-light">Fantastisk</span>
             </div>
             <Slider
               value={[trackingData.mood]}
@@ -141,12 +141,12 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
               step={1}
               className="w-full"
             />
-            <div className="flex items-center justify-center space-x-2">
+            <div className="flex items-center justify-center space-x-3 p-4 rounded-2xl bg-muted/30">
               {getMoodIcon(trackingData.mood)}
               <span className="font-medium">{getMoodLabel(trackingData.mood)} ({trackingData.mood}/10)</span>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Energy */}
         <Card>

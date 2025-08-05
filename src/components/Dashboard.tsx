@@ -196,82 +196,80 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 p-4 pb-20">
+      <div className="max-w-md mx-auto space-y-8">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex-1 text-center">
-            <h1 className="text-3xl font-bold mb-2">Hej {userProfile.motherName}! 👋</h1>
-            <p className="text-muted-foreground">
-              Velkommen tilbage til BeeNest+
+        <div className="flex items-center justify-between mb-10">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-playfair font-medium text-foreground">BeeNest+</h1>
+            <p className="text-muted-foreground font-light">
+              {userProfile.motherName ? `Hej ${userProfile.motherName}` : "Velkommen til dit trygge rum"}
             </p>
           </div>
           <div className="flex-shrink-0">
             <Avatar 
-              className="w-16 h-16 cursor-pointer ring-2 ring-primary/20 hover:ring-primary/40 transition-all duration-200"
+              className="w-14 h-14 cursor-pointer ring-2 ring-primary/30 hover:ring-primary/60 transition-all duration-300 hover:scale-105 shadow-warm"
               onClick={() => onNavigate("profile")}
             >
               <AvatarImage src={userProfile.profileImage} alt="Profilbillede" />
-              <AvatarFallback className="bg-primary/10 text-lg">
+              <AvatarFallback className="bg-primary/10 text-lg font-medium">
                 {userProfile.motherName ? userProfile.motherName.charAt(0).toUpperCase() : <User className="w-6 h-6" />}
               </AvatarFallback>
             </Avatar>
           </div>
         </div>
 
-        {/* Enhanced weekly display */}
-        <WeeklyBabyDisplay 
-          userProfile={userProfile}
-          currentWeek={currentWeek}
-          daysLeft={daysLeft}
-          babySize={babySize}
-        />
+        {/* Weekly Baby Display */}
+        <div className="nordic-card bg-gradient-to-br from-card to-primary/5 animate-soft-glow">
+          <WeeklyBabyDisplay 
+            userProfile={userProfile}
+            currentWeek={currentWeek}
+            daysLeft={daysLeft}
+            babySize={babySize}
+          />
+        </div>
 
         {/* Today's stats */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Calendar className="w-5 h-5 mr-2" />
-              I dag
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {todayStats.map((stat, index) => (
-                <div key={index} className="text-center p-4 bg-gradient-to-br from-card to-card/80 rounded-xl border border-primary/10 shadow-sm hover:shadow-md transition-all duration-200">
-                  <div className="w-10 h-10 mx-auto mb-3 bg-primary/10 rounded-full flex items-center justify-center">
-                    <stat.icon className="w-5 h-5 text-primary" />
-                  </div>
-                  <p className="text-xl font-bold mb-1">{stat.value}</p>
-                  <p className="text-xs text-muted-foreground font-medium">{stat.label}</p>
-                </div>
-              ))}
+        <div className="nordic-card">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
+              <Calendar className="w-5 h-5 text-accent-foreground" />
             </div>
-          </CardContent>
-        </Card>
+            <h2 className="text-xl font-playfair font-medium text-foreground">I dag</h2>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {todayStats.map((stat, index) => (
+              <div key={index} className="text-center p-4 bg-gradient-to-br from-muted/30 to-muted/10 rounded-2xl border border-border/20 hover:shadow-gentle transition-all duration-300 hover:scale-105">
+                <div className="w-10 h-10 mx-auto mb-3 bg-primary/15 rounded-full flex items-center justify-center">
+                  <stat.icon className="w-4 h-4 text-primary" />
+                </div>
+                <p className="text-lg font-semibold mb-1">{stat.value}</p>
+                <p className="text-xs text-muted-foreground font-medium">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
 
         {/* Quick actions */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {quickActions.map((action, index) => (
-            <Card 
-              key={index} 
-              className="cursor-pointer transition-all duration-200 hover:shadow-lg hover:scale-105"
-              onClick={action.action}
-            >
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-4">
-                  <div className={`w-12 h-12 ${action.color} rounded-full flex items-center justify-center`}>
-                    <action.icon className="w-6 h-6 text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-lg">{action.title}</h3>
-                    <p className="text-sm text-muted-foreground">{action.description}</p>
-                  </div>
-                  <Plus className="w-5 h-5 text-muted-foreground" />
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="grid grid-cols-2 gap-6">
+          <button
+            onClick={() => onNavigate("wellbeing")}
+            className="nordic-card hover:scale-105 transition-all duration-300 text-center py-8 group"
+          >
+            <div className="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center mx-auto mb-3 group-hover:bg-accent/30 transition-colors">
+              <Heart className="w-6 h-6 text-accent-foreground/70" />
+            </div>
+            <p className="text-sm font-medium text-foreground">Mit velbefindende</p>
+          </button>
+          <button
+            onClick={() => onNavigate("insights")}
+            className="nordic-card hover:scale-105 transition-all duration-300 text-center py-8 group"
+          >
+            <div className="w-12 h-12 rounded-full bg-secondary/30 flex items-center justify-center mx-auto mb-3 group-hover:bg-secondary/40 transition-colors">
+              <TrendingUp className="w-6 h-6 text-secondary-foreground/70" />
+            </div>
+            <p className="text-sm font-medium text-foreground">Mine data</p>
+          </button>
         </div>
 
         {/* Quick access button */}
