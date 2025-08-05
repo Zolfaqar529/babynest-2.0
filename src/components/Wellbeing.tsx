@@ -49,7 +49,7 @@ export default function Wellbeing({ onBack }: WellbeingProps) {
   // Load today's data if it exists
   useEffect(() => {
     const today = new Date().toISOString().split('T')[0];
-    const savedWellbeing = localStorage.getItem("mammatracker_wellbeing");
+    const savedWellbeing = localStorage.getItem("beenest_wellbeing") || localStorage.getItem("mammatracker_wellbeing");
     
     if (savedWellbeing) {
       const wellbeingHistory = JSON.parse(savedWellbeing);
@@ -124,7 +124,7 @@ export default function Wellbeing({ onBack }: WellbeingProps) {
     };
 
     // Save to localStorage
-    const savedWellbeing = localStorage.getItem("mammatracker_wellbeing");
+    const savedWellbeing = localStorage.getItem("beenest_wellbeing") || localStorage.getItem("mammatracker_wellbeing");
     let wellbeingHistory: WellbeingData[] = savedWellbeing ? JSON.parse(savedWellbeing) : [];
     
     // Update or add today's entry
@@ -135,7 +135,7 @@ export default function Wellbeing({ onBack }: WellbeingProps) {
       wellbeingHistory.push(wellbeingData);
     }
     
-    localStorage.setItem("mammatracker_wellbeing", JSON.stringify(wellbeingHistory));
+    localStorage.setItem("beenest_wellbeing", JSON.stringify(wellbeingHistory));
     
     setAiResponse(response);
     setShowAiResponse(true);

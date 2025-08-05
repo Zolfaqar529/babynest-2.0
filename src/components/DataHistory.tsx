@@ -36,8 +36,8 @@ export default function DataHistory({ onBack }: DataHistoryProps) {
   const [wellbeingHistory, setWellbeingHistory] = useState<any[]>([]);
 
   useEffect(() => {
-    const savedHistory = localStorage.getItem("mammatracker_history");
-    const savedWellbeing = localStorage.getItem("mammatracker_wellbeing");
+    const savedHistory = localStorage.getItem("beenest_history") || localStorage.getItem("mammatracker_history");
+    const savedWellbeing = localStorage.getItem("beenest_wellbeing") || localStorage.getItem("mammatracker_wellbeing");
     
     if (savedHistory) {
       const data = JSON.parse(savedHistory);
@@ -60,7 +60,7 @@ export default function DataHistory({ onBack }: DataHistoryProps) {
   const deleteEntry = (dateToDelete: string) => {
     const updatedHistory = historyData.filter(entry => entry.date !== dateToDelete);
     setHistoryData(updatedHistory);
-    localStorage.setItem("mammatracker_history", JSON.stringify(updatedHistory));
+    localStorage.setItem("beenest_history", JSON.stringify(updatedHistory));
   };
 
   const getMoodIcon = (mood: number) => {
@@ -102,7 +102,7 @@ export default function DataHistory({ onBack }: DataHistoryProps) {
           <div>
             <h1 className="text-2xl font-bold">Mine Data & Historik</h1>
             <p className="text-muted-foreground">
-              {historyData.length} dage registreret
+              {historyData.length + wellbeingHistory.length} registreringer i alt
             </p>
           </div>
         </div>
@@ -237,7 +237,7 @@ export default function DataHistory({ onBack }: DataHistoryProps) {
                       onClick={() => {
                         const newHistory = wellbeingHistory.filter((_, i) => i !== index);
                         setWellbeingHistory(newHistory);
-                        localStorage.setItem("mammatracker_wellbeing", JSON.stringify(newHistory));
+                        localStorage.setItem("beenest_wellbeing", JSON.stringify(newHistory));
                       }}
                       className="text-muted-foreground hover:text-destructive"
                     >

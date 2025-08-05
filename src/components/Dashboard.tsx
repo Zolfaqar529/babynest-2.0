@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import WeeklyBabyDisplay from "./WeeklyBabyDisplay";
+import { differenceInWeeks, differenceInDays } from "date-fns";
 import { 
   Heart, 
   Baby,
@@ -11,7 +13,8 @@ import {
   Plus,
   Scale,
   Moon,
-  Activity
+  Activity,
+  User
 } from "lucide-react";
 
 interface DashboardProps {
@@ -21,6 +24,8 @@ interface DashboardProps {
     babyName: string;
     babyGender: string;
     isPostpartum: boolean;
+    profileImage?: string;
+    language?: string;
   };
   onNavigate: (page: string) => void;
 }
@@ -34,17 +39,21 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
     const calculatePregnancyData = () => {
       const expectedDate = new Date(userProfile.expectedDate);
       const today = new Date();
-      const timeDiff = expectedDate.getTime() - today.getTime();
-      const daysRemaining = Math.ceil(timeDiff / (1000 * 3600 * 24));
       
       if (userProfile.isPostpartum) {
-        const daysSinceBirth = Math.abs(daysRemaining);
-        const weeksSinceBirth = Math.floor(daysSinceBirth / 7);
-        setCurrentWeek(weeksSinceBirth);
+        // Calculate weeks since birth
+        const weeksSinceBirth = differenceInWeeks(today, expectedDate);
+        setCurrentWeek(Math.min(12, Math.max(0, weeksSinceBirth))); // Cap at 12 weeks postpartum
         setDaysLeft(0);
       } else {
-        const pregnancyWeeks = Math.max(0, Math.floor((280 - daysRemaining) / 7));
-        setCurrentWeek(pregnancyWeeks);
+        // Calculate pregnancy weeks (from conception, which is 2 weeks after LMP)
+        const pregnancyStart = new Date(expectedDate);
+        pregnancyStart.setDate(pregnancyStart.getDate() - 280); // 40 weeks = 280 days
+        
+        const pregnancyWeeks = differenceInWeeks(today, pregnancyStart);
+        const daysRemaining = differenceInDays(expectedDate, today);
+        
+        setCurrentWeek(Math.min(42, Math.max(0, pregnancyWeeks))); // Cap between 0-42 weeks
         setDaysLeft(Math.max(0, daysRemaining));
       }
     };
@@ -163,7 +172,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
   // Load today's tracking data
   useEffect(() => {
     const today = new Date().toISOString().split('T')[0];
-    const savedHistory = localStorage.getItem("mammatracker_history");
+    const savedHistory = localStorage.getItem("beenest_history") || localStorage.getItem("mammatracker_history");
     
     if (savedHistory) {
       const history = JSON.parse(savedHistory);
@@ -190,11 +199,24 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
     <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
-        <div className="text-center">
-          <h1 className="text-3xl font-bold mb-2">Hej {userProfile.motherName}! 👋</h1>
-          <p className="text-muted-foreground">
-            Velkommen tilbage til din graviditetsjournal
-          </p>
+        <div className="flex items-center justify-between">
+          <div className="flex-1 text-center">
+            <h1 className="text-3xl font-bold mb-2">Hej {userProfile.motherName}! 👋</h1>
+            <p className="text-muted-foreground">
+              Velkommen tilbage til BeeNest+
+            </p>
+          </div>
+          <div className="flex-shrink-0">
+            <Avatar 
+              className="w-16 h-16 cursor-pointer ring-2 ring-primary/20 hover:ring-primary/40 transition-all duration-200"
+              onClick={() => onNavigate("profile")}
+            >
+              <AvatarImage src={userProfile.profileImage} alt="Profilbillede" />
+              <AvatarFallback className="bg-primary/10 text-lg">
+                {userProfile.motherName ? userProfile.motherName.charAt(0).toUpperCase() : <User className="w-6 h-6" />}
+              </AvatarFallback>
+            </Avatar>
+          </div>
         </div>
 
         {/* Enhanced weekly display */}
