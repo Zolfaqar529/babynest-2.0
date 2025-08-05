@@ -147,374 +147,42 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
   };
 
   const getBabyVisualization = (size = 200) => {
-    // Scale fruit size proportionally with pregnancy week
-    const minSize = 120;
-    const maxSize = 200;
-    const sizeRange = maxSize - minSize;
-    const weekProgress = Math.min(currentWeek / 40, 1);
-    const scaledSize = minSize + (sizeRange * weekProgress);
-    
-    const fruitName = getFruitSize().toLowerCase();
-    
-    console.log(`Week ${currentWeek}: Fruit name is "${fruitName}"`);
-    
-    // 3D Fruit SVG illustrations with floating effect
-    const renderFruit = () => {
-      // Week 1-2: Frø (Seed)
-      if (fruitName.includes('frø')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`seedGrad-${currentWeek}`} cx="50%" cy="30%">
-                <stop offset="0%" stopColor="#D4A574" />
-                <stop offset="100%" stopColor="#8B4513" />
-              </radialGradient>
-            </defs>
-            <ellipse cx="100" cy="100" rx="8" ry="12" fill={`url(#seedGrad-${currentWeek})`} />
-            <ellipse cx="100" cy="95" rx="4" ry="8" fill="#F4E4BC" opacity="0.3" />
-          </svg>
-        );
-      }
-
-      // Week 3: Sesam
-      if (fruitName.includes('sesam')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`sesamGrad-${currentWeek}`} cx="50%" cy="30%">
-                <stop offset="0%" stopColor="#F5DEB3" />
-                <stop offset="100%" stopColor="#D2B48C" />
-              </radialGradient>
-            </defs>
-            <ellipse cx="100" cy="100" rx="6" ry="8" fill={`url(#sesamGrad-${currentWeek})`} />
-          </svg>
-        );
-      }
-
-      // Week 4,7: Blåbær
-      if (fruitName.includes('blåbær')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`blueberryGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#7c3aed" />
-                <stop offset="60%" stopColor="#5b21b6" />
-                <stop offset="100%" stopColor="#3730a3" />
-              </radialGradient>
-            </defs>
-            <circle cx="100" cy="95" r="20" fill={`url(#blueberryGrad-${currentWeek})`} />
-            <circle cx="95" cy="85" r="2" fill="#a78bfa" opacity="0.7" />
-            <path d="M98 75 Q100 70 102 75" stroke="#22c55e" strokeWidth="1" fill="none" />
-          </svg>
-        );
-      }
-
-      // Week 5: Ærtebælle
-      if (fruitName.includes('ærtebælle')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`peaGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#84cc16" />
-                <stop offset="60%" stopColor="#65a30d" />
-                <stop offset="100%" stopColor="#4d7c0f" />
-              </radialGradient>
-            </defs>
-            <ellipse cx="100" cy="95" rx="12" ry="25" fill={`url(#peaGrad-${currentWeek})`} />
-            <circle cx="100" cy="85" r="4" fill="#a3e635" opacity="0.8" />
-            <circle cx="100" cy="95" r="4" fill="#a3e635" opacity="0.8" />
-            <circle cx="100" cy="105" r="4" fill="#a3e635" opacity="0.8" />
-          </svg>
-        );
-      }
-
-      // Week 6: Linse
-      if (fruitName.includes('linse')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`lentilGrad-${currentWeek}`} cx="50%" cy="30%">
-                <stop offset="0%" stopColor="#f59e0b" />
-                <stop offset="100%" stopColor="#d97706" />
-              </radialGradient>
-            </defs>
-            <ellipse cx="100" cy="100" rx="8" ry="6" fill={`url(#lentilGrad-${currentWeek})`} />
-          </svg>
-        );
-      }
-
-      // Week 8: Hindbær
-      if (fruitName.includes('hindbær')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`raspberryGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#f87171" />
-                <stop offset="60%" stopColor="#ef4444" />
-                <stop offset="100%" stopColor="#dc2626" />
-              </radialGradient>
-            </defs>
-            <ellipse cx="100" cy="95" rx="18" ry="22" fill={`url(#raspberryGrad-${currentWeek})`} />
-            <circle cx="95" cy="85" r="2" fill="#fca5a5" opacity="0.8" />
-            <circle cx="105" cy="88" r="2" fill="#fca5a5" opacity="0.8" />
-            <circle cx="98" cy="95" r="2" fill="#fca5a5" opacity="0.8" />
-            <circle cx="102" cy="100" r="2" fill="#fca5a5" opacity="0.8" />
-          </svg>
-        );
-      }
-
-      // Week 9: Kirsebær
-      if (fruitName.includes('kirsebær')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`cherryGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#f87171" />
-                <stop offset="60%" stopColor="#ef4444" />
-                <stop offset="100%" stopColor="#dc2626" />
-              </radialGradient>
-            </defs>
-            <circle cx="100" cy="95" r="25" fill={`url(#cherryGrad-${currentWeek})`} />
-            <circle cx="85" cy="80" r="3" fill="#fca5a5" opacity="0.6" />
-            <path d="M100 65 Q105 60 110 65" stroke="#22c55e" strokeWidth="2" fill="none" />
-          </svg>
-        );
-      }
-
-      // Week 10: Jordgulvet (Strawberry)
-      if (fruitName.includes('jordgulvet')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`strawberryGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#f87171" />
-                <stop offset="60%" stopColor="#ef4444" />
-                <stop offset="100%" stopColor="#dc2626" />
-              </radialGradient>
-            </defs>
-            <path d="M100 70 Q85 85 90 110 Q95 125 100 125 Q105 125 110 110 Q115 85 100 70" fill={`url(#strawberryGrad-${currentWeek})`} />
-            <path d="M95 60 Q100 55 105 60 L102 70 L98 70 Z" fill="#22c55e" />
-            <circle cx="92" cy="85" r="1.5" fill="#4ade80" />
-            <circle cx="108" cy="88" r="1.5" fill="#4ade80" />
-            <circle cx="96" cy="100" r="1.5" fill="#4ade80" />
-            <circle cx="104" cy="105" r="1.5" fill="#4ade80" />
-          </svg>
-        );
-      }
-
-      // Week 11: Dadel
-      if (fruitName.includes('dadel')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`dateGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#a3653b" />
-                <stop offset="60%" stopColor="#8b4513" />
-                <stop offset="100%" stopColor="#654321" />
-              </radialGradient>
-            </defs>
-            <ellipse cx="100" cy="95" rx="15" ry="30" fill={`url(#dateGrad-${currentWeek})`} />
-            <ellipse cx="95" cy="80" rx="3" ry="8" fill="#d2b48c" opacity="0.5" />
-          </svg>
-        );
-      }
-
-      // Week 12: Lime
-      if (fruitName.includes('lime')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`limeGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#84cc16" />
-                <stop offset="60%" stopColor="#65a30d" />
-                <stop offset="100%" stopColor="#4d7c0f" />
-              </radialGradient>
-            </defs>
-            <circle cx="100" cy="95" r="30" fill={`url(#limeGrad-${currentWeek})`} />
-            <circle cx="85" cy="80" r="4" fill="#a3e635" opacity="0.6" />
-            <path d="M95 65 Q100 60 105 65" stroke="#22c55e" strokeWidth="2" fill="none" />
-          </svg>
-        );
-      }
-
-      // Week 13: Fersken
-      if (fruitName.includes('fersken')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`peachGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#fbbf24" />
-                <stop offset="60%" stopColor="#f59e0b" />
-                <stop offset="100%" stopColor="#d97706" />
-              </radialGradient>
-            </defs>
-            <circle cx="100" cy="95" r="32" fill={`url(#peachGrad-${currentWeek})`} />
-            <ellipse cx="85" cy="80" rx="8" ry="4" fill="#fed7aa" opacity="0.6" />
-            <path d="M95 65 Q100 60 105 65" stroke="#22c55e" strokeWidth="2" fill="none" />
-            <path d="M85 95 Q100 90 115 95" stroke="#f97316" strokeWidth="1" fill="none" opacity="0.4" />
-          </svg>
-        );
-      }
-
-      // Week 14: Citron
-      if (fruitName.includes('citron')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`lemonGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#fbbf24" />
-                <stop offset="60%" stopColor="#f59e0b" />
-                <stop offset="100%" stopColor="#d97706" />
-              </radialGradient>
-            </defs>
-            <ellipse cx="100" cy="95" rx="28" ry="35" fill={`url(#lemonGrad-${currentWeek})`} />
-            <ellipse cx="85" cy="75" rx="6" ry="3" fill="#fed7aa" opacity="0.6" />
-            <path d="M95 60 Q100 55 105 60" stroke="#22c55e" strokeWidth="2" fill="none" />
-          </svg>
-        );
-      }
-
-      // Week 15: Nektarin
-      if (fruitName.includes('nektarin')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`nectarineGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#fb7185" />
-                <stop offset="60%" stopColor="#e11d48" />
-                <stop offset="100%" stopColor="#be123c" />
-              </radialGradient>
-            </defs>
-            <circle cx="100" cy="95" r="34" fill={`url(#nectarineGrad-${currentWeek})`} />
-            <ellipse cx="85" cy="75" rx="8" ry="4" fill="#fda4af" opacity="0.6" />
-            <path d="M95 65 Q100 60 105 65" stroke="#22c55e" strokeWidth="2" fill="none" />
-            <path d="M80 95 Q100 85 120 95" stroke="#f43f5e" strokeWidth="1" fill="none" opacity="0.3" />
-          </svg>
-        );
-      }
-
-      // Week 16: Avocado
-      if (fruitName.includes('avocado')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`avocadoGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#84cc16" />
-                <stop offset="60%" stopColor="#365314" />
-                <stop offset="100%" stopColor="#1a2e05" />
-              </radialGradient>
-              <radialGradient id={`avocadoPit-${currentWeek}`} cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#fbbf24" />
-                <stop offset="100%" stopColor="#d97706" />
-              </radialGradient>
-            </defs>
-            <path d="M100 50 Q75 70 80 120 Q90 145 100 150 Q110 145 120 120 Q125 70 100 50" fill={`url(#avocadoGrad-${currentWeek})`} />
-            <ellipse cx="100" cy="110" rx="12" ry="15" fill={`url(#avocadoPit-${currentWeek})`} />
-          </svg>
-        );
-      }
-
-      // Continue with more fruits...
-      // Week 19: Banan
-      if (fruitName.includes('banan')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`bananaGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#fbbf24" />
-                <stop offset="60%" stopColor="#f59e0b" />
-                <stop offset="100%" stopColor="#d97706" />
-              </radialGradient>
-            </defs>
-            <path d="M80 60 Q90 80 95 110 Q100 140 110 160 Q120 150 115 120 Q110 90 105 70 Q95 55 80 60" fill={`url(#bananaGrad-${currentWeek})`} />
-            <path d="M82 65 Q88 80 92 105 Q96 135 106 155" stroke="#fed7aa" strokeWidth="2" fill="none" opacity="0.6" />
-          </svg>
-        );
-      }
-
-      // Week 20: Grapefrugt
-      if (fruitName.includes('grapefrugt')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`grapefruitGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#fb7185" />
-                <stop offset="60%" stopColor="#e11d48" />
-                <stop offset="100%" stopColor="#be123c" />
-              </radialGradient>
-            </defs>
-            <circle cx="100" cy="95" r="45" fill={`url(#grapefruitGrad-${currentWeek})`} />
-            <circle cx="80" cy="75" r="6" fill="#fda4af" opacity="0.6" />
-            <circle cx="115" cy="80" r="4" fill="#fda4af" opacity="0.6" />
-          </svg>
-        );
-      }
-
-      // Week 29: Græskar
-      if (fruitName.includes('græskar')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`pumpkinGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#fb923c" />
-                <stop offset="60%" stopColor="#ea580c" />
-                <stop offset="100%" stopColor="#c2410c" />
-              </radialGradient>
-            </defs>
-            <ellipse cx="100" cy="95" rx="50" ry="45" fill={`url(#pumpkinGrad-${currentWeek})`} />
-            <path d="M70 75 Q90 70 110 75 M75 90 Q95 85 115 90 M80 105 Q100 100 120 105" stroke="#fed7aa" strokeWidth="2" fill="none" opacity="0.4" />
-            <ellipse cx="100" cy="55" rx="6" ry="10" fill="#22c55e" />
-          </svg>
-        );
-      }
-
-      // Week 37: Vandmelon  
-      if (fruitName.includes('vandmelon')) {
-        return (
-          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-            <defs>
-              <radialGradient id={`watermelonGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-                <stop offset="0%" stopColor="#22c55e" />
-                <stop offset="60%" stopColor="#16a34a" />
-                <stop offset="100%" stopColor="#15803d" />
-              </radialGradient>
-              <radialGradient id={`watermelonInside-${currentWeek}`} cx="50%" cy="50%" r="70%">
-                <stop offset="0%" stopColor="#fb7185" />
-                <stop offset="80%" stopColor="#e11d48" />
-                <stop offset="100%" stopColor="#be123c" />
-              </radialGradient>
-            </defs>
-            <ellipse cx="100" cy="95" rx="55" ry="60" fill={`url(#watermelonGrad-${currentWeek})`} />
-            <ellipse cx="100" cy="95" rx="45" ry="50" fill={`url(#watermelonInside-${currentWeek})`} />
-            <ellipse cx="85" cy="80" rx="2" ry="4" fill="#1f2937" />
-            <ellipse cx="110" cy="75" rx="2" ry="4" fill="#1f2937" />
-            <ellipse cx="95" cy="105" rx="2" ry="4" fill="#1f2937" />
-            <ellipse cx="115" cy="100" rx="2" ry="4" fill="#1f2937" />
-          </svg>
-        );
-      }
-
-      // Default fruit (for any unmatched fruits)
-      console.log(`No specific illustration found for "${fruitName}", using generic fruit`);
-      return (
-        <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
-          <defs>
-            <radialGradient id={`genericFruitGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
-              <stop offset="0%" stopColor="hsl(var(--primary))" />
-              <stop offset="60%" stopColor="hsl(var(--primary) / 0.8)" />
-              <stop offset="100%" stopColor="hsl(var(--primary) / 0.6)" />
-            </radialGradient>
-          </defs>
-          <circle cx="100" cy="95" r="35" fill={`url(#genericFruitGrad-${currentWeek})`} />
-          <circle cx="85" cy="75" r="4" fill="hsl(var(--primary-glow))" opacity="0.6" />
-          <path d="M95 65 Q100 60 105 65" stroke="#22c55e" strokeWidth="2" fill="none" />
-        </svg>
-      );
-    };
-
     return (
-      <div className="flex items-center justify-center">
-        {renderFruit()}
+      <div className="text-center space-y-6">
+        {/* Clean card design without illustrations */}
+        <div className="bg-gradient-to-br from-primary/10 to-primary-glow/20 rounded-3xl p-8 border border-primary/20">
+          {/* Week number - large and prominent */}
+          <div className="mb-4">
+            <div className="text-6xl font-bold text-primary mb-2">
+              {currentWeek}
+            </div>
+            <div className="text-lg text-muted-foreground font-medium">
+              {userProfile.isPostpartum ? 'uge efter fødsel' : 'uge af graviditeten'}
+            </div>
+          </div>
+          
+          {/* Size comparison with clean typography */}
+          <div className="space-y-2">
+            <div className="text-sm text-muted-foreground uppercase tracking-wide">
+              {userProfile.babyName} er nu på størrelse med
+            </div>
+            <div className="text-2xl font-bold text-foreground capitalize">
+              {getFruitSize()}
+            </div>
+          </div>
+          
+          {/* Progress info */}
+          {!userProfile.isPostpartum && (
+            <div className="mt-6 pt-4 border-t border-primary/10">
+              <div className="text-sm text-muted-foreground">
+                {Math.round(getProgressPercentage())}% gennemført
+              </div>
+              <div className="text-xs text-muted-foreground mt-1">
+                {daysLeft} dage tilbage
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     );
   };
