@@ -129,59 +129,101 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
     <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-20">
       <div className="max-w-sm mx-auto space-y-4">
         
-        {/* Header - Pregnancy Tracker Style */}
+        {/* Header - Profile & Baby View */}
         <div className="bg-gradient-to-br from-primary to-primary-glow text-white rounded-2xl p-4 relative overflow-hidden">
           {/* Back button and title */}
           <div className="flex items-center justify-between mb-4">
             <Button variant="ghost" size="sm" onClick={onBack} className="text-white/80 hover:text-white hover:bg-white/10">
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
             </Button>
-            <h1 className="text-lg font-medium">Baby Udvikling</h1>
+            <h1 className="text-base font-medium">Baby Udvikling</h1>
             <div className="w-8" /> {/* Spacer */}
           </div>
 
-          {/* Week info - centered like in reference */}
-          <div className="text-center mb-4">
-            <div className="text-2xl font-bold mb-1">{currentWeek}.</div>
-            <div className="text-base text-white/90 mb-2">uge af graviditeten</div>
-            
-            {/* Current date */}
-            <div className="text-sm text-white/80 mb-1">
-              {new Date().toLocaleDateString('da-DK', { 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
-              })}
+          {/* Profile & Baby Section */}
+          <div className="flex items-center space-x-4 mb-4">
+            {/* Profile Avatar */}
+            <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+              <span className="text-lg font-semibold text-white">
+                {userProfile.motherName.charAt(0).toUpperCase()}
+              </span>
             </div>
             
-            {/* Days remaining */}
-            <div className="text-sm text-white/70">
-              I {daysLeft} dage
+            {/* Profile Info */}
+            <div className="flex-1">
+              <div className="text-base font-semibold text-white">{userProfile.motherName}</div>
+              <div className="text-xs text-white/80">
+                {userProfile.isPostpartum ? 'Mor til' : 'Gravid med'} {userProfile.babyName}
+              </div>
+              <div className="text-xs text-white/70">
+                {userProfile.babyGender === 'boy' ? '👶🏼' : userProfile.babyGender === 'girl' ? '👶🏻' : '👶'} 
+                {userProfile.isPostpartum ? ` ${currentWeek} uger gammel` : ` Uge ${currentWeek}`}
+              </div>
+            </div>
+
+            {/* Baby Icon */}
+            <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center">
+              <Baby className="w-5 h-5 text-white" />
             </div>
           </div>
 
-          {/* Size comparison */}
-          <div className="text-center">
-            <div className="text-sm text-white/80 mb-1">
-              {userProfile.babyName} er nu på størrelse med
+          {/* Dynamic Details Row */}
+          <div className="flex justify-between items-center mb-4 bg-white/10 rounded-xl p-3">
+            <div className="text-center flex-1">
+              <div className="text-lg font-bold text-white">{currentWeek}</div>
+              <div className="text-xs text-white/80">
+                {userProfile.isPostpartum ? 'uger siden fødsel' : 'graviditetsuge'}
+              </div>
             </div>
-            <div className="text-xl font-semibold text-white capitalize">
-              {getFruitSize()}
+            
+            <div className="w-px h-8 bg-white/20"></div>
+            
+            <div className="text-center flex-1">
+              <div className="text-lg font-bold text-white capitalize">{getFruitSize()}</div>
+              <div className="text-xs text-white/80">størrelse</div>
             </div>
+            
+            {!userProfile.isPostpartum && (
+              <>
+                <div className="w-px h-8 bg-white/20"></div>
+                <div className="text-center flex-1">
+                  <div className="text-lg font-bold text-white">{daysLeft}</div>
+                  <div className="text-xs text-white/80">dage tilbage</div>
+                </div>
+              </>
+            )}
           </div>
+
+          {/* Progress or Status */}
+          {!userProfile.isPostpartum ? (
+            <div className="text-center">
+              <div className="text-xs text-white/80 mb-1">Graviditetsforløb</div>
+              <div className="w-full bg-white/20 rounded-full h-1.5">
+                <div 
+                  className="bg-white rounded-full h-1.5 transition-all duration-300" 
+                  style={{ width: `${getProgressPercentage()}%` }}
+                />
+              </div>
+              <div className="text-xs text-white/70 mt-1">{Math.round(getProgressPercentage())}% gennemført</div>
+            </div>
+          ) : (
+            <div className="text-center">
+              <div className="text-xs text-white/80">🎉 Tillykke med {userProfile.babyName}!</div>
+            </div>
+          )}
 
           {/* Decorative elements */}
-          <div className="absolute top-4 right-6 opacity-20">
-            <Baby className="w-8 h-8" />
+          <div className="absolute top-4 right-4 opacity-20">
+            <Heart className="w-4 h-4" />
           </div>
-          <div className="absolute bottom-2 left-4 opacity-20">
-            <Heart className="w-6 h-6" />
+          <div className="absolute bottom-2 left-2 opacity-20">
+            <Activity className="w-3 h-3" />
           </div>
           
           {/* Small decorative shapes */}
-          <div className="absolute top-6 left-6 w-1 h-1 bg-white/30 rounded-full"></div>
-          <div className="absolute bottom-6 right-6 w-2 h-2 bg-white/20 rounded-full"></div>
-          <div className="absolute top-12 right-12 w-1 h-1 bg-white/40 rounded-full"></div>
+          <div className="absolute top-8 left-6 w-1 h-1 bg-white/30 rounded-full"></div>
+          <div className="absolute bottom-4 right-8 w-1.5 h-1.5 bg-white/20 rounded-full"></div>
+          <div className="absolute top-16 right-6 w-0.5 h-0.5 bg-white/40 rounded-full"></div>
         </div>
         {/* Week Navigation */}
         <div className="flex items-center justify-between mb-4">
@@ -196,8 +238,8 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
           </Button>
           
           <div className="text-center">
-            <h2 className="text-2xl font-bold">Uge {currentWeek}</h2>
-            <p className="text-muted-foreground">{getProgressPercentage()}% gennemført</p>
+            <h2 className="text-lg font-bold">Uge {currentWeek}</h2>
+            <p className="text-xs text-muted-foreground">{Math.round(getProgressPercentage())}% gennemført</p>
           </div>
           
           <Button 
@@ -213,7 +255,7 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
 
         {/* Main Development Card */}
         <Card>
-          <CardContent className="p-8">
+          <CardContent className="p-4">
             {/* Clean card design without illustrations */}
             <div className="text-center space-y-6">
               <div className="bg-gradient-to-br from-primary/10 to-primary-glow/20 rounded-2xl p-4 border border-primary/20">
@@ -277,9 +319,9 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
 
         {/* Development Icons */}
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Brain className="w-5 h-5 mr-2 text-primary" />
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center text-base">
+              <Brain className="w-4 h-4 mr-2 text-primary" />
               Nøgleudviklingstrin
             </CardTitle>
           </CardHeader>
@@ -306,18 +348,19 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
 
         {/* Support Tips */}
         <Card>
-          <CardHeader>
+          <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center">
-                <Lightbulb className="w-5 h-5 mr-2 text-warning" />
-                Se hvordan du kan støtte udviklingen
+              <CardTitle className="flex items-center text-sm">
+                <Lightbulb className="w-4 h-4 mr-2 text-warning" />
+                Støtte udviklingen
               </CardTitle>
               <Button 
                 variant="outline" 
                 size="sm"
                 onClick={() => setShowSupportTips(!showSupportTips)}
+                className="text-xs px-2 py-1"
               >
-                {showSupportTips ? 'Skjul' : 'Vis'} tips
+                {showSupportTips ? 'Skjul' : 'Vis'}
               </Button>
             </div>
           </CardHeader>
@@ -379,10 +422,10 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
 
         {/* Weekly Feeling */}
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Heart className="w-5 h-5 mr-2 text-accent" />
-              Hvordan har du det denne uge?
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center text-sm">
+              <Heart className="w-4 h-4 mr-2 text-accent" />
+              Ugentligt notat
             </CardTitle>
           </CardHeader>
           <CardContent>
