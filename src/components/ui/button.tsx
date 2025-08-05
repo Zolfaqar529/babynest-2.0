@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 hover:shadow-warm active:scale-98",
+        default: "rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 hover:shadow-warm active:scale-95",
         destructive:
           "rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:scale-105",
         outline:
@@ -18,7 +18,7 @@ const buttonVariants = cva(
           "rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 hover:scale-105",
         ghost: "rounded-2xl hover:bg-accent/30 hover:text-accent-foreground hover:scale-105",
         link: "text-primary underline-offset-4 hover:underline hover:text-primary/80",
-        nordic: "rounded-full bg-primary text-primary-foreground hover:scale-105 hover:shadow-warm active:scale-98 font-medium",
+        nordic: "rounded-full bg-primary text-primary-foreground hover:scale-105 hover:shadow-warm active:scale-95 font-medium",
       },
       size: {
         default: "h-11 px-6 py-3",

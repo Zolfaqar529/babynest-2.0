@@ -192,7 +192,7 @@
   @apply rounded-full px-6 py-3 font-medium transition-all duration-300;
   @apply bg-primary text-primary-foreground;
   @apply hover:scale-105 hover:shadow-warm;
-  @apply active:scale-98;
+  @apply active:scale-95;
 }
 
 .nordic-card {
