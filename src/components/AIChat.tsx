@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { AIService, UserContext, DailyData } from "@/lib/aiService";
 import { 
   MessageCircle, 
   Send, 
@@ -27,30 +28,42 @@ interface AIChatProps {
     motherName: string;
     expectedDate: string;
     babyName: string;
+    babyGender: string;
     isPostpartum: boolean;
   };
 }
 
 export default function AIChat({ onBack, userProfile }: AIChatProps) {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "1",
-      text: `Hej ${userProfile.motherName}! 👋 Jeg er din personlige AI-rådgiver. Jeg kan hjælpe dig med spørgsmål om graviditet, symptomer, babys udvikling og meget mere. Hvad kan jeg hjælpe dig med i dag?`,
-      isUser: false,
-      timestamp: new Date()
-    }
-  ]);
-  
+  const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [recentData, setRecentData] = useState<DailyData[]>([]);
+
+  // Load historical data and initialize chat
+  useEffect(() => {
+    // Load recent tracking data for context
+    const existingHistory = localStorage.getItem("babynest_history") || "[]";
+    const history: DailyData[] = JSON.parse(existingHistory);
+    setRecentData(history.slice(-7)); // Last 7 days
+
+    // Initialize with personalized greeting and micro-notification
+    const microNotification = AIService.generateMicroNotification(userProfile);
+    const initialMessage: Message = {
+      id: "1",
+      text: `Hej ${userProfile.motherName}! 👋 Jeg er din personlige AI-rådgiver.\n\n${microNotification}\n\nJeg kan hjælpe dig med spørgsmål om graviditet, symptomer, babys udvikling og meget mere. Hvad kan jeg hjælpe dig med i dag?`,
+      isUser: false,
+      timestamp: new Date()
+    };
+    setMessages([initialMessage]);
+  }, [userProfile]);
 
   const quickQuestions = [
     "Er det normalt at have ondt i lænden?",
     "Hvad kan jeg gøre ved kvalme?",
-    "Hvordan udvikler min baby sig denne uge?",
-    "Hvilke øvelser er sikre for mig?",
-    "Hvornår skal jeg kontakte min jordemoder?",
-    "Hvad skal jeg spise for at holde mig sund?"
+    "Hvordan udvikler min baby sig denne uge?", 
+    "Hvordan har du det i dag?",
+    "Kan du hjælpe med at analysere mine symptomer?",
+    "Hvornår skal jeg kontakte min jordemoder?"
   ];
 
   const handleSendMessage = async (text: string) => {
@@ -84,32 +97,74 @@ export default function AIChat({ onBack, userProfile }: AIChatProps) {
   };
 
   const generateAIResponse = (question: string): string => {
-    const responses = {
-      "ryg": "Rygsmerter er meget almindelige under graviditet, især i andet og tredje trimester. Det skyldes ofte ændringer i din kropsbalance og løsnede ledbånd. Her er nogle tips: 💡\n\n• Undgå at løfte tunge ting\n• Brug støttende sko\n• Sov med en pude mellem benene\n• Prøv graviditetsyoga\n• Overvej en graviditetsmadrass\n\nKontakt din jordemoder hvis smerten bliver meget kraftig eller ledsages af andre symptomer.",
-      
-      "kvalme": "Morgenkvalme rammer op til 80% af gravide! Her er nogle naturlige måder at lindre det på: 🌿\n\n• Spis små, hyppige måltider\n• Undgå stærke dufte\n• Prøv ingefær (te eller kapsler)\n• Spis noget tørt som knækbrød før du står op\n• Drik masser af vand i små slurke\n• Få frisk luft\n\nKontakt din jordemoder hvis du ikke kan holde mad eller væske nede i over 24 timer.",
-      
-      "udvikling": userProfile.isPostpartum ? 
-        "Din baby udvikler sig fantastisk! I de første måneder sker der meget: 👶\n\n• Første smil (omkring 6-8 uger)\n• Øjenkontakt og følger ansigter\n• Begynder at holde hovedet oppe\n• Reagerer på lyde og stemmer\n• Udvikler søvnmønstre\n\nHusk at hver baby udvikler sig i sit eget tempo. Fortsæt med tummy time og masser af kærlighed!" :
-        "Din baby vokser hurtigt nu! Hver uge bringer nye udviklingsmilepæle: 🌱\n\n• Organer bliver mere modne\n• Hjernens udvikling accelererer\n• Bevægelser bliver mere koordinerede\n• Sanser udvikles (hørelse, syn)\n• Vægt og størrelse øges støt\n\nDin baby kan høre din stemme og reagerer på lys og lyde udefra. Tal gerne til din mave!",
-      
-      "motion": "Motion under graviditet er fantastisk for både dig og baby! 💪\n\n✅ Sikre aktiviteter:\n• Gåture\n• Svømning\n• Graviditetsyoga\n• Let styrketræning\n• Stationær cykling\n\n❌ Undgå:\n• Kontaktsporten\n• Aktiviteter med faldrisiko\n• Dykning\n• Hot yoga\n• Højintens interval\n\nLyt altid til din krop og stop hvis du føler dig svimmel eller får smerter.",
-      
-      "jordemoder": "Kontakt din jordemoder eller læge hvis du oplever: 🚨\n\n• Kraftige blødninger\n• Kraftige mavesmerter\n• Vedvarende hovedpine\n• Synsforstyrrelser\n• Kraftig hævelse af hænder/ansigt\n• Feber over 38°C\n• Manglende fosterbevægelser\n• Vedvarend kvalme/opkast\n\nHusk: Det er altid bedre at ringe én gang for meget end én gang for lidt!",
-      
-      "kost": "God ernæring er vigtig for dig og baby! 🥗\n\n✅ Fokuser på:\n• Folsyre-rige fødevarer (grøntsager, bælgfrugter)\n• Kalk (mælkeprodukter, mandler)\n• Jern (kød, spinat, bønner)\n• Omega-3 (fisk, nødder)\n• Masser af vand\n\n❌ Undgå:\n• Rå fisk/kød\n• Bløde oste\n• Alkohol\n• For meget koffein\n• Høj-kviksølv fisk\n\nEn afbalanceret kost med variation er nøglen!"
-    };
-
     const lowerQuestion = question.toLowerCase();
     
-    if (lowerQuestion.includes("ryg") || lowerQuestion.includes("lænd")) return responses.ryg;
-    if (lowerQuestion.includes("kvalme") || lowerQuestion.includes("morgenkvalme")) return responses.kvalme;
-    if (lowerQuestion.includes("udvikl") || lowerQuestion.includes("baby")) return responses.udvikling;
-    if (lowerQuestion.includes("motion") || lowerQuestion.includes("øvelse") || lowerQuestion.includes("træn")) return responses.motion;
-    if (lowerQuestion.includes("jordemoder") || lowerQuestion.includes("læge") || lowerQuestion.includes("kontakt")) return responses.jordemoder;
-    if (lowerQuestion.includes("spis") || lowerQuestion.includes("mad") || lowerQuestion.includes("kost")) return responses.kost;
+    // Check for emotional support questions
+    if (lowerQuestion.includes("hvordan har du det") || lowerQuestion.includes("hvordan føler")) {
+      const insight = AIService.generateCombinedInsight(recentData, userProfile);
+      let response = `Tak fordi du spørger, kære ${userProfile.motherName}. Det betyder meget at du deler dine oplevelser med mig. 💕\n\n`;
+      
+      if (insight) {
+        response += `${insight.observation} ${insight.empathicMessage}\n\n💡 ${insight.suggestion}`;
+      } else if (recentData.length > 0) {
+        const summary = AIService.generateDiarySummary(recentData, userProfile);
+        if (summary) {
+          response += `${summary}\n\nHusk at hver dag er anderledes, og du gør det fantastisk! ✨`;
+        }
+      } else {
+        response += "Jeg kan se at det er første gang vi taler - jeg vil gerne lære dig bedre at kende. Fortæl mig gerne, hvordan du har det i dag? 🌸";
+      }
+      
+      return response;
+    }
+
+    // Symptom analysis
+    if (lowerQuestion.includes("symptom") || lowerQuestion.includes("analyse")) {
+      if (recentData.length === 0) {
+        return `For at give dig den bedste hjælp med symptomanalyse, anbefaler jeg at du starter med at registrere dine daglige oplevelser i tracking-delen. 📊\n\nMen fortæl mig gerne - hvilke symptomer oplever du? Jeg kan stadig give dig generel vejledning. 💝`;
+      }
+      
+      const recentSymptoms = recentData.slice(-3).flatMap(d => d.symptoms);
+      if (recentSymptoms.length === 0) {
+        return `Det er dejligt at høre at du ikke har registreret mange symptomer på det seneste! 😊\n\nHvad specifikt kunne du tænke dig hjælp til? Jeg er her for at støtte dig. 💚`;
+      }
+      
+      const analysis = AIService.analyzeSymptom(recentSymptoms[0], userProfile, recentData);
+      return `${analysis.empathicResponse}\n\n**Om ${analysis.symptom.toLowerCase()}:**\n${analysis.explanation}\n\n**Mine forslag:**\n${analysis.suggestions.map(s => `• ${s}`).join('\n')}\n\n${analysis.needsAttention ? '⚠️ Dette er noget du bør holde ekstra øje med.' : '💚 Dette er typisk normalt i din situation.'}`;
+    }
+
+    // Development questions  
+    if (lowerQuestion.includes("udvikl") || lowerQuestion.includes("baby")) {
+      const week = AIService.calculatePregnancyWeek(userProfile.expectedDate, userProfile.isPostpartum);
+      const personalizedText = AIService.generatePersonalizedDevelopmentText(week, userProfile);
+      
+      return `**${userProfile.babyName}s udvikling** 👶\n\n${personalizedText}\n\n✨ Hver dag er ${userProfile.babyName} tættere på at møde dig. Du gør et fantastisk job!`;
+    }
+
+    // Individual symptom responses with enhanced context
+    if (lowerQuestion.includes("ryg") || lowerQuestion.includes("lænd")) {
+      const analysis = AIService.analyzeSymptom("rygsmerter", userProfile, recentData);
+      return `${analysis.empathicResponse}\n\n${analysis.explanation}\n\n**Mine forslag til dig:**\n${analysis.suggestions.map(s => `• ${s}`).join('\n')}`;
+    }
     
-    return `Tak for dit spørgsmål! Baseret på dine oplysninger kan jeg give dig nogle generelle råd: 💭\n\nDet er altid en god idé at tale med din jordemoder eller læge om specifikke bekymringer. De kender dit forløb bedst.\n\nPrøv at omformulere dit spørgsmål, eller vælg et af de hurtige spørgsmål nedenfor for mere specifik hjælp.`;
+    if (lowerQuestion.includes("kvalme") || lowerQuestion.includes("morgenkvalme")) {
+      const analysis = AIService.analyzeSymptom("kvalme", userProfile, recentData);
+      return `${analysis.empathicResponse}\n\n${analysis.explanation}\n\n**Prøv disse tips:**\n${analysis.suggestions.map(s => `• ${s}`).join('\n')}`;
+    }
+
+    if (lowerQuestion.includes("træt") || lowerQuestion.includes("energi")) {
+      const analysis = AIService.analyzeSymptom("træthed", userProfile, recentData);
+      return `${analysis.empathicResponse}\n\n${analysis.explanation}\n\n**For at booste din energi:**\n${analysis.suggestions.map(s => `• ${s}`).join('\n')}`;
+    }
+
+    // Contact guidance
+    if (lowerQuestion.includes("jordemoder") || lowerQuestion.includes("læge") || lowerQuestion.includes("kontakt")) {
+      return "Kontakt din jordemoder eller læge hvis du oplever: 🚨\n\n• Kraftige blødninger\n• Kraftige mavesmerter\n• Vedvarende hovedpine\n• Synsforstyrrelser\n• Kraftig hævelse af hænder/ansigt\n• Feber over 38°C\n• Manglende fosterbevægelser\n• Vedvarend kvalme/opkast\n\nHusk: Det er altid bedre at ringe én gang for meget end én gang for lidt, kære " + userProfile.motherName + "! 💕";
+    }
+
+    // Fallback with personal touch
+    const microTip = AIService.generateMicroNotification(userProfile);
+    return `Tak for dit spørgsmål, ${userProfile.motherName}! 💭\n\n${microTip}\n\nJeg vil gerne hjælpe dig bedre - prøv at omformulere dit spørgsmål eller vælg et af de hurtige spørgsmål ovenfor. Du kan også spørge mig "Hvordan har du det i dag?" for en mere personlig samtale. ✨`;
   };
 
   return (

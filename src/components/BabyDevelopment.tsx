@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, Baby } from "lucide-react";
-import babyImage from "@/assets/baby/baby-silhouette.png";
+import { AIService } from "@/lib/aiService";
 
 interface BabyDevelopmentProps {
   userProfile: {
@@ -324,7 +324,7 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
                   <div className="space-y-3">
                     <h4 className="text-xl font-semibold">{weekData.title}</h4>
                     <p className="text-muted-foreground leading-relaxed">
-                      {weekData.description}
+                      {AIService.generatePersonalizedDevelopmentText(currentWeek, userProfile)}
                     </p>
                   </div>
 

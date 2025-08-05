@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Heart, Brain, MessageCircle } from "lucide-react";
+import { AIService } from "@/lib/aiService";
 
 interface WellbeingData {
   date: string;
@@ -17,9 +18,16 @@ interface WellbeingData {
 
 interface WellbeingProps {
   onBack: () => void;
+  userProfile?: {
+    motherName: string;
+    expectedDate: string;
+    babyName: string;
+    babyGender: string;
+    isPostpartum: boolean;
+  };
 }
 
-export default function Wellbeing({ onBack }: WellbeingProps) {
+export default function Wellbeing({ onBack, userProfile }: WellbeingProps) {
   const [physicalSymptoms, setPhysicalSymptoms] = useState<string[]>([]);
   const [otherPhysical, setOtherPhysical] = useState("");
   const [emotionalState, setEmotionalState] = useState<string[]>([]);
@@ -86,27 +94,34 @@ export default function Wellbeing({ onBack }: WellbeingProps) {
   };
 
   const generateAiResponse = () => {
-    const dangerSignals = [
-      "Hævelse (hænder, fødder, ansigt)",
-      "Hovedpine eller synsforstyrrelser",
-      "Svimmelhed eller følelsen af at 'besvime'"
-    ];
-
-    const hasDangerSigns = physicalSymptoms.some(symptom => 
-      dangerSignals.includes(symptom)
-    );
-
-    const hasMultipleDangerSigns = physicalSymptoms.filter(symptom => 
-      dangerSignals.includes(symptom)
-    ).length >= 2;
-
-    if (hasMultipleDangerSigns) {
-      return "Det du beskriver kan være tegn på noget, du skal holde øje med. Har du mulighed for at kontakte din jordemoder? Det er altid bedre at være på den sikre side. 🩺💗";
-    } else if (hasDangerSigns) {
-      return "Nogle af de symptomer du nævner er gode at holde øje med. Hvis de bliver værre eller du får flere symptomer, så kontakt din jordemoder. Du kender din krop bedst. 💕";
-    } else {
-      return "Dine oplevelser i dag er helt almindelige i denne fase af graviditeten. Du gør det godt! Husk at tage det roligt og lytte til din krop. 💗✨";
+    if (!userProfile) {
+      return "Tak for at du deler dine oplevelser. Jeg er her for at støtte dig! 💕";
     }
+
+    // Load recent tracking data for enhanced analysis
+    const existingHistory = localStorage.getItem("babynest_history") || "[]";
+    const recentData = JSON.parse(existingHistory).slice(-5);
+    
+    // Enhanced AI analysis using the new service
+    let combinedSymptoms = [...physicalSymptoms];
+    if (otherPhysical) combinedSymptoms.push(otherPhysical);
+    if (emotionalState.length > 0) combinedSymptoms.push(...emotionalState);
+    if (otherEmotional) combinedSymptoms.push(otherEmotional);
+
+    if (combinedSymptoms.length > 0) {
+      const analysis = AIService.analyzeSymptom(combinedSymptoms[0], userProfile, recentData);
+      let response = `${analysis.empathicResponse}\n\n${analysis.explanation}`;
+      
+      if (analysis.suggestions.length > 0) {
+        response += `\n\n**Mine forslag:**\n${analysis.suggestions.slice(0, 3).map(s => `• ${s}`).join('\n')}`;
+      }
+      
+      return response;
+    }
+
+    // Generate micro-notification if no specific symptoms
+    const microNotification = AIService.generateMicroNotification(userProfile);
+    return `${microNotification}\n\nDet er dejligt at høre fra dig, ${userProfile.motherName}. Fortsæt med at lytte til din krop og noter dine oplevelser. 💚`;
   };
 
   const handleSubmit = () => {
