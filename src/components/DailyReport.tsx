@@ -174,13 +174,13 @@ export default function DailyReport({ userProfile }: DailyReportProps) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="w-full max-w-none space-y-4">
       {/* Date Navigation */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="flex items-center">
-              <Calendar className="w-5 h-5 mr-2 text-primary" />
+            <CardTitle className="flex items-center text-base">
+              <Calendar className="w-4 h-4 mr-2 text-primary" />
               Daglig rapport
             </CardTitle>
             <div className="flex items-center space-x-2">
