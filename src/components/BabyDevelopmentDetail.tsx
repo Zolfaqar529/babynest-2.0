@@ -316,8 +316,8 @@ export default function BabyDevelopmentDetail({
   const trimester = getTrimester();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-28">
-      <div className="max-w-2xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-20">
+      <div className="max-w-sm mx-auto space-y-4">
         {/* Sticky Header with Scroll Effect */}
         <div 
           ref={headerRef}
@@ -329,12 +329,12 @@ export default function BabyDevelopmentDetail({
             }
           `}
         >
-          <div className="max-w-2xl mx-auto flex items-center space-x-4">
+          <div className="max-w-sm mx-auto flex items-center space-x-3">
             <Button variant="ghost" onClick={onBack} className="p-2">
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <div>
-              <h1 className={`font-playfair font-medium ${isScrolled ? 'text-lg' : 'text-2xl'} transition-all duration-300`}>
+              <h1 className={`font-playfair font-medium ${isScrolled ? 'text-base' : 'text-xl'} transition-all duration-300`}>
                 {userProfile.isPostpartum ? `Uge ${currentWeek} efter fødslen` : `Graviditetsuge ${currentWeek}`}
               </h1>
               {!isScrolled && (
@@ -354,7 +354,7 @@ export default function BabyDevelopmentDetail({
 
         {/* Main visualization card */}
         <Card className="nordic-card overflow-hidden">
-          <CardContent className="p-8">
+          <CardContent className="p-4">
             {/* Trimester badge */}
             {!userProfile.isPostpartum && (
               <div className="flex justify-center mb-6">
@@ -365,23 +365,23 @@ export default function BabyDevelopmentDetail({
             )}
 
             {/* Baby visualization */}
-            <div className="relative flex justify-center items-center min-h-[320px] mb-8">
+            <div className="relative flex justify-center items-center min-h-[200px] mb-4">
               <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-primary/15 to-accent/25 rounded-full blur-3xl animate-baby-breathe scale-150" />
-                <div className="relative drop-shadow-2xl">
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/15 to-accent/25 rounded-full blur-2xl animate-baby-breathe scale-125" />
+                <div className="relative drop-shadow-lg">
                   {getBabyVisualization()}
                 </div>
               </div>
             </div>
 
             {/* Size comparison */}
-            <div className="text-center mb-8">
-              <h3 className="text-xl font-playfair font-medium mb-4">Størrelse sammenligning</h3>
-              <div className="bg-gradient-to-r from-muted/30 to-muted/10 rounded-2xl p-6 border border-border/20">
-                <p className="text-2xl font-semibold mb-2">
+            <div className="text-center mb-4">
+              <h3 className="text-lg font-playfair font-medium mb-2">Størrelse sammenligning</h3>
+              <div className="bg-gradient-to-r from-muted/30 to-muted/10 rounded-xl p-4 border border-border/20">
+                <p className="text-lg font-semibold mb-1">
                   {userProfile.babyName || "Baby"} er nu på størrelse med 
                 </p>
-                <p className="text-3xl font-playfair font-bold text-primary capitalize">
+                <p className="text-xl font-playfair font-bold text-primary capitalize">
                   {getFruitSize()}
                 </p>
               </div>
@@ -389,18 +389,18 @@ export default function BabyDevelopmentDetail({
 
             {/* Progress bar */}
             {!userProfile.isPostpartum && (
-              <div className="mb-8">
+              <div className="mb-4">
                 <div className="flex justify-between items-center mb-3">
                   <span className="text-sm font-medium text-muted-foreground">Graviditetsforløb</span>
                   <span className="text-sm font-semibold text-foreground">{Math.round(getProgressPercentage())}%</span>
                 </div>
-                <Progress value={getProgressPercentage()} className="h-3 rounded-full" />
+                <Progress value={getProgressPercentage()} className="h-2 rounded-full" />
               </div>
             )}
 
             {/* AI Weekly Message */}
             {weeklyMessage && (
-              <div className="mb-6 p-4 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl border border-primary/20">
+              <div className="mb-4 p-3 bg-gradient-to-r from-primary/10 to-accent/10 rounded-xl border border-primary/20">
                 <p className="text-center text-foreground font-medium italic">
                   "{weeklyMessage}"
                 </p>
@@ -408,7 +408,7 @@ export default function BabyDevelopmentDetail({
             )}
 
             {/* Action Buttons */}
-            <div className="flex gap-3 justify-center">
+            <div className="flex gap-2 justify-center">
               <Button 
                 variant="outline" 
                 size="sm" 

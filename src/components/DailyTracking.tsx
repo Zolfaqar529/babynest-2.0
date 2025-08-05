@@ -121,10 +121,10 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-28">
-      <div className="max-w-2xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-20">
+      <div className="max-w-sm mx-auto space-y-4">
         {/* Header */}
-        <div className="flex items-center space-x-4 mb-6">
+        <div className="flex items-center space-x-3 mb-4">
           <Button variant="ghost" size="sm" onClick={onBack}>
             <ArrowLeft className="w-4 h-4 mr-2" />
             Tilbage
@@ -137,7 +137,7 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
 
         {/* Mood */}
         <div className="nordic-card">
-          <div className="flex items-center gap-3 mb-6">
+          <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
               <Heart className="w-5 h-5 text-primary" />
             </div>
@@ -242,7 +242,7 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
         </Card>
 
         {/* Weight & Exercise */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-3">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center">

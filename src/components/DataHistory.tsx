@@ -92,8 +92,8 @@ export default function DataHistory({ onBack }: DataHistoryProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-28">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-20">
+      <div className="max-w-sm mx-auto space-y-4">
         {/* Header */}
         <div className="flex items-center space-x-4 mb-6">
           <Button variant="ghost" size="sm" onClick={onBack}>
@@ -158,7 +158,7 @@ export default function DataHistory({ onBack }: DataHistoryProps) {
                 
                 <CardContent className="space-y-4">
                   {/* Main metrics */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 gap-3">
                     <div className="flex items-center space-x-2 p-3 bg-muted/50 rounded-lg">
                       {getMoodIcon(entry.mood)}
                       <div>

@@ -190,10 +190,10 @@ export default function AIChat({ onBack, userProfile }: AIChatProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-28">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-20">
+      <div className="max-w-sm mx-auto space-y-4">
         {/* Header */}
-        <div className="flex items-center space-x-4 mb-6">
+        <div className="flex items-center space-x-3 mb-4">
           <Button variant="ghost" size="sm" onClick={onBack}>
             <ArrowLeft className="w-4 h-4 mr-2" />
             Tilbage
@@ -218,7 +218,7 @@ export default function AIChat({ onBack, userProfile }: AIChatProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2">
               {quickQuestions.map((question, index) => (
                 <Badge
                   key={index}

@@ -126,11 +126,11 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-28">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-20">
+      <div className="max-w-sm mx-auto space-y-4">
         
         {/* Header - Pregnancy Tracker Style */}
-        <div className="bg-gradient-to-br from-primary to-primary-glow text-white rounded-3xl p-6 relative overflow-hidden">
+        <div className="bg-gradient-to-br from-primary to-primary-glow text-white rounded-2xl p-4 relative overflow-hidden">
           {/* Back button and title */}
           <div className="flex items-center justify-between mb-4">
             <Button variant="ghost" size="sm" onClick={onBack} className="text-white/80 hover:text-white hover:bg-white/10">
@@ -141,9 +141,9 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
           </div>
 
           {/* Week info - centered like in reference */}
-          <div className="text-center mb-6">
-            <div className="text-3xl font-bold mb-1">{currentWeek}.</div>
-            <div className="text-lg text-white/90 mb-2">uge af graviditeten</div>
+          <div className="text-center mb-4">
+            <div className="text-2xl font-bold mb-1">{currentWeek}.</div>
+            <div className="text-base text-white/90 mb-2">uge af graviditeten</div>
             
             {/* Current date */}
             <div className="text-sm text-white/80 mb-1">
@@ -172,19 +172,19 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
 
           {/* Decorative elements */}
           <div className="absolute top-4 right-6 opacity-20">
-            <Baby className="w-12 h-12" />
+            <Baby className="w-8 h-8" />
           </div>
-          <div className="absolute bottom-4 left-6 opacity-20">
-            <Heart className="w-8 h-8" />
+          <div className="absolute bottom-2 left-4 opacity-20">
+            <Heart className="w-6 h-6" />
           </div>
           
           {/* Small decorative shapes */}
-          <div className="absolute top-8 left-8 w-2 h-2 bg-white/30 rounded-full"></div>
-          <div className="absolute bottom-8 right-8 w-3 h-3 bg-white/20 rounded-full"></div>
-          <div className="absolute top-16 right-16 w-1 h-1 bg-white/40 rounded-full"></div>
+          <div className="absolute top-6 left-6 w-1 h-1 bg-white/30 rounded-full"></div>
+          <div className="absolute bottom-6 right-6 w-2 h-2 bg-white/20 rounded-full"></div>
+          <div className="absolute top-12 right-12 w-1 h-1 bg-white/40 rounded-full"></div>
         </div>
         {/* Week Navigation */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-4">
           <Button 
             variant="outline" 
             size="sm"
@@ -216,30 +216,30 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
           <CardContent className="p-8">
             {/* Clean card design without illustrations */}
             <div className="text-center space-y-6">
-              <div className="bg-gradient-to-br from-primary/10 to-primary-glow/20 rounded-3xl p-8 border border-primary/20">
+              <div className="bg-gradient-to-br from-primary/10 to-primary-glow/20 rounded-2xl p-4 border border-primary/20">
                 {/* Week number - large and prominent */}
-                <div className="mb-4">
-                  <div className="text-6xl font-bold text-primary mb-2">
+                <div className="mb-3">
+                  <div className="text-4xl font-bold text-primary mb-2">
                     {currentWeek}
                   </div>
-                  <div className="text-lg text-muted-foreground font-medium">
+                  <div className="text-base text-muted-foreground font-medium">
                     {userProfile.isPostpartum ? 'uge efter fødsel' : 'uge af graviditeten'}
                   </div>
                 </div>
                 
                 {/* Size comparison with clean typography */}
                 <div className="space-y-2">
-                  <div className="text-sm text-muted-foreground uppercase tracking-wide">
+                  <div className="text-xs text-muted-foreground uppercase tracking-wide">
                     {userProfile.babyName} er nu på størrelse med
                   </div>
-                  <div className="text-2xl font-bold text-foreground capitalize">
+                  <div className="text-lg font-bold text-foreground capitalize">
                     {getFruitSize()}
                   </div>
                 </div>
                 
                 {/* Progress info */}
                 {!userProfile.isPostpartum && (
-                  <div className="mt-6 pt-4 border-t border-primary/10">
+                  <div className="mt-4 pt-3 border-t border-primary/10">
                     <div className="text-sm text-muted-foreground">
                       {Math.round(getProgressPercentage())}% gennemført
                     </div>
@@ -253,22 +253,22 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
 
             {/* Progress bar */}
             {!userProfile.isPostpartum && (
-              <div className="mb-8">
+              <div className="mb-4">
                 <div className="flex justify-between items-center mb-3">
                   <span className="text-sm font-medium text-muted-foreground">Graviditetsforløb</span>
                   <span className="text-sm font-semibold text-foreground">{Math.round(getProgressPercentage())}%</span>
                 </div>
                 <Progress value={getProgressPercentage()} className="h-3 rounded-full" />
-                <div className="text-center mt-2">
+                <div className="text-center mt-1">
                   <span className="text-sm text-muted-foreground">{daysLeft} dage tilbage</span>
                 </div>
               </div>
             )}
 
             {/* Development text */}
-            <div className="mb-6 p-4 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl border border-primary/20">
-              <h3 className="font-semibold mb-2">Udvikling denne uge</h3>
-              <p className="text-muted-foreground">
+            <div className="mb-4 p-3 bg-gradient-to-r from-primary/10 to-accent/10 rounded-xl border border-primary/20">
+              <h3 className="font-semibold mb-1 text-sm">Udvikling denne uge</h3>
+              <p className="text-muted-foreground text-sm">
                 {AIService.generatePersonalizedDevelopmentText(currentWeek, userProfile)}
               </p>
             </div>
@@ -284,16 +284,16 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 gap-3">
               {getDevelopmentIconData().map((item, index) => (
-                <div key={index} className="text-center p-4 rounded-lg bg-muted/30">
-                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <item.icon className="w-6 h-6 text-primary" />
+                <div key={index} className="text-center p-3 rounded-lg bg-muted/30">
+                  <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <item.icon className="w-5 h-5 text-primary" />
                   </div>
-                  <h4 className="font-medium text-sm mb-2">{item.label}</h4>
-                  <div className="w-full bg-muted rounded-full h-2 mb-1">
+                  <h4 className="font-medium text-xs mb-1">{item.label}</h4>
+                  <div className="w-full bg-muted rounded-full h-1 mb-1">
                     <div 
-                      className="bg-primary rounded-full h-2 transition-all duration-300" 
+                      className="bg-primary rounded-full h-1 transition-all duration-300" 
                       style={{ width: `${item.progress}%` }}
                     />
                   </div>
@@ -324,8 +324,8 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
           
           {showSupportTips && (
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 bg-green-50 rounded-lg">
+              <div className="grid grid-cols-1 gap-3">
+                <div className="p-3 bg-green-50 rounded-lg">
                   <div className="flex items-center space-x-2 mb-3">
                     <Apple className="w-5 h-5 text-green-600" />
                     <h4 className="font-medium text-green-800">Kost</h4>
@@ -337,7 +337,7 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
                   </ul>
                 </div>
                 
-                <div className="p-4 bg-blue-50 rounded-lg">
+                <div className="p-3 bg-blue-50 rounded-lg">
                   <div className="flex items-center space-x-2 mb-3">
                     <Dumbbell className="w-5 h-5 text-blue-600" />
                     <h4 className="font-medium text-blue-800">Motion</h4>
@@ -349,7 +349,7 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
                   </ul>
                 </div>
                 
-                <div className="p-4 bg-purple-50 rounded-lg">
+                <div className="p-3 bg-purple-50 rounded-lg">
                   <div className="flex items-center space-x-2 mb-3">
                     <Bed className="w-5 h-5 text-purple-600" />
                     <h4 className="font-medium text-purple-800">Hvile</h4>
@@ -361,7 +361,7 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
                   </ul>
                 </div>
                 
-                <div className="p-4 bg-pink-50 rounded-lg">
+                <div className="p-3 bg-pink-50 rounded-lg">
                   <div className="flex items-center space-x-2 mb-3">
                     <Smile className="w-5 h-5 text-pink-600" />
                     <h4 className="font-medium text-pink-800">Velvære</h4>
@@ -394,12 +394,12 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
                 Tilføj ugentligt notat
               </Button>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <Textarea
                   placeholder="Fortæl om dine følelser, oplevelser eller bekymringer denne uge..."
                   value={weeklyFeeling}
                   onChange={(e) => setWeeklyFeeling(e.target.value)}
-                  rows={4}
+                  rows={3}
                 />
                 <div className="flex space-x-2">
                   <Button onClick={handleSaveFeeling} className="flex-1">

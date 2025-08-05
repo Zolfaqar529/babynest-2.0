@@ -157,8 +157,8 @@ export default function Wellbeing({ onBack, userProfile }: WellbeingProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-28">
-      <div className="max-w-2xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-20">
+      <div className="max-w-sm mx-auto space-y-4">
         {/* Header */}
         <div className="flex items-center space-x-4">
           <Button variant="ghost" onClick={onBack} className="p-2">

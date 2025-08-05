@@ -197,7 +197,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 p-4 pb-20">
-      <div className="max-w-md mx-auto space-y-6">
+      <div className="max-w-sm mx-auto space-y-4">
         {/* Today Header */}
         <div className="pt-2 mb-6">
           <h1 className="text-2xl font-playfair font-medium text-foreground mb-1">I dag</h1>

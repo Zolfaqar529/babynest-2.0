@@ -15,8 +15,8 @@ export default function BottomTabNavigation({ activeTab, onTabChange }: BottomTa
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-background/98 backdrop-blur-xl border-t border-border/10 px-4 py-3 shadow-soft rounded-t-3xl">
-      <div className="max-w-md mx-auto flex justify-around items-end">
+    <div className="fixed bottom-0 left-0 right-0 bg-background/98 backdrop-blur-xl border-t border-border/10 px-3 py-2 shadow-soft rounded-t-2xl">
+      <div className="max-w-sm mx-auto flex justify-around items-end">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -31,18 +31,18 @@ export default function BottomTabNavigation({ activeTab, onTabChange }: BottomTa
                   : "hover:scale-105"
               }`}
             >
-              <div className={`relative flex items-center justify-center rounded-2xl transition-all duration-300 ${
+              <div className={`relative flex items-center justify-center rounded-xl transition-all duration-300 ${
                 isActive 
-                  ? "w-14 h-14 bg-primary/10 shadow-[0_0_20px_rgba(var(--primary),0.3)]" 
-                  : "w-12 h-12 hover:bg-muted/50"
+                  ? "w-12 h-12 bg-primary/10 shadow-[0_0_15px_rgba(var(--primary),0.3)]" 
+                  : "w-10 h-10 hover:bg-muted/50"
               }`}>
                 <Icon className={`transition-all duration-300 ${
                   isActive 
-                    ? "w-7 h-7 text-primary" 
-                    : "w-6 h-6 text-muted-foreground hover:text-foreground"
+                    ? "w-6 h-6 text-primary" 
+                    : "w-5 h-5 text-muted-foreground hover:text-foreground"
                 }`} />
                 {isActive && (
-                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-b from-primary/5 to-primary/10 animate-gentle-pulse" />
+                  <div className="absolute inset-0 rounded-xl bg-gradient-to-b from-primary/5 to-primary/10 animate-gentle-pulse" />
                 )}
               </div>
               <span className={`text-xs font-medium mt-1 transition-all duration-300 ${
