@@ -11,6 +11,16 @@ import limeImage from "@/assets/fruits/lime.png";
 import avocadoImage from "@/assets/fruits/avocado.png";
 import bananaImage from "@/assets/fruits/banana.png";
 
+// Import baby week illustrations
+import baby12 from "@/assets/baby-week/12.png";
+import baby16 from "@/assets/baby-week/16.png";
+import baby20 from "@/assets/baby-week/20.png";
+import baby24 from "@/assets/baby-week/24.png";
+import baby28 from "@/assets/baby-week/28.png";
+import baby32 from "@/assets/baby-week/32.png";
+import baby36 from "@/assets/baby-week/36.png";
+import baby40 from "@/assets/baby-week/40.png";
+
 interface WeeklyBabyDisplayProps {
   userProfile: {
     motherName: string;
@@ -31,6 +41,18 @@ const fruitImages: Record<string, string> = {
   lime: limeImage,
   avocado: avocadoImage,
   banan: bananaImage,
+};
+
+// Map weeks to baby illustrations
+const babyWeekImages: Record<number, string> = {
+  12: baby12,
+  16: baby16,
+  20: baby20,
+  24: baby24,
+  28: baby28,
+  32: baby32,
+  36: baby36,
+  40: baby40,
 };
 
 export default function WeeklyBabyDisplay({ 
@@ -75,6 +97,14 @@ export default function WeeklyBabyDisplay({
     return fruitImages[babySize] || null;
   };
 
+  const getBabyImage = () => {
+    return babyWeekImages[currentWeek] || null;
+  };
+
+  const shouldShowBabyIllustration = () => {
+    return currentWeek >= 12 && babyWeekImages[currentWeek];
+  };
+
   return (
     <Card className="bg-gradient-to-r from-primary/10 to-primary-glow/20 border-0 shadow-lg overflow-hidden">
       <CardHeader>
@@ -95,32 +125,47 @@ export default function WeeklyBabyDisplay({
               <div className="absolute inset-0 bg-gradient-to-r from-pink-400/20 via-purple-400/30 to-pink-400/20 rounded-2xl blur-xl animate-pulse" />
               
               <div className="relative flex flex-col items-center space-y-4 p-6 bg-card/50 backdrop-blur-sm rounded-2xl border border-white/10">
-                {/* Fruit image with animations */}
-                {getFruitImage() && (
+                {/* Baby or fruit image with animations */}
+                {shouldShowBabyIllustration() ? (
                   <div className="relative">
-                    {/* Additional glow behind image */}
+                    {/* Additional glow behind baby image */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-primary/30 to-primary-glow/40 rounded-full blur-lg animate-pulse" />
+                    <img 
+                      src={getBabyImage()} 
+                      alt={`Baby uge ${currentWeek}`}
+                      className="relative w-24 h-24 md:w-32 md:h-32 object-contain drop-shadow-2xl animate-baby-breathe hover:scale-110 transition-transform duration-300"
+                    />
+                  </div>
+                ) : getFruitImage() ? (
+                  <div className="relative">
+                    {/* Additional glow behind fruit image */}
                     <div className="absolute inset-0 bg-gradient-to-r from-primary/30 to-primary-glow/40 rounded-full blur-lg animate-pulse" />
                     <img 
                       src={getFruitImage()} 
                       alt={babySize}
-                      className="relative w-24 h-24 md:w-32 md:h-32 object-contain drop-shadow-2xl animate-[breathe_4s_ease-in-out_infinite] hover:scale-110 transition-transform duration-300"
+                      className="relative w-24 h-24 md:w-32 md:h-32 object-contain drop-shadow-2xl animate-baby-breathe hover:scale-110 transition-transform duration-300"
                     />
                   </div>
-                )}
-                
-                {/* Fallback icon if no image */}
-                {!getFruitImage() && (
+                ) : (
                   <div className="relative">
                     <div className="absolute inset-0 bg-gradient-to-r from-primary/30 to-primary-glow/40 rounded-full blur-lg animate-pulse" />
-                    <Apple className="relative w-24 h-24 md:w-32 md:h-32 text-primary drop-shadow-2xl animate-[breathe_4s_ease-in-out_infinite] hover:scale-110 transition-transform duration-300" />
+                    <Apple className="relative w-24 h-24 md:w-32 md:h-32 text-primary drop-shadow-2xl animate-baby-breathe hover:scale-110 transition-transform duration-300" />
                   </div>
                 )}
                 
                 <div className="text-center space-y-2">
-                  <p className="font-medium text-muted-foreground">Din baby er nu på størrelse med</p>
-                  <p className="text-3xl md:text-4xl font-bold text-primary bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
-                    {babySize}
-                  </p>
+                  {shouldShowBabyIllustration() ? (
+                    <p className="text-lg font-medium text-primary">
+                      Se din babys udvikling denne uge! 👶
+                    </p>
+                  ) : (
+                    <>
+                      <p className="font-medium text-muted-foreground">Din baby er nu på størrelse med</p>
+                      <p className="text-3xl md:text-4xl font-bold text-primary bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
+                        {babySize}
+                      </p>
+                    </>
+                  )}
                 </div>
 
                 {/* Development description */}

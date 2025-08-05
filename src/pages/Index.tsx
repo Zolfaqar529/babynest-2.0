@@ -6,6 +6,7 @@ import AIChat from "@/components/AIChat";
 import DataHistory from "@/components/DataHistory";
 import BabyDevelopment from "@/components/BabyDevelopment";
 import Wellbeing from "@/components/Wellbeing";
+import BottomTabNavigation from "@/components/BottomTabNavigation";
 
 interface UserProfile {
   motherName: string;
@@ -28,6 +29,7 @@ interface TrackingData {
 
 const Index = () => {
   const [currentPage, setCurrentPage] = useState<string>("onboarding");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "wellbeing">("dashboard");
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [trackingHistory, setTrackingHistory] = useState<TrackingData[]>([]);
 
@@ -74,6 +76,15 @@ const Index = () => {
     setCurrentPage(page);
   };
 
+  const handleTabChange = (tab: "dashboard" | "wellbeing") => {
+    setActiveTab(tab);
+    if (tab === "dashboard") {
+      setCurrentPage("dashboard");
+    } else {
+      setCurrentPage("wellbeing");
+    }
+  };
+
   // Render current page
   if (currentPage === "onboarding") {
     return <Onboarding onComplete={handleOnboardingComplete} />;
@@ -83,9 +94,25 @@ const Index = () => {
     return <Onboarding onComplete={handleOnboardingComplete} />;
   }
 
+  // Main tab pages (dashboard and wellbeing) show bottom navigation
+  const isMainTabPage = currentPage === "dashboard" || currentPage === "wellbeing";
+
   switch (currentPage) {
     case "dashboard":
-      return <Dashboard userProfile={userProfile} onNavigate={navigateToPage} />;
+      return (
+        <div className="pb-20">
+          <Dashboard userProfile={userProfile} onNavigate={navigateToPage} />
+          <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
+        </div>
+      );
+    
+    case "wellbeing":
+      return (
+        <div className="pb-20">
+          <Wellbeing onBack={() => setActiveTab("dashboard")} />
+          <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
+        </div>
+      );
     
     case "tracking":
       return (
@@ -118,15 +145,13 @@ const Index = () => {
         />
       );
     
-    case "wellbeing":
-      return (
-        <Wellbeing 
-          onBack={() => navigateToPage("dashboard")} 
-        />
-      );
-    
     default:
-      return <Dashboard userProfile={userProfile} onNavigate={navigateToPage} />;
+      return (
+        <div className="pb-20">
+          <Dashboard userProfile={userProfile} onNavigate={navigateToPage} />
+          <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
+        </div>
+      );
   }
 };
 
