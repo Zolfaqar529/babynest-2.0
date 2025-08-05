@@ -19,9 +19,11 @@ export default function OnboardingWelcome({ onUserChoice, onLoginRequest }: Onbo
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 flex flex-col">
-      <div className="flex-1 flex flex-col justify-center px-6 py-8">
-        <div className="max-w-sm mx-auto w-full space-y-8">
+    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 p-4">
+      <div className="max-w-sm mx-auto min-h-screen flex flex-col justify-between">
+        
+        {/* Main Content */}
+        <div className="flex-1 flex flex-col justify-center space-y-12">
           
           {/* App Logo and Subtitle */}
           <div className="text-center space-y-4">
@@ -36,7 +38,7 @@ export default function OnboardingWelcome({ onUserChoice, onLoginRequest }: Onbo
           </div>
 
           {/* Main Question */}
-          <div className="text-center space-y-6">
+          <div className="text-center space-y-8">
             <h2 className="text-2xl font-playfair font-medium text-foreground">
               Hvilket udsagn passer bedst?
             </h2>
@@ -45,9 +47,8 @@ export default function OnboardingWelcome({ onUserChoice, onLoginRequest }: Onbo
             <div className="space-y-4">
               {/* Primary Choice - Expecting */}
               <Button
-                variant="default"
                 size="lg"
-                className={`w-full h-16 text-left justify-start gap-4 text-lg font-medium transition-all duration-300 ${
+                className={`w-full h-16 text-left justify-start gap-4 text-lg font-medium transition-all duration-300 rounded-2xl bg-gradient-to-r from-primary to-primary-glow hover:scale-105 hover:shadow-warm active:scale-95 ${
                   selectedChoice === 'expecting' ? 'ring-2 ring-primary/50 scale-105' : ''
                 }`}
                 onClick={() => handleChoiceSelect('expecting')}
@@ -62,7 +63,7 @@ export default function OnboardingWelcome({ onUserChoice, onLoginRequest }: Onbo
               <Button
                 variant="outline"
                 size="lg" 
-                className={`w-full h-16 text-left justify-start gap-4 text-lg font-medium transition-all duration-300 ${
+                className={`w-full h-16 text-left justify-start gap-4 text-lg font-medium transition-all duration-300 rounded-2xl border-border/40 hover:scale-105 hover:shadow-gentle active:scale-95 ${
                   selectedChoice === 'hasChild' ? 'ring-2 ring-primary/50 scale-105' : ''
                 }`}
                 onClick={() => handleChoiceSelect('hasChild')}
@@ -76,7 +77,7 @@ export default function OnboardingWelcome({ onUserChoice, onLoginRequest }: Onbo
           </div>
 
           {/* Login Section */}
-          <div className="text-center space-y-3 pt-4">
+          <div className="text-center space-y-3">
             <p className="text-sm text-muted-foreground font-nunito">
               Har du allerede en konto?
             </p>
@@ -88,20 +89,20 @@ export default function OnboardingWelcome({ onUserChoice, onLoginRequest }: Onbo
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Footer */}
-      <div className="px-6 pb-8">
-        <p className="text-center text-xs text-muted-foreground/70 font-nunito leading-relaxed max-w-sm mx-auto">
-          Ved at anvende BabyNest+ godkender du vores{" "}
-          <button className="text-primary hover:text-primary-glow transition-colors underline underline-offset-2">
-            brugervilkår
-          </button>
-          {" "}og{" "}
-          <button className="text-primary hover:text-primary-glow transition-colors underline underline-offset-2">
-            privatlivspolitik
-          </button>
-        </p>
+        {/* Footer */}
+        <div className="pb-6">
+          <p className="text-center text-xs text-muted-foreground/70 font-nunito leading-relaxed">
+            Ved at anvende BabyNest+ godkender du vores{" "}
+            <button className="text-primary hover:text-primary-glow transition-colors underline underline-offset-2">
+              brugervilkår
+            </button>
+            {" "}og{" "}
+            <button className="text-primary hover:text-primary-glow transition-colors underline underline-offset-2">
+              privatlivspolitik
+            </button>
+          </p>
+        </div>
       </div>
     </div>
   );
