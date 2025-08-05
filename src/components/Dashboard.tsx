@@ -303,7 +303,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
         </div>
 
         {/* Quick access button */}
-        <div className="fixed bottom-24 right-6">
+        <div className="fixed bottom-32 right-6">
           <Button 
             size="lg"
             className="rounded-full w-16 h-16 bg-gradient-to-r from-primary to-primary-glow shadow-xl hover:shadow-2xl"
