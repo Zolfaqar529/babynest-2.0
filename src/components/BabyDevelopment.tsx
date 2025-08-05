@@ -75,6 +75,111 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
     return Math.min(100, (currentWeek / 40) * 100);
   };
 
+  const getBabyVisualization = () => {
+    // Scale baby size proportionally with pregnancy week
+    const minSize = 180;
+    const maxSize = 280;
+    const sizeRange = maxSize - minSize;
+    const weekProgress = Math.min(currentWeek / 40, 1);
+    const scaledSize = minSize + (sizeRange * weekProgress);
+    
+    if (currentWeek <= 8) {
+      return (
+        <div className="flex items-center justify-center">
+          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-baby-breathe">
+            <defs>
+              <radialGradient id="seedGradient" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.8" />
+                <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.2" />
+              </radialGradient>
+            </defs>
+            <circle cx="100" cy="100" r="16" fill="url(#seedGradient)" className="animate-pulse" />
+            <circle cx="100" cy="100" r="24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" opacity="0.4" className="animate-ping" />
+          </svg>
+        </div>
+      );
+    } else {
+      // Detailed 3D floating baby visualization
+      return (
+        <div className="flex items-center justify-center">
+          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-baby-breathe">
+            <defs>
+              <radialGradient id="babyBodyGradient" cx="40%" cy="30%" r="70%">
+                <stop offset="0%" stopColor="hsl(var(--primary) / 0.9)" />
+                <stop offset="40%" stopColor="hsl(var(--primary) / 0.7)" />
+                <stop offset="80%" stopColor="hsl(var(--primary) / 0.4)" />
+                <stop offset="100%" stopColor="hsl(var(--primary) / 0.2)" />
+              </radialGradient>
+              <radialGradient id="babyHeadGradient" cx="35%" cy="25%" r="65%">
+                <stop offset="0%" stopColor="hsl(var(--primary) / 0.95)" />
+                <stop offset="60%" stopColor="hsl(var(--primary) / 0.75)" />
+                <stop offset="100%" stopColor="hsl(var(--primary) / 0.3)" />
+              </radialGradient>
+              <radialGradient id="limbGradient" cx="30%" cy="20%" r="80%">
+                <stop offset="0%" stopColor="hsl(var(--primary) / 0.85)" />
+                <stop offset="70%" stopColor="hsl(var(--primary) / 0.6)" />
+                <stop offset="100%" stopColor="hsl(var(--primary) / 0.25)" />
+              </radialGradient>
+              <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                <feMerge> 
+                  <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            
+            {/* Amniotic fluid effect */}
+            <circle cx="100" cy="100" r="90" fill="hsl(var(--primary) / 0.08)" className="animate-pulse" />
+            <circle cx="100" cy="100" r="75" fill="none" stroke="hsl(var(--primary) / 0.15)" strokeWidth="1" className="animate-ping" />
+            
+            {/* Baby body - positioned in fetal position */}
+            <g transform="translate(100,110) rotate(-15)" filter="url(#softGlow)" className="animate-float">
+              
+              {/* Main body/torso */}
+              <ellipse cx="0" cy="0" rx="22" ry="35" fill="url(#babyBodyGradient)" />
+              
+              {/* Head */}
+              <ellipse cx="-2" cy="-45" rx="18" ry="20" fill="url(#babyHeadGradient)" />
+              
+              {/* Arms */}
+              <ellipse cx="-25" cy="-15" rx="8" ry="20" fill="url(#limbGradient)" transform="rotate(-20)" />
+              <ellipse cx="20" cy="-10" rx="8" ry="18" fill="url(#limbGradient)" transform="rotate(25)" />
+              
+              {/* Legs (bent in fetal position) */}
+              <ellipse cx="-18" cy="25" rx="10" ry="22" fill="url(#limbGradient)" transform="rotate(-35)" />
+              <ellipse cx="15" cy="30" rx="10" ry="20" fill="url(#limbGradient)" transform="rotate(30)" />
+              
+              {/* Hands/feet details */}
+              <ellipse cx="-35" cy="0" rx="4" ry="6" fill="url(#limbGradient)" transform="rotate(-45)" />
+              <ellipse cx="32" cy="5" rx="4" ry="6" fill="url(#limbGradient)" transform="rotate(60)" />
+              <ellipse cx="-35" cy="45" rx="5" ry="7" fill="url(#limbGradient)" transform="rotate(-60)" />
+              <ellipse cx="32" cy="50" rx="5" ry="7" fill="url(#limbGradient)" transform="rotate(45)" />
+              
+              {/* Facial features (subtle) */}
+              <circle cx="-7" cy="-50" r="1.5" fill="hsl(var(--foreground) / 0.4)" />
+              <circle cx="3" cy="-50" r="1.5" fill="hsl(var(--foreground) / 0.4)" />
+              <ellipse cx="-2" cy="-45" rx="0.8" ry="1.2" fill="hsl(var(--foreground) / 0.3)" />
+              
+              {/* Umbilical cord suggestion */}
+              <path d="M5 15 Q15 25 25 40 Q35 55 45 70" 
+                    stroke="hsl(var(--primary) / 0.3)" 
+                    strokeWidth="2" 
+                    fill="none" 
+                    className="animate-pulse" />
+            </g>
+            
+            {/* Floating particles/bubbles effect */}
+            <circle cx="60" cy="60" r="1.5" fill="hsl(var(--primary) / 0.3)" className="animate-ping" style={{animationDelay: "0s"}} />
+            <circle cx="140" cy="80" r="1" fill="hsl(var(--primary) / 0.4)" className="animate-ping" style={{animationDelay: "1s"}} />
+            <circle cx="80" cy="140" r="1.2" fill="hsl(var(--primary) / 0.25)" className="animate-ping" style={{animationDelay: "2s"}} />
+            <circle cx="150" cy="130" r="0.8" fill="hsl(var(--primary) / 0.35)" className="animate-ping" style={{animationDelay: "1.5s"}} />
+          </svg>
+        </div>
+      );
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-28">
       <div className="max-w-2xl mx-auto space-y-6">
@@ -119,17 +224,11 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
         <Card className="bg-gradient-to-r from-primary/10 to-primary-glow/20 border-0 shadow-lg overflow-hidden">
           <CardContent className="p-8">
             <div className="text-center space-y-6">
-              {/* Baby illustration with breathing animation */}
+              {/* 3D Baby visualization */}
               <div className="relative">
-                {/* Glow effect */}
-                <div className="absolute inset-0 bg-gradient-to-r from-pink-400/20 via-purple-400/30 to-pink-400/20 rounded-full blur-xl animate-pulse" />
-                
-                <div className="relative flex justify-center">
-                  <img 
-                    src={babyImage} 
-                    alt="Baby silhouette"
-                    className="w-32 h-32 md:w-40 md:h-40 object-contain drop-shadow-2xl animate-[breathe_4s_ease-in-out_infinite] hover:scale-110 transition-transform duration-300"
-                  />
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/15 to-accent/25 rounded-full blur-3xl animate-baby-breathe scale-150" />
+                <div className="relative drop-shadow-2xl">
+                  {getBabyVisualization()}
                 </div>
               </div>
 
