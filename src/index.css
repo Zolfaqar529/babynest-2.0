@@ -6,58 +6,60 @@
 
 @layer base {
   :root {
-    /* Nordic minimalist color palette */
-    --background: 48 20% 98%;          /* Soft off-white */
-    --foreground: 210 8% 25%;          /* Charcoal gray */
+    /* Modern warm color palette inspired by baby/maternity apps */
+    --background: 38 25% 97%;          /* Warm off-white */
+    --foreground: 25 15% 20%;          /* Warm dark brown */
 
-    --card: 0 0% 100%;                 /* Pure white */
-    --card-foreground: 210 8% 25%;
+    --card: 35 30% 94%;                /* Warm cream */
+    --card-foreground: 25 15% 20%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 210 8% 25%;
+    --popover: 35 30% 94%;
+    --popover-foreground: 25 15% 20%;
 
-    --primary: 160 25% 65%;            /* Sage green */
+    --primary: 25 20% 70%;             /* Warm beige/tan */
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 160 20% 85%;       /* Light sage */
+    --primary-glow: 30 25% 85%;        /* Light warm beige */
 
-    --secondary: 200 15% 90%;          /* Dusty blue tint */
-    --secondary-foreground: 210 8% 25%;
+    --secondary: 40 15% 88%;           /* Soft sand */
+    --secondary-foreground: 25 15% 20%;
 
-    --muted: 48 15% 96%;               /* Warm sand */
-    --muted-foreground: 210 6% 50%;    /* Medium gray */
+    --muted: 35 20% 92%;               /* Light warm gray */
+    --muted-foreground: 25 10% 45%;    /* Medium warm gray */
 
-    --accent: 340 20% 88%;             /* Powder pink */
-    --accent-foreground: 210 8% 25%;
+    --accent: 20 25% 82%;              /* Soft peachy beige */
+    --accent-foreground: 25 15% 20%;
 
-    --success: 140 30% 70%;            /* Muted green */
+    --success: 120 20% 70%;            /* Muted sage green */
     --success-foreground: 0 0% 100%;
 
-    --warning: 35 45% 75%;             /* Warm sand tone */
-    --warning-foreground: 210 8% 25%;
+    --warning: 35 40% 75%;             /* Warm amber */
+    --warning-foreground: 25 15% 20%;
 
-    --destructive: 0 40% 70%;          /* Muted red */
+    --destructive: 0 35% 75%;          /* Soft coral */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 210 10% 92%;             /* Light dove gray */
-    --input: 48 12% 96%;               /* Light sand */
-    --ring: 160 25% 65%;               /* Sage green */
+    --border: 30 20% 88%;              /* Warm light gray */
+    --input: 35 25% 95%;               /* Light warm input */
+    --ring: 25 20% 70%;                /* Warm beige ring */
 
-    /* Nordic-inspired gradients and shadows */
+    /* Modern warm gradients and shadows */
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(48 15% 98%));
-    --gradient-hero: linear-gradient(180deg, hsl(48 20% 98%), hsl(160 15% 96%));
-    --shadow-soft: 0 2px 16px -4px hsl(210 10% 60% / 0.12);
-    --shadow-gentle: 0 1px 8px -2px hsl(210 10% 60% / 0.08);
-    --shadow-warm: 0 4px 24px -6px hsl(160 20% 70% / 0.15);
+    --gradient-card: linear-gradient(145deg, hsl(35 30% 96%), hsl(30 25% 94%));
+    --gradient-hero: linear-gradient(180deg, hsl(38 25% 97%), hsl(35 20% 95%));
+    --gradient-warm: linear-gradient(135deg, hsl(25 20% 88%), hsl(30 25% 85%));
+    
+    --shadow-soft: 0 4px 20px -8px hsl(25 15% 50% / 0.15);
+    --shadow-gentle: 0 2px 12px -4px hsl(25 15% 50% / 0.12);
+    --shadow-warm: 0 6px 25px -8px hsl(25 20% 60% / 0.18);
 
     /* Warm, soft colors for baby theme */
     --warm-beige: 25 20% 88%;
     --warm-sand: 30 25% 85%;
-    --warm-text: 30 15% 25%;
+    --warm-text: 25 15% 20%;
     --warm-glow: 20 30% 75%;
     --warm-accent: 15 25% 65%;
 
-    --radius: 1rem;
+    --radius: 1.25rem;
 
     --sidebar-background: 0 0% 98%;
 
@@ -77,41 +79,54 @@
   }
 
   .dark {
-    --background: 210 15% 8%;
-    --foreground: 48 20% 95%;
+    /* Dark mode with warm, cozy tones */
+    --background: 25 15% 12%;          /* Dark warm brown */
+    --foreground: 35 25% 92%;          /* Light warm cream */
 
-    --card: 210 15% 10%;
-    --card-foreground: 48 20% 95%;
+    --card: 25 12% 15%;                /* Dark warm card */
+    --card-foreground: 35 25% 92%;
 
-    --popover: 210 15% 10%;
-    --popover-foreground: 48 20% 95%;
+    --popover: 25 12% 15%;
+    --popover-foreground: 35 25% 92%;
 
-    --primary: 160 25% 65%;
-    --primary-foreground: 210 15% 8%;
+    --primary: 25 20% 75%;             /* Light warm beige */
+    --primary-foreground: 25 15% 12%;
+    --primary-glow: 30 25% 80%;
 
-    --secondary: 210 12% 15%;
-    --secondary-foreground: 48 20% 95%;
+    --secondary: 25 10% 22%;           /* Dark warm secondary */
+    --secondary-foreground: 35 25% 92%;
 
-    --muted: 210 12% 15%;
-    --muted-foreground: 210 8% 65%;
+    --muted: 25 8% 18%;                /* Dark warm muted */
+    --muted-foreground: 35 15% 65%;
 
-    --accent: 340 20% 25%;
-    --accent-foreground: 48 20% 95%;
+    --accent: 20 25% 25%;              /* Dark warm accent */
+    --accent-foreground: 35 25% 92%;
 
-    --destructive: 0 40% 60%;
-    --destructive-foreground: 48 20% 95%;
+    --success: 120 15% 60%;
+    --success-foreground: 0 0% 100%;
 
-    --border: 210 12% 18%;
-    --input: 210 12% 15%;
-    --ring: 160 25% 65%;
-    --sidebar-background: 210 15% 8%;
-    --sidebar-foreground: 48 20% 95%;
-    --sidebar-primary: 160 25% 65%;
-    --sidebar-primary-foreground: 210 15% 8%;
-    --sidebar-accent: 210 12% 15%;
-    --sidebar-accent-foreground: 48 20% 95%;
-    --sidebar-border: 210 12% 18%;
-    --sidebar-ring: 160 25% 65%;
+    --warning: 35 30% 65%;
+    --warning-foreground: 25 15% 12%;
+
+    --destructive: 0 25% 65%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 25 12% 25%;
+    --input: 25 10% 18%;
+    --ring: 25 20% 75%;
+
+    --shadow-soft: 0 4px 20px -8px hsl(0 0% 0% / 0.4);
+    --shadow-gentle: 0 2px 12px -4px hsl(0 0% 0% / 0.3);
+    --shadow-warm: 0 6px 25px -8px hsl(0 0% 0% / 0.5);
+    
+    --sidebar-background: 25 15% 12%;
+    --sidebar-foreground: 35 25% 92%;
+    --sidebar-primary: 25 20% 75%;
+    --sidebar-primary-foreground: 25 15% 12%;
+    --sidebar-accent: 25 8% 18%;
+    --sidebar-accent-foreground: 35 25% 92%;
+    --sidebar-border: 25 12% 25%;
+    --sidebar-ring: 25 20% 75%;
   }
 }
 
@@ -220,24 +235,33 @@
   animation: soft-glow 4s ease-in-out infinite;
 }
 
-/* Nordic UI components */
+/* Enhanced Nordic card styling with modern warm aesthetic */
+.nordic-card {
+  @apply bg-gradient-to-br from-card to-card/95 backdrop-blur-sm rounded-3xl border border-border/40 shadow-soft hover:shadow-gentle transition-all duration-300 p-6;
+}
+
+/* Modern mobile typography scale */
+.text-mobile-xs { font-size: 0.75rem; line-height: 1rem; }
+.text-mobile-sm { font-size: 0.875rem; line-height: 1.25rem; }
+.text-mobile-base { font-size: 1rem; line-height: 1.5rem; }
+.text-mobile-lg { font-size: 1.125rem; line-height: 1.75rem; }
+.text-mobile-xl { font-size: 1.25rem; line-height: 1.75rem; }
+
+/* Smooth page transitions */
+.page-enter {
+  @apply opacity-0 translate-y-4;
+}
+
+.page-enter-active {
+  @apply opacity-100 translate-y-0 transition-all duration-300 ease-out;
+}
+
+/* Modern UI components */
 .nordic-button {
-  @apply rounded-full px-6 py-3 font-medium transition-all duration-300;
-  @apply bg-primary text-primary-foreground;
+  @apply rounded-2xl px-6 py-3 font-medium transition-all duration-300;
+  @apply bg-gradient-to-r from-primary to-primary-glow text-primary-foreground;
   @apply hover:scale-105 hover:shadow-warm;
   @apply active:scale-95;
-}
-
-.nordic-card {
-  @apply bg-card rounded-3xl p-6;
-  @apply border border-border/30;
-  box-shadow: var(--shadow-gentle);
-  transition: all 0.3s ease;
-}
-
-.nordic-card:hover {
-  box-shadow: var(--shadow-soft);
-  transform: translateY(-2px);
 }
 
 .nordic-input {
