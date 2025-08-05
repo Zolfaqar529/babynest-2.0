@@ -47,7 +47,7 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
   // Load existing data for today if it exists
   useEffect(() => {
     const today = new Date().toISOString().split('T')[0];
-    const existingHistory = localStorage.getItem("mammatracker_history");
+    const existingHistory = localStorage.getItem("babynest_history") || localStorage.getItem("beenest_history") || localStorage.getItem("mammatracker_history");
     
     if (existingHistory) {
       const history = JSON.parse(existingHistory);
@@ -99,6 +99,21 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
       ...trackingData,
       date: new Date().toISOString().split('T')[0] // Store as YYYY-MM-DD
     };
+    
+    // Save to localStorage directly for immediate persistence
+    const today = new Date().toISOString().split('T')[0];
+    const existingHistory = localStorage.getItem("babynest_history") || localStorage.getItem("beenest_history") || localStorage.getItem("mammatracker_history") || "[]";
+    let history = JSON.parse(existingHistory);
+    
+    // Remove existing entry for today if it exists
+    history = history.filter((entry: any) => entry.date !== today);
+    
+    // Add new entry
+    history.push(dataWithDate);
+    
+    // Save to the primary storage key
+    localStorage.setItem("babynest_history", JSON.stringify(history));
+    
     onSave(dataWithDate);
     // Show success toast
     alert("Dine data er gemt! 📊");

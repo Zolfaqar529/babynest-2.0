@@ -32,7 +32,7 @@ interface TrackingData {
 
 const Index = () => {
   const [currentPage, setCurrentPage] = useState<string>("onboarding");
-  const [activeTab, setActiveTab] = useState<"dashboard" | "wellbeing" | "profile">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "wellbeing" | "profile" | "development" | "insights">("dashboard");
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [trackingHistory, setTrackingHistory] = useState<TrackingData[]>([]);
 
@@ -100,15 +100,9 @@ const Index = () => {
     setCurrentPage(page);
   };
 
-  const handleTabChange = (tab: "dashboard" | "wellbeing" | "profile") => {
+  const handleTabChange = (tab: "dashboard" | "wellbeing" | "profile" | "development" | "insights") => {
     setActiveTab(tab);
-    if (tab === "dashboard") {
-      setCurrentPage("dashboard");
-    } else if (tab === "wellbeing") {
-      setCurrentPage("wellbeing");
-    } else if (tab === "profile") {
-      setCurrentPage("profile");
-    }
+    setCurrentPage(tab);
   };
 
   // Render current page
@@ -140,6 +134,26 @@ const Index = () => {
         </div>
       );
     
+    case "development":
+      return (
+        <div className="pb-20">
+          <BabyDevelopment 
+            userProfile={userProfile}
+            onBack={() => handleTabChange("dashboard")}
+          />
+          <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
+        </div>
+      );
+    
+    case "insights":
+      return (
+        <div className="pb-20">
+          <DataHistory 
+            onBack={() => handleTabChange("dashboard")} 
+          />
+          <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
+        </div>
+      );
     
     case "profile":
       return (
@@ -169,20 +183,6 @@ const Index = () => {
         />
       );
     
-    case "development":
-      return (
-        <BabyDevelopment 
-          userProfile={userProfile}
-          onBack={() => handleTabChange("dashboard")}
-        />
-      );
-    
-    case "insights":
-      return (
-        <DataHistory 
-          onBack={() => handleTabChange("dashboard")} 
-        />
-      );
     
     default:
       return (

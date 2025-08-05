@@ -172,7 +172,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
   // Load today's tracking data
   useEffect(() => {
     const today = new Date().toISOString().split('T')[0];
-    const savedHistory = localStorage.getItem("beenest_history") || localStorage.getItem("mammatracker_history");
+    const savedHistory = localStorage.getItem("babynest_history") || localStorage.getItem("beenest_history") || localStorage.getItem("mammatracker_history");
     
     if (savedHistory) {
       const history = JSON.parse(savedHistory);

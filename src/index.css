@@ -206,11 +206,11 @@
 @keyframes gentle-pulse {
   0%, 100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.4);
+    opacity: 0.8;
   }
   50% {
-    transform: scale(1.02);
-    box-shadow: 0 0 0 8px hsl(var(--primary) / 0);
+    transform: scale(1.05);
+    opacity: 1;
   }
 }
 
