@@ -47,8 +47,9 @@ export default function OnboardingWelcome({ onUserChoice, onLoginRequest }: Onbo
             <div className="space-y-4">
               {/* Primary Choice - Expecting */}
               <Button
+                variant="default"
                 size="lg"
-                className={`w-full h-16 text-left justify-start gap-4 text-lg font-medium transition-all duration-300 rounded-2xl bg-gradient-to-r from-primary to-primary-glow hover:scale-105 hover:shadow-warm active:scale-95 ${
+                className={`w-full h-16 text-left justify-start gap-4 text-lg font-medium ${
                   selectedChoice === 'expecting' ? 'ring-2 ring-primary/50 scale-105' : ''
                 }`}
                 onClick={() => handleChoiceSelect('expecting')}
@@ -63,7 +64,7 @@ export default function OnboardingWelcome({ onUserChoice, onLoginRequest }: Onbo
               <Button
                 variant="outline"
                 size="lg" 
-                className={`w-full h-16 text-left justify-start gap-4 text-lg font-medium transition-all duration-300 rounded-2xl border-border/40 hover:scale-105 hover:shadow-gentle active:scale-95 ${
+                className={`w-full h-16 text-left justify-start gap-4 text-lg font-medium ${
                   selectedChoice === 'hasChild' ? 'ring-2 ring-primary/50 scale-105' : ''
                 }`}
                 onClick={() => handleChoiceSelect('hasChild')}
