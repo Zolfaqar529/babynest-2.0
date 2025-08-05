@@ -156,6 +156,8 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
     
     const fruitName = getFruitSize().toLowerCase();
     
+    console.log(`Week ${currentWeek}: Fruit name is "${fruitName}"`);
+    
     // 3D Fruit SVG illustrations with floating effect
     const renderFruit = () => {
       if (fruitName.includes('blåbær') || fruitName.includes('hindbær')) {
@@ -280,7 +282,27 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
         );
       }
       
+      // Add more fruit types for better coverage
+      if (fruitName.includes('græskar') || fruitName.includes('græs')) {
+        return (
+          <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
+            <defs>
+              <radialGradient id={`pumpkinGrad-${currentWeek}`} cx="35%" cy="25%" r="65%">
+                <stop offset="0%" stopColor="#fb923c" />
+                <stop offset="60%" stopColor="#ea580c" />
+                <stop offset="100%" stopColor="#c2410c" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="100" cy="95" rx="60" ry="55" fill={`url(#pumpkinGrad-${currentWeek})`} filter="url(#fruitShadow)" />
+            <path d="M70 70 Q90 65 110 70 M75 85 Q95 80 115 85 M80 100 Q100 95 120 100" stroke="#fed7aa" strokeWidth="2" fill="none" opacity="0.4" />
+            <ellipse cx="100" cy="45" rx="8" ry="12" fill="#22c55e" />
+            <path d="M95 40 Q100 35 105 40" stroke="#16a34a" strokeWidth="3" fill="none" />
+          </svg>
+        );
+      }
+      
       // Default fruit (generic)
+      console.log(`No specific illustration found for "${fruitName}", using generic fruit`);
       return (
         <svg width={scaledSize} height={scaledSize} viewBox="0 0 200 200" className="animate-float">
           <defs>
