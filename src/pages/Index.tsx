@@ -32,15 +32,15 @@ interface TrackingData {
 
 const Index = () => {
   const [currentPage, setCurrentPage] = useState<string>("onboarding");
-  const [activeTab, setActiveTab] = useState<"dashboard" | "wellbeing" | "profile">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "wellbeing" | "development" | "data" | "profile">("dashboard");
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [trackingHistory, setTrackingHistory] = useState<TrackingData[]>([]);
 
   // Load user data from localStorage on mount
   useEffect(() => {
-    // Check for new BeeNest storage first, then fallback to old MammaTracker storage
-    const savedProfile = localStorage.getItem("beenest_profile") || localStorage.getItem("mammatracker_profile");
-    const savedHistory = localStorage.getItem("beenest_history") || localStorage.getItem("mammatracker_history");
+    // Check for new BabyNest storage first, then fallback to old BeeNest/MammaTracker storage
+    const savedProfile = localStorage.getItem("babynest_profile") || localStorage.getItem("beenest_profile") || localStorage.getItem("mammatracker_profile");
+    const savedHistory = localStorage.getItem("babynest_history") || localStorage.getItem("beenest_history") || localStorage.getItem("mammatracker_history");
     
     if (savedProfile) {
       const profile = JSON.parse(savedProfile);
@@ -48,8 +48,8 @@ const Index = () => {
       setCurrentPage("dashboard");
       
       // Migrate old data to new storage if needed
-      if (localStorage.getItem("mammatracker_profile") && !localStorage.getItem("beenest_profile")) {
-        localStorage.setItem("beenest_profile", savedProfile);
+      if (!localStorage.getItem("babynest_profile")) {
+        localStorage.setItem("babynest_profile", savedProfile);
       }
     }
     
@@ -57,21 +57,21 @@ const Index = () => {
       setTrackingHistory(JSON.parse(savedHistory));
       
       // Migrate old data to new storage if needed
-      if (localStorage.getItem("mammatracker_history") && !localStorage.getItem("beenest_history")) {
-        localStorage.setItem("beenest_history", savedHistory);
+      if (!localStorage.getItem("babynest_history")) {
+        localStorage.setItem("babynest_history", savedHistory);
       }
     }
   }, []);
 
   const handleOnboardingComplete = (data: UserProfile) => {
     setUserProfile(data);
-    localStorage.setItem("beenest_profile", JSON.stringify(data));
+    localStorage.setItem("babynest_profile", JSON.stringify(data));
     setCurrentPage("dashboard");
   };
 
   const handleProfileUpdate = (data: UserProfile) => {
     setUserProfile(data);
-    localStorage.setItem("beenest_profile", JSON.stringify(data));
+    localStorage.setItem("babynest_profile", JSON.stringify(data));
     if (!data.motherName) {
       // Profile reset - go to onboarding
       setCurrentPage("onboarding");
@@ -93,19 +93,23 @@ const Index = () => {
     }
     
     setTrackingHistory(newHistory);
-    localStorage.setItem("beenest_history", JSON.stringify(newHistory));
+    localStorage.setItem("babynest_history", JSON.stringify(newHistory));
   };
 
   const navigateToPage = (page: string) => {
     setCurrentPage(page);
   };
 
-  const handleTabChange = (tab: "dashboard" | "wellbeing" | "profile") => {
+  const handleTabChange = (tab: "dashboard" | "wellbeing" | "development" | "data" | "profile") => {
     setActiveTab(tab);
     if (tab === "dashboard") {
       setCurrentPage("dashboard");
     } else if (tab === "wellbeing") {
       setCurrentPage("wellbeing");
+    } else if (tab === "development") {
+      setCurrentPage("development");
+    } else if (tab === "data") {
+      setCurrentPage("insights");
     } else if (tab === "profile") {
       setCurrentPage("profile");
     }
@@ -120,8 +124,8 @@ const Index = () => {
     return <Onboarding onComplete={handleOnboardingComplete} />;
   }
 
-  // Main tab pages (dashboard, wellbeing, and profile) show bottom navigation
-  const isMainTabPage = currentPage === "dashboard" || currentPage === "wellbeing" || currentPage === "profile";
+  // Main tab pages show bottom navigation
+  const isMainTabPage = ["dashboard", "wellbeing", "development", "insights", "profile"].includes(currentPage);
 
   switch (currentPage) {
     case "dashboard":
@@ -135,7 +139,28 @@ const Index = () => {
     case "wellbeing":
       return (
         <div className="pb-20">
-          <Wellbeing onBack={() => setActiveTab("dashboard")} />
+          <Wellbeing onBack={() => handleTabChange("dashboard")} />
+          <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
+        </div>
+      );
+    
+    case "development":
+      return (
+        <div className="pb-20">
+          <BabyDevelopment 
+            userProfile={userProfile!}
+            onBack={() => handleTabChange("dashboard")}
+          />
+          <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
+        </div>
+      );
+    
+    case "insights":
+      return (
+        <div className="pb-20">
+          <DataHistory 
+            onBack={() => handleTabChange("dashboard")} 
+          />
           <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
         </div>
       );
@@ -145,7 +170,7 @@ const Index = () => {
         <div className="pb-20">
           <Profile 
             userProfile={userProfile!} 
-            onBack={() => setActiveTab("dashboard")} 
+            onBack={() => handleTabChange("dashboard")} 
             onProfileUpdate={handleProfileUpdate}
           />
           <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
@@ -155,7 +180,7 @@ const Index = () => {
     case "tracking":
       return (
         <DailyTracking 
-          onBack={() => navigateToPage("dashboard")} 
+          onBack={() => handleTabChange("dashboard")} 
           onSave={handleTrackingSave}
         />
       );
@@ -163,23 +188,23 @@ const Index = () => {
     case "chat":
       return (
         <AIChat 
-          onBack={() => navigateToPage("dashboard")} 
+          onBack={() => handleTabChange("dashboard")} 
           userProfile={userProfile}
         />
       );
     
-    case "development":
+    case "baby-development":
       return (
         <BabyDevelopment 
           userProfile={userProfile}
-          onBack={() => navigateToPage("dashboard")}
+          onBack={() => handleTabChange("dashboard")}
         />
       );
     
-    case "insights":
+    case "data-history":
       return (
         <DataHistory 
-          onBack={() => navigateToPage("dashboard")} 
+          onBack={() => handleTabChange("dashboard")} 
         />
       );
     

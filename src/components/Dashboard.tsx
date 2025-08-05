@@ -201,7 +201,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
         {/* Header */}
         <div className="flex items-center justify-between mb-10">
           <div className="space-y-1">
-            <h1 className="text-3xl font-playfair font-medium text-foreground">BeeNest+</h1>
+            <h1 className="text-3xl font-playfair font-medium text-foreground">BabyNest+</h1>
             <p className="text-muted-foreground font-light">
               {userProfile.motherName ? `Hej ${userProfile.motherName}` : "Velkommen til dit trygge rum"}
             </p>
