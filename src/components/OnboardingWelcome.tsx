@@ -112,7 +112,7 @@ export default function OnboardingWelcome({ onUserChoice, onLoginRequest, onTest
           {/* Footer */}
           <div className="text-center">
             <p className="text-xs text-muted-foreground/70 font-nunito leading-relaxed px-4">
-              Ved at anvende Preglife godkender du vores{" "}
+              Ved at anvende BabyNest+ godkender du vores{" "}
               <button className="text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2">
                 brugervilkår
               </button>
