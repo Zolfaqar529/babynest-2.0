@@ -143,8 +143,18 @@ export default function WeeklyBabyDisplay({
   };
 
   const getBabyVisualizationComponent = () => {
-    const baseSize = 200; // Base size for SVG
-    return getBabyVisualization(currentWeek, baseSize);
+    // Scale baby size proportionally with pregnancy week
+    // Week 5-8: Small (120-140px)
+    // Week 9-16: Medium (140-180px) 
+    // Week 17-28: Large (180-220px)
+    // Week 29-40: Very Large (220-280px)
+    const minSize = 120;
+    const maxSize = 280;
+    const sizeRange = maxSize - minSize;
+    const weekProgress = Math.min(currentWeek / 40, 1); // Cap at week 40
+    const scaledSize = minSize + (sizeRange * weekProgress);
+    
+    return getBabyVisualization(currentWeek, scaledSize);
   };
 
   return (
