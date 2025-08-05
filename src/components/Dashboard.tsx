@@ -55,18 +55,52 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
   }, [userProfile]);
 
   useEffect(() => {
-    const babySizes = [
-      "frø", "frø", "sesam", "blåbær", "ærtebælle", "linse", "blåbær",
-      "hindbær", "kirsebær", "jordgulvet", "dadel", "lime", "fersken",
-      "citron", "nektarin", "avocado", "løg", "paprika", "banan", 
-      "grapefrugt", "broccoli", "aubergine", "majskolbe", "blomkål",
-      "agurk", "rød kål", "honningdynte", "cocos", "græskar", "ananas",
-      "savoy kål", "butternut squash", "honningmelon", "cantaloupe melon",
-      "romaine salat", "schweizer kål", "vandmelon", "babymelon", "græskar", "vandmelon"
-    ];
-    
-    if (currentWeek >= 0 && currentWeek < babySizes.length) {
-      setBabySize(babySizes[currentWeek]);
+    // Load baby development data from JSON
+    const loadBabyDevelopment = async () => {
+      try {
+        const response = await fetch('/src/data/babyDevelopment.json');
+        const developmentData = await response.json();
+        const weekData = developmentData[currentWeek.toString()];
+        
+        if (weekData) {
+          setBabySize(weekData.size);
+        } else {
+          // Fallback for weeks not in JSON
+          const fallbackSizes = [
+            "frø", "frø", "sesam", "blåbær", "ærtebælle", "linse", "blåbær",
+            "hindbær", "kirsebær", "jordgulvet", "dadel", "lime", "fersken",
+            "citron", "nektarin", "avocado", "løg", "paprika", "banan", 
+            "grapefrugt", "broccoli", "aubergine", "majskolbe", "blomkål",
+            "agurk", "rød kål", "honningdynte", "cocos", "græskar", "ananas",
+            "savoy kål", "butternut squash", "honningmelon", "cantaloupe melon",
+            "romaine salat", "schweizer kål", "vandmelon", "babymelon", "græskar", "vandmelon"
+          ];
+          
+          if (currentWeek >= 0 && currentWeek < fallbackSizes.length) {
+            setBabySize(fallbackSizes[currentWeek]);
+          }
+        }
+      } catch (error) {
+        console.error("Could not load baby development data:", error);
+        // Use fallback data
+        const fallbackSizes = [
+          "frø", "frø", "sesam", "blåbær", "ærtebælle", "linse", "blåbær",
+          "hindbær", "kirsebær", "jordgulvet", "dadel", "lime", "fersken",
+          "citron", "nektarin", "avocado", "løg", "paprika", "banan", 
+          "grapefrugt", "broccoli", "aubergine", "majskolbe", "blomkål",
+          "agurk", "rød kål", "honningdynte", "cocos", "græskar", "ananas",
+          "savoy kål", "butternut squash", "honningmelon", "cantaloupe melon",
+          "romaine salat", "schweizer kål", "vandmelon", "babymelon", "græskar", "vandmelon"
+        ];
+        
+        if (currentWeek >= 0 && currentWeek < fallbackSizes.length) {
+          setBabySize(fallbackSizes[currentWeek]);
+        }
+      }
+    };
+
+    if (currentWeek >= 0) {
+      loadBabyDevelopment();
     }
   }, [currentWeek]);
 
@@ -114,12 +148,38 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
     }
   ];
 
-  const todayStats = [
-    { label: "Humør", value: "😊", icon: Heart },
-    { label: "Søvn", value: "7t", icon: Moon },
-    { label: "Aktivitet", value: "4.2k", icon: Activity },
-    { label: "Vægt", value: "68kg", icon: Scale }
-  ];
+  const [todayStats, setTodayStats] = useState([
+    { label: "Humør", value: "−", icon: Heart },
+    { label: "Søvn", value: "−", icon: Moon },
+    { label: "Aktivitet", value: "−", icon: Activity },
+    { label: "Vægt", value: "−", icon: Scale }
+  ]);
+
+  // Load today's tracking data
+  useEffect(() => {
+    const today = new Date().toISOString().split('T')[0];
+    const savedHistory = localStorage.getItem("mammatracker_history");
+    
+    if (savedHistory) {
+      const history = JSON.parse(savedHistory);
+      const todayData = history.find((entry: any) => entry.date === today);
+      
+      if (todayData) {
+        const getMoodEmoji = (mood: number) => {
+          if (mood <= 3) return "😔";
+          if (mood <= 7) return "😊";
+          return "😃";
+        };
+
+        setTodayStats([
+          { label: "Humør", value: getMoodEmoji(todayData.mood), icon: Heart },
+          { label: "Søvn", value: `${todayData.sleep}t`, icon: Moon },
+          { label: "Aktivitet", value: todayData.exercise || "−", icon: Activity },
+          { label: "Vægt", value: todayData.weight ? `${todayData.weight}kg` : "−", icon: Scale }
+        ]);
+      }
+    }
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4">

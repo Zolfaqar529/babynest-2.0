@@ -3,6 +3,7 @@ import Onboarding from "@/components/Onboarding";
 import Dashboard from "@/components/Dashboard";
 import DailyTracking from "@/components/DailyTracking";
 import AIChat from "@/components/AIChat";
+import DataHistory from "@/components/DataHistory";
 
 interface UserProfile {
   motherName: string;
@@ -20,6 +21,7 @@ interface TrackingData {
   weight: string;
   exercise: string;
   notes: string;
+  date: string;
 }
 
 const Index = () => {
@@ -48,8 +50,20 @@ const Index = () => {
     setCurrentPage("dashboard");
   };
 
-  const handleTrackingSave = (data: TrackingData) => {
-    const newHistory = [...trackingHistory, { ...data, date: new Date().toISOString() }];
+  const handleTrackingSave = (data: TrackingData & { date: string }) => {
+    // Check if data for this date already exists
+    const existingIndex = trackingHistory.findIndex(entry => entry.date === data.date);
+    
+    let newHistory;
+    if (existingIndex >= 0) {
+      // Update existing entry
+      newHistory = [...trackingHistory];
+      newHistory[existingIndex] = data;
+    } else {
+      // Add new entry
+      newHistory = [...trackingHistory, data];
+    }
+    
     setTrackingHistory(newHistory);
     localStorage.setItem("mammatracker_history", JSON.stringify(newHistory));
   };
@@ -107,22 +121,10 @@ const Index = () => {
       );
     
     case "insights":
-      // Placeholder for insights page
       return (
-        <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4">
-          <div className="max-w-2xl mx-auto text-center space-y-6 pt-20">
-            <h1 className="text-3xl font-bold">Mine Data & Indsigter 📊</h1>
-            <p className="text-muted-foreground">
-              Denne funktion kommer snart! Her vil du kunne se grafer og analyser af dine data.
-            </p>
-            <button 
-              onClick={() => navigateToPage("dashboard")}
-              className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:opacity-90"
-            >
-              Tilbage til dashboard
-            </button>
-          </div>
-        </div>
+        <DataHistory 
+          onBack={() => navigateToPage("dashboard")} 
+        />
       );
     
     default:

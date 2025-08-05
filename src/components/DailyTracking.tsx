@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,6 +44,29 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
     notes: ""
   });
 
+  // Load existing data for today if it exists
+  useEffect(() => {
+    const today = new Date().toISOString().split('T')[0];
+    const existingHistory = localStorage.getItem("mammatracker_history");
+    
+    if (existingHistory) {
+      const history = JSON.parse(existingHistory);
+      const todayData = history.find((entry: any) => entry.date === today);
+      
+      if (todayData) {
+        setTrackingData({
+          mood: todayData.mood || 5,
+          energy: todayData.energy || 5,
+          sleep: todayData.sleep || 7,
+          symptoms: todayData.symptoms || [],
+          weight: todayData.weight || "",
+          exercise: todayData.exercise || "",
+          notes: todayData.notes || ""
+        });
+      }
+    }
+  }, []);
+
   const commonSymptoms = [
     "Kvalme", "Hovedpine", "Træthed", "Rygsmerter", 
     "Hævede fødder", "Heartburn", "Forstoppelse", "Søvnløshed",
@@ -72,7 +95,11 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
   };
 
   const handleSave = () => {
-    onSave(trackingData);
+    const dataWithDate = {
+      ...trackingData,
+      date: new Date().toISOString().split('T')[0] // Store as YYYY-MM-DD
+    };
+    onSave(dataWithDate);
     // Show success toast
     alert("Dine data er gemt! 📊");
     onBack();
