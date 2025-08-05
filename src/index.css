@@ -50,6 +50,13 @@
     --shadow-gentle: 0 1px 8px -2px hsl(210 10% 60% / 0.08);
     --shadow-warm: 0 4px 24px -6px hsl(160 20% 70% / 0.15);
 
+    /* Warm, soft colors for baby theme */
+    --warm-beige: 25 20% 88%;
+    --warm-sand: 30 25% 85%;
+    --warm-text: 30 15% 25%;
+    --warm-glow: 20 30% 75%;
+    --warm-accent: 15 25% 65%;
+
     --radius: 1rem;
 
     --sidebar-background: 0 0% 98%;

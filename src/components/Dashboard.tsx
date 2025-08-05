@@ -197,30 +197,39 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 p-4 pb-20">
-      <div className="max-w-md mx-auto space-y-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-10">
-          <div className="space-y-1">
-            <h1 className="text-3xl font-playfair font-medium text-foreground">BabyNest+</h1>
-            <p className="text-muted-foreground font-light">
-              {userProfile.motherName ? `Hej ${userProfile.motherName}` : "Velkommen til dit trygge rum"}
-            </p>
-          </div>
-          <div className="flex-shrink-0">
+      <div className="max-w-md mx-auto space-y-6">
+        {/* Today Header */}
+        <div className="pt-2 mb-6">
+          <h1 className="text-2xl font-playfair font-medium text-foreground mb-1">I dag</h1>
+        </div>
+
+        {/* Main greeting card with baby display */}
+        <div className="nordic-card bg-gradient-to-br from-warm-beige to-warm-sand overflow-hidden relative">
+          {/* Profile picture in top right */}
+          <div className="absolute top-4 right-4 z-10">
             <Avatar 
-              className="w-14 h-14 cursor-pointer ring-2 ring-primary/30 hover:ring-primary/60 transition-all duration-300 hover:scale-105 shadow-warm"
+              className="w-12 h-12 cursor-pointer ring-2 ring-white/50 hover:ring-white/80 transition-all duration-300 hover:scale-105 shadow-warm"
               onClick={() => onNavigate("profile")}
             >
               <AvatarImage src={userProfile.profileImage} alt="Profilbillede" />
-              <AvatarFallback className="bg-primary/10 text-lg font-medium">
-                {userProfile.motherName ? userProfile.motherName.charAt(0).toUpperCase() : <User className="w-6 h-6" />}
+              <AvatarFallback className="bg-primary/10 text-sm font-medium">
+                {userProfile.motherName ? userProfile.motherName.charAt(0).toUpperCase() : <User className="w-5 h-5" />}
               </AvatarFallback>
             </Avatar>
           </div>
-        </div>
 
-        {/* Weekly Baby Display */}
-        <div className="nordic-card bg-gradient-to-br from-card to-primary/5 animate-soft-glow">
+          {/* Greeting text */}
+          <div className="pt-6 pb-4 px-2">
+            <p className="text-warm-text/80 font-medium mb-1">
+              {new Date().getHours() < 12 ? "God morgen," : 
+               new Date().getHours() < 17 ? "God dag," : "God aften,"}
+            </p>
+            <h2 className="text-2xl font-playfair font-medium text-warm-text">
+              {userProfile.motherName || "Mor"}
+            </h2>
+          </div>
+
+          {/* Baby illustration section */}
           <WeeklyBabyDisplay 
             userProfile={userProfile}
             currentWeek={currentWeek}

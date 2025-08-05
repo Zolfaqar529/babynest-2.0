@@ -75,6 +75,13 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
+				},
+				warm: {
+					beige: 'hsl(var(--warm-beige))',
+					sand: 'hsl(var(--warm-sand))',
+					text: 'hsl(var(--warm-text))',
+					glow: 'hsl(var(--warm-glow))',
+					accent: 'hsl(var(--warm-accent))'
 				}
 			},
 			boxShadow: {

@@ -106,85 +106,62 @@ export default function WeeklyBabyDisplay({
   };
 
   return (
-    <div className="nordic-card bg-gradient-to-br from-primary/5 to-primary-glow/15 border-primary/20 overflow-hidden">
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-mobile-lg font-playfair font-medium">{getWeekTitle()}</h2>
-          <div className="px-3 py-1 rounded-full bg-primary/15 border border-primary/30">
-            <span className="text-mobile-sm font-medium text-primary">
-              {userProfile.isPostpartum ? "Efter fødsel" : `${daysLeft} dage tilbage`}
-            </span>
+    <div className="relative">
+      {/* Week info at bottom */}
+      <div className="absolute bottom-4 left-4 z-10">
+        <div className="bg-white/90 backdrop-blur-sm rounded-full px-4 py-2 shadow-gentle">
+          <span className="text-sm font-semibold text-warm-text">
+            {userProfile.isPostpartum ? `Uge ${currentWeek}` : `Dag ${Math.max(0, currentWeek * 7)}`}
+          </span>
+        </div>
+      </div>
+
+      {/* Open button */}
+      <div className="absolute bottom-4 right-4 z-10">
+        <button className="bg-white/90 backdrop-blur-sm rounded-full px-6 py-2 shadow-gentle hover:bg-white transition-colors duration-200 flex items-center gap-2">
+          <span className="text-sm font-medium text-warm-text">Åbn</span>
+          <svg className="w-4 h-4 text-warm-text" fill="currentColor" viewBox="0 0 20 20">
+            <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+          </svg>
+        </button>
+      </div>
+        
+      {/* Main fruit illustration */}
+      {!userProfile.isPostpartum && babySize && (
+        <div className="relative pt-4 pb-20 px-8">
+          {/* Central fruit image */}
+          <div className="flex justify-center items-center min-h-[280px]">
+            {getFruitImage() ? (
+              <div className="relative">
+                {/* Enhanced breathing glow */}
+                <div className="absolute inset-0 bg-gradient-to-r from-warm-glow/30 to-warm-accent/40 rounded-full blur-2xl animate-baby-breathe" />
+                <img 
+                  src={getFruitImage()} 
+                  alt={babySize}
+                  className="relative w-48 h-48 md:w-56 md:h-56 object-contain drop-shadow-2xl animate-baby-breathe hover:scale-105 transition-transform duration-500"
+                  style={{ filter: 'drop-shadow(0 10px 30px rgba(0,0,0,0.2))' }}
+                />
+              </div>
+            ) : (
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-r from-warm-glow/30 to-warm-accent/40 rounded-full blur-xl animate-pulse" />
+                <Apple className="relative w-48 h-48 md:w-56 md:h-56 text-warm-accent drop-shadow-2xl animate-baby-breathe hover:scale-105 transition-transform duration-300" />
+              </div>
+            )}
           </div>
         </div>
-        
-        <Progress value={getProgressPercentage()} className="h-2 rounded-full" />
-        
-        {!userProfile.isPostpartum && babySize && (
-          <div className="relative">
-            {/* Glow background effect */}
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-primary-glow/20 to-primary/10 rounded-3xl blur-2xl animate-soft-glow" />
-            
-            <div className="relative flex flex-col items-center space-y-6 p-8 bg-card/40 backdrop-blur-sm rounded-3xl border border-primary/10">
-              {/* Fruit illustration with enhanced animations */}
-              {getFruitImage() ? (
-                <div className="relative">
-                  {/* Enhanced breathing glow */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-primary-glow/30 rounded-full blur-xl animate-baby-breathe" />
-                  <img 
-                    src={getFruitImage()} 
-                    alt={babySize}
-                    className="relative w-44 h-44 md:w-56 md:h-56 object-contain drop-shadow-2xl animate-baby-breathe hover:scale-105 transition-transform duration-500 max-w-[90%] max-h-[90%]"
-                    style={{ filter: 'drop-shadow(0 0 20px rgba(var(--primary), 0.3))' }}
-                  />
-                </div>
-              ) : (
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/30 to-primary-glow/40 rounded-full blur-lg animate-pulse" />
-                  <Apple className="relative w-44 h-44 md:w-56 md:h-56 text-primary drop-shadow-2xl animate-baby-breathe hover:scale-105 transition-transform duration-300" />
-                </div>
-              )}
-              
-              <div className="text-center space-y-2">
-                <p className="font-medium text-muted-foreground">Din baby er nu på størrelse med</p>
-                <p className="text-3xl md:text-4xl font-bold text-primary bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
-                  {babySize}
-                </p>
-              </div>
+      )}
 
-              {/* Development description */}
-              {weekData && (
-                <div className="text-center space-y-2 max-w-md">
-                  <h3 className="font-semibold text-mobile-lg">{weekData.title}</h3>
-                  <p className="text-mobile-sm text-muted-foreground leading-relaxed">
-                    {weekData.description}
-                  </p>
-                  {weekData.keyDevelopments && (
-                    <div className="pt-2">
-                      <p className="text-mobile-sm font-medium text-primary mb-1">Nøgleudviklinger:</p>
-                      <div className="flex flex-wrap gap-1 justify-center">
-                        {weekData.keyDevelopments.map((development: string, index: number) => (
-                          <Badge key={index} variant="outline" className="text-mobile-sm">
-                            {development}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {userProfile.babyName && (
-          <p className="text-center text-mobile-lg font-medium">
+      {userProfile.babyName && (
+        <div className="absolute top-16 left-4 right-16">
+          <p className="text-mobile-sm text-warm-text/80 font-medium">
             {userProfile.isPostpartum ? 
               `${userProfile.babyName} er nu ${currentWeek} uger gammel! 🍼` : 
-              `${userProfile.babyName} udvikler sig flot! 💕`
+              `Se ${userProfile.babyName}s udvikling`
             }
           </p>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
