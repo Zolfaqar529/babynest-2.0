@@ -4,6 +4,7 @@ import Dashboard from "@/components/Dashboard";
 import DailyTracking from "@/components/DailyTracking";
 import AIChat from "@/components/AIChat";
 import DataHistory from "@/components/DataHistory";
+import BabyDevelopment from "@/components/BabyDevelopment";
 
 interface UserProfile {
   motherName: string;
@@ -102,22 +103,11 @@ const Index = () => {
       );
     
     case "development":
-      // Placeholder for baby development page
       return (
-        <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4">
-          <div className="max-w-2xl mx-auto text-center space-y-6 pt-20">
-            <h1 className="text-3xl font-bold">Baby Udvikling 👶</h1>
-            <p className="text-muted-foreground">
-              Denne funktion kommer snart! Her vil du kunne følge din babys uge-for-uge udvikling.
-            </p>
-            <button 
-              onClick={() => navigateToPage("dashboard")}
-              className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:opacity-90"
-            >
-              Tilbage til dashboard
-            </button>
-          </div>
-        </div>
+        <BabyDevelopment 
+          userProfile={userProfile}
+          onBack={() => navigateToPage("dashboard")}
+        />
       );
     
     case "insights":

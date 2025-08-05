@@ -209,10 +209,12 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           <CardContent>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {todayStats.map((stat, index) => (
-                <div key={index} className="text-center p-3 bg-muted/50 rounded-lg">
-                  <stat.icon className="w-6 h-6 mx-auto mb-2 text-primary" />
-                  <p className="text-2xl font-bold">{stat.value}</p>
-                  <p className="text-sm text-muted-foreground">{stat.label}</p>
+                <div key={index} className="text-center p-4 bg-gradient-to-br from-card to-card/80 rounded-xl border border-primary/10 shadow-sm hover:shadow-md transition-all duration-200">
+                  <div className="w-10 h-10 mx-auto mb-3 bg-primary/10 rounded-full flex items-center justify-center">
+                    <stat.icon className="w-5 h-5 text-primary" />
+                  </div>
+                  <p className="text-xl font-bold mb-1">{stat.value}</p>
+                  <p className="text-xs text-muted-foreground font-medium">{stat.label}</p>
                 </div>
               ))}
             </div>

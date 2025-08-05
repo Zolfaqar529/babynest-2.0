@@ -103,7 +103,7 @@ export default function WeeklyBabyDisplay({
                     <img 
                       src={getFruitImage()} 
                       alt={babySize}
-                      className="relative w-24 h-24 md:w-32 md:h-32 object-contain drop-shadow-2xl animate-[float_3s_ease-in-out_infinite] hover:scale-110 transition-transform duration-300"
+                      className="relative w-24 h-24 md:w-32 md:h-32 object-contain drop-shadow-2xl animate-[breathe_4s_ease-in-out_infinite] hover:scale-110 transition-transform duration-300"
                     />
                   </div>
                 )}
@@ -112,7 +112,7 @@ export default function WeeklyBabyDisplay({
                 {!getFruitImage() && (
                   <div className="relative">
                     <div className="absolute inset-0 bg-gradient-to-r from-primary/30 to-primary-glow/40 rounded-full blur-lg animate-pulse" />
-                    <Apple className="relative w-24 h-24 md:w-32 md:h-32 text-primary drop-shadow-2xl animate-[float_3s_ease-in-out_infinite] hover:scale-110 transition-transform duration-300" />
+                    <Apple className="relative w-24 h-24 md:w-32 md:h-32 text-primary drop-shadow-2xl animate-[breathe_4s_ease-in-out_infinite] hover:scale-110 transition-transform duration-300" />
                   </div>
                 )}
                 
