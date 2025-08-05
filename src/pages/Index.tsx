@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import Onboarding from "@/components/Onboarding";
 import OnboardingWelcome from "@/components/OnboardingWelcome";
 import Dashboard from "@/components/Dashboard";
 import DailyTracking from "@/components/DailyTracking";
@@ -108,18 +107,20 @@ const Index = () => {
   };
 
   // Render current page
-  if (currentPage === "onboarding") {
-    return <Onboarding onComplete={handleOnboardingComplete} />;
-  }
-
   if (!userProfile) {
     return <OnboardingWelcome 
       onUserChoice={(choice) => {
-        // Handle user choice logic here
-        setCurrentPage("onboarding");
+        // For now, create a simple profile to continue to dashboard
+        const basicProfile = {
+          motherName: "Test",
+          expectedDate: new Date().toISOString().split('T')[0],
+          babyName: "",
+          babyGender: "",
+          isPostpartum: choice === 'hasChild'
+        };
+        handleOnboardingComplete(basicProfile);
       }}
       onLoginRequest={() => {
-        // Handle login request
         console.log("Login requested");
       }}
     />;
