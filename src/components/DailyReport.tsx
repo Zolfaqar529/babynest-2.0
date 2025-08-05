@@ -174,28 +174,28 @@ export default function DailyReport({ userProfile }: DailyReportProps) {
   };
 
   return (
-    <div className="w-full max-w-none space-y-4">
+    <div className="w-full space-y-3">
       {/* Date Navigation */}
       <Card>
-        <CardHeader>
+        <CardHeader className="p-3">
           <div className="flex items-center justify-between">
-            <CardTitle className="flex items-center text-base">
+            <CardTitle className="flex items-center text-sm">
               <Calendar className="w-4 h-4 mr-2 text-primary" />
               Daglig rapport
             </CardTitle>
-            <div className="flex items-center space-x-2">
-              <Button variant="outline" size="sm" onClick={() => navigateDate('prev')}>
-                <ChevronLeft className="w-4 h-4" />
+            <div className="flex items-center space-x-1">
+              <Button variant="outline" size="sm" onClick={() => navigateDate('prev')} className="h-7 w-7 p-0">
+                <ChevronLeft className="w-3 h-3" />
               </Button>
-              <div className="text-center min-w-[200px]">
-                <p className="font-medium">{formatDate(selectedDate)}</p>
-                <p className="text-sm text-muted-foreground">
+              <div className="text-center min-w-[140px] px-2">
+                <p className="font-medium text-xs leading-tight">{formatDate(selectedDate)}</p>
+                <p className="text-xs text-muted-foreground">
                   {selectedDate === new Date().toISOString().split('T')[0] ? "I dag" : 
                    new Date(selectedDate) > new Date() ? "Fremtid" : ""}
                 </p>
               </div>
-              <Button variant="outline" size="sm" onClick={() => navigateDate('next')}>
-                <ChevronRight className="w-4 h-4" />
+              <Button variant="outline" size="sm" onClick={() => navigateDate('next')} className="h-7 w-7 p-0">
+                <ChevronRight className="w-3 h-3" />
               </Button>
             </div>
           </div>
@@ -205,10 +205,10 @@ export default function DailyReport({ userProfile }: DailyReportProps) {
       {/* Daily Data Display */}
       {!hasDataForDate(dailyData) ? (
         <Card>
-          <CardContent className="p-12 text-center">
-            <Calendar className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-            <h3 className="text-lg font-medium mb-2">Ingen data for denne dag</h3>
-            <p className="text-muted-foreground">
+          <CardContent className="p-6 text-center">
+            <Calendar className="w-8 h-8 mx-auto mb-3 text-muted-foreground" />
+            <h3 className="text-sm font-medium mb-2">Ingen data for denne dag</h3>
+            <p className="text-xs text-muted-foreground">
               Der er ikke registreret nogen data for {formatDate(selectedDate)}.
             </p>
           </CardContent>
@@ -218,14 +218,14 @@ export default function DailyReport({ userProfile }: DailyReportProps) {
           {/* AI Summary */}
           {dailyData && (
             <Card className="border-primary/20">
-              <CardHeader>
-                <CardTitle className="flex items-center text-primary">
-                  <Brain className="w-5 h-5 mr-2" />
+              <CardHeader className="p-3">
+                <CardTitle className="flex items-center text-primary text-sm">
+                  <Brain className="w-4 h-4 mr-2" />
                   AI Sammenfatning
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground bg-primary/5 p-4 rounded-lg">
+              <CardContent className="p-3">
+                <p className="text-xs text-muted-foreground bg-primary/5 p-3 rounded-lg">
                   {generateAISummary(dailyData)}
                 </p>
               </CardContent>
@@ -235,21 +235,21 @@ export default function DailyReport({ userProfile }: DailyReportProps) {
           {/* Tracking Data */}
           {(dailyData?.mood || dailyData?.energy || dailyData?.sleep) && (
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle className="flex items-center">
-                  <Activity className="w-5 h-5 mr-2 text-primary" />
+              <CardHeader className="flex flex-row items-center justify-between p-3">
+                <CardTitle className="flex items-center text-sm">
+                  <Activity className="w-4 h-4 mr-2 text-primary" />
                   Daglig tracking
                 </CardTitle>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => deleteDataForDate(selectedDate, 'tracking')}
-                  className="text-muted-foreground hover:text-destructive"
+                  className="text-muted-foreground hover:text-destructive h-6 w-6 p-0"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-3 h-3" />
                 </Button>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-3">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {dailyData.mood && (
                     <div className="flex items-center space-x-2 p-3 bg-muted/50 rounded-lg">
@@ -329,21 +329,21 @@ export default function DailyReport({ userProfile }: DailyReportProps) {
           {/* Wellbeing Data */}
           {(dailyData?.physicalSymptoms || dailyData?.emotionalState) && (
             <Card className="border-success/20">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle className="flex items-center">
-                  <Heart className="w-5 h-5 mr-2 text-success" />
+              <CardHeader className="flex flex-row items-center justify-between p-3">
+                <CardTitle className="flex items-center text-sm">
+                  <Heart className="w-4 h-4 mr-2 text-success" />
                   Velbefindende
                 </CardTitle>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => deleteDataForDate(selectedDate, 'wellbeing')}
-                  className="text-muted-foreground hover:text-destructive"
+                  className="text-muted-foreground hover:text-destructive h-6 w-6 p-0"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-3 h-3" />
                 </Button>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="p-3 space-y-3">
                 {dailyData.physicalSymptoms && dailyData.physicalSymptoms.length > 0 && (
                   <div>
                     <p className="font-medium mb-2">Kropsfornemmelser:</p>
@@ -392,24 +392,24 @@ export default function DailyReport({ userProfile }: DailyReportProps) {
           {/* Weekly Notes */}
           {dailyData?.weeklyNotes && dailyData.weeklyNotes.length > 0 && (
             <Card className="border-accent/20">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle className="flex items-center">
-                  <MessageSquare className="w-5 h-5 mr-2 text-accent" />
+              <CardHeader className="flex flex-row items-center justify-between p-3">
+                <CardTitle className="flex items-center text-sm">
+                  <MessageSquare className="w-4 h-4 mr-2 text-accent" />
                   Ugentlige noter
                 </CardTitle>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => deleteDataForDate(selectedDate, 'weekly_notes')}
-                  className="text-muted-foreground hover:text-destructive"
+                  className="text-muted-foreground hover:text-destructive h-6 w-6 p-0"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-3 h-3" />
                 </Button>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-3">
                 <div className="space-y-2">
                   {dailyData.weeklyNotes.map((note, idx) => (
-                    <p key={idx} className="text-muted-foreground bg-accent/5 p-3 rounded-lg">
+                    <p key={idx} className="text-xs text-muted-foreground bg-accent/5 p-3 rounded-lg">
                       {note}
                     </p>
                   ))}
@@ -421,13 +421,13 @@ export default function DailyReport({ userProfile }: DailyReportProps) {
           {/* Chat Messages */}
           {dailyData?.chatMessages && dailyData.chatMessages.length > 0 && (
             <Card className="border-warning/20">
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <MessageSquare className="w-5 h-5 mr-2 text-warning" />
+              <CardHeader className="p-3">
+                <CardTitle className="flex items-center text-sm">
+                  <MessageSquare className="w-4 h-4 mr-2 text-warning" />
                   AI Samtaler ({dailyData.chatMessages.length} beskeder)
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-3">
                 <div className="space-y-2 max-h-48 overflow-y-auto">
                   {dailyData.chatMessages.map((message, idx) => (
                     <div
