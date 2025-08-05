@@ -15,7 +15,7 @@ export default function BottomTabNavigation({ activeTab, onTabChange }: BottomTa
   ];
 
   return (
-    <div className="fixed bottom-4 left-0 right-0 bg-background/98 backdrop-blur-xl border-t border-border/10 px-4 py-3 shadow-soft rounded-t-3xl mx-2">
+    <div className="fixed bottom-0 left-0 right-0 bg-background/98 backdrop-blur-xl border-t border-border/10 px-4 py-3 shadow-soft rounded-t-3xl">
       <div className="max-w-md mx-auto flex justify-around items-end">
         {tabs.map((tab) => {
           const Icon = tab.icon;
