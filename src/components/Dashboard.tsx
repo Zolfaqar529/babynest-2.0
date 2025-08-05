@@ -250,23 +250,44 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           </div>
         </div>
 
-        {/* Quick actions */}
-        <div className="grid grid-cols-2 gap-6">
+        {/* Main widgets */}
+        <div className="grid grid-cols-2 gap-4">
           <button
-            onClick={() => onNavigate("wellbeing")}
-            className="nordic-card hover:scale-105 transition-all duration-300 text-center py-8 group"
+            onClick={() => onNavigate("tracking")}
+            className="nordic-card hover:scale-105 transition-all duration-300 text-center py-6 group"
+          >
+            <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-3 group-hover:bg-primary/30 transition-colors">
+              <Heart className="w-6 h-6 text-primary" />
+            </div>
+            <p className="text-sm font-medium text-foreground">Daglig tracking</p>
+          </button>
+
+          <button
+            onClick={() => onNavigate("chat")}
+            className="nordic-card hover:scale-105 transition-all duration-300 text-center py-6 group"
           >
             <div className="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center mx-auto mb-3 group-hover:bg-accent/30 transition-colors">
-              <Heart className="w-6 h-6 text-accent-foreground/70" />
+              <MessageCircle className="w-6 h-6 text-accent-foreground" />
             </div>
-            <p className="text-sm font-medium text-foreground">Mit velbefindende</p>
+            <p className="text-sm font-medium text-foreground">AI Rådgiver</p>
           </button>
+
+          <button
+            onClick={() => onNavigate("development")}
+            className="nordic-card hover:scale-105 transition-all duration-300 text-center py-6 group"
+          >
+            <div className="w-12 h-12 rounded-full bg-success/20 flex items-center justify-center mx-auto mb-3 group-hover:bg-success/30 transition-colors">
+              <Baby className="w-6 h-6 text-success-foreground" />
+            </div>
+            <p className="text-sm font-medium text-foreground">Baby udvikling</p>
+          </button>
+
           <button
             onClick={() => onNavigate("insights")}
-            className="nordic-card hover:scale-105 transition-all duration-300 text-center py-8 group"
+            className="nordic-card hover:scale-105 transition-all duration-300 text-center py-6 group"
           >
-            <div className="w-12 h-12 rounded-full bg-secondary/30 flex items-center justify-center mx-auto mb-3 group-hover:bg-secondary/40 transition-colors">
-              <TrendingUp className="w-6 h-6 text-secondary-foreground/70" />
+            <div className="w-12 h-12 rounded-full bg-secondary/20 flex items-center justify-center mx-auto mb-3 group-hover:bg-secondary/30 transition-colors">
+              <TrendingUp className="w-6 h-6 text-secondary-foreground" />
             </div>
             <p className="text-sm font-medium text-foreground">Mine data</p>
           </button>

@@ -32,7 +32,7 @@ interface TrackingData {
 
 const Index = () => {
   const [currentPage, setCurrentPage] = useState<string>("onboarding");
-  const [activeTab, setActiveTab] = useState<"dashboard" | "wellbeing" | "development" | "data" | "profile">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "wellbeing" | "profile">("dashboard");
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [trackingHistory, setTrackingHistory] = useState<TrackingData[]>([]);
 
@@ -100,16 +100,12 @@ const Index = () => {
     setCurrentPage(page);
   };
 
-  const handleTabChange = (tab: "dashboard" | "wellbeing" | "development" | "data" | "profile") => {
+  const handleTabChange = (tab: "dashboard" | "wellbeing" | "profile") => {
     setActiveTab(tab);
     if (tab === "dashboard") {
       setCurrentPage("dashboard");
     } else if (tab === "wellbeing") {
       setCurrentPage("wellbeing");
-    } else if (tab === "development") {
-      setCurrentPage("development");
-    } else if (tab === "data") {
-      setCurrentPage("insights");
     } else if (tab === "profile") {
       setCurrentPage("profile");
     }
@@ -144,26 +140,6 @@ const Index = () => {
         </div>
       );
     
-    case "development":
-      return (
-        <div className="pb-20">
-          <BabyDevelopment 
-            userProfile={userProfile!}
-            onBack={() => handleTabChange("dashboard")}
-          />
-          <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
-        </div>
-      );
-    
-    case "insights":
-      return (
-        <div className="pb-20">
-          <DataHistory 
-            onBack={() => handleTabChange("dashboard")} 
-          />
-          <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
-        </div>
-      );
     
     case "profile":
       return (
@@ -193,7 +169,7 @@ const Index = () => {
         />
       );
     
-    case "baby-development":
+    case "development":
       return (
         <BabyDevelopment 
           userProfile={userProfile}
@@ -201,7 +177,7 @@ const Index = () => {
         />
       );
     
-    case "data-history":
+    case "insights":
       return (
         <DataHistory 
           onBack={() => handleTabChange("dashboard")} 

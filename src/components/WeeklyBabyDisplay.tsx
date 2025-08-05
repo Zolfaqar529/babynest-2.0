@@ -133,7 +133,7 @@ export default function WeeklyBabyDisplay({
                   <img 
                     src={getBabyIllustration()} 
                     alt={`Baby udvikling uge ${currentWeek}`}
-                    className="relative w-32 h-32 md:w-40 md:h-40 object-contain drop-shadow-2xl animate-baby-breathe hover:scale-110 transition-transform duration-500"
+                    className="relative w-44 h-44 md:w-56 md:h-56 object-contain drop-shadow-2xl animate-baby-breathe hover:scale-105 transition-transform duration-500 max-w-[90%] max-h-[90%]"
                     style={{ filter: 'drop-shadow(0 0 20px rgba(var(--primary), 0.3))' }}
                   />
                 </div>
