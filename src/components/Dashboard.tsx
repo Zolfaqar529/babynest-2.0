@@ -1,16 +1,14 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
+import WeeklyBabyDisplay from "./WeeklyBabyDisplay";
 import { 
   Heart, 
-  Baby, 
+  Baby,
   Calendar, 
   TrendingUp, 
   MessageCircle,
   Plus,
-  Apple,
   Scale,
   Moon,
   Activity
@@ -192,41 +190,13 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           </p>
         </div>
 
-        {/* Current week card */}
-        <Card className="bg-gradient-to-r from-primary/10 to-primary-glow/20 border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <span>{getWeekTitle()}</span>
-              <Badge variant="secondary" className="text-lg px-3 py-1">
-                {userProfile.isPostpartum ? "Efter fødsel" : `${daysLeft} dage tilbage`}
-              </Badge>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <Progress value={getProgressPercentage()} className="h-3" />
-              
-              {!userProfile.isPostpartum && babySize && (
-                <div className="flex items-center space-x-3 p-4 bg-card rounded-lg">
-                  <Apple className="w-8 h-8 text-primary" />
-                  <div>
-                    <p className="font-medium">Din baby er nu på størrelse med</p>
-                    <p className="text-2xl font-bold text-primary">{babySize}</p>
-                  </div>
-                </div>
-              )}
-
-              {userProfile.babyName && (
-                <p className="text-center text-lg">
-                  {userProfile.isPostpartum ? 
-                    `${userProfile.babyName} er nu ${currentWeek} uger gammel! 🍼` : 
-                    `${userProfile.babyName} udvikler sig flot! 💕`
-                  }
-                </p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        {/* Enhanced weekly display */}
+        <WeeklyBabyDisplay 
+          userProfile={userProfile}
+          currentWeek={currentWeek}
+          daysLeft={daysLeft}
+          babySize={babySize}
+        />
 
         {/* Today's stats */}
         <Card>
