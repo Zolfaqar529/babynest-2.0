@@ -85,6 +85,8 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
     } else if (direction === 'next' && currentWeek < 42) {
       setCurrentWeek(currentWeek + 1);
     }
+    // Force reload of week data
+    setWeekData(null);
   };
 
   const handleSaveFeeling = () => {

@@ -297,13 +297,17 @@ export default function BabyDevelopmentDetail({
 
   const handleSaveNote = () => {
     if (weekNote.trim()) {
-      // Here you would save to local storage or database
-      localStorage.setItem(`week_note_${currentWeek}`, JSON.stringify({
+      const existingNotes = JSON.parse(localStorage.getItem("babynest_weekly_notes") || "[]");
+      const today = new Date().toISOString().split('T')[0];
+      
+      existingNotes.push({
         week: currentWeek,
         note: weekNote,
-        date: new Date().toISOString(),
+        date: today,
         userProfile: userProfile.motherName
-      }));
+      });
+      
+      localStorage.setItem("babynest_weekly_notes", JSON.stringify(existingNotes));
       setWeekNote("");
       setShowNoteInput(false);
     }
