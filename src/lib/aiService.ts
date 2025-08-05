@@ -265,6 +265,31 @@ export class AIService {
     return notifications[Math.floor(Math.random() * notifications.length)];
   }
 
+  static generateWeeklyMessage(currentWeek: number, userContext: UserContext): string {
+    const empathicMessages = [
+      "Du gør det fantastisk, og baby har det godt ❤️",
+      "Din krop og baby udvikler sig perfekt sammen",
+      "Hver dag er du et skridt tættere på at møde din lille",
+      "Din kærlighed vokser sammen med din baby",
+      "Du sørger så godt for jer begge",
+      "Baby kan mærke din omsorg og kærlighed"
+    ];
+
+    const weekSpecific = {
+      12: "Du har nået et vigtigt milepæl - tillykke! ✨",
+      20: "Halvvejs! Du gør det utroligt godt 🌟",
+      28: "Tredje trimester begynder - du er næsten der!",
+      36: "Baby er næsten klar til at møde dig ❤️",
+      40: "Hvilken som helst dag nu - du er så stærk! 🌸"
+    };
+
+    if (weekSpecific[currentWeek]) {
+      return weekSpecific[currentWeek];
+    }
+
+    return empathicMessages[currentWeek % empathicMessages.length];
+  }
+
   static generateDiarySummary(data: DailyData[], userContext: UserContext): string {
     if (data.length === 0) return "";
 

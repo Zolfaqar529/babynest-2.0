@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { ArrowLeft, Baby } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { ArrowLeft, Baby, ChevronLeft, ChevronRight, Brain, Heart, Eye, Dumbbell, Apple, Bed, Smile } from "lucide-react";
 import { AIService } from "@/lib/aiService";
 
 interface BabyDevelopmentProps {
@@ -21,6 +22,11 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
   const [currentWeek, setCurrentWeek] = useState(0);
   const [daysLeft, setDaysLeft] = useState(0);
   const [weekData, setWeekData] = useState<any>(null);
+  const [showSupportTips, setShowSupportTips] = useState(false);
+  const [weeklyFeeling, setWeeklyFeeling] = useState("");
+  const [showFeelingInput, setShowFeelingInput] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const headerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const calculatePregnancyData = () => {
@@ -61,6 +67,52 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
       loadBabyDevelopment();
     }
   }, [currentWeek]);
+
+  // Scroll effect for sticky header
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrolled = window.scrollY > 100;
+      setIsScrolled(scrolled);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const handleWeekChange = (direction: 'prev' | 'next') => {
+    if (direction === 'prev' && currentWeek > 1) {
+      setCurrentWeek(currentWeek - 1);
+    } else if (direction === 'next' && currentWeek < 42) {
+      setCurrentWeek(currentWeek + 1);
+    }
+  };
+
+  const handleSaveFeeling = () => {
+    if (weeklyFeeling.trim()) {
+      localStorage.setItem(`weekly_feeling_${currentWeek}`, JSON.stringify({
+        week: currentWeek,
+        feeling: weeklyFeeling,
+        date: new Date().toISOString(),
+        userProfile: userProfile.motherName
+      }));
+      setWeeklyFeeling("");
+      setShowFeelingInput(false);
+    }
+  };
+
+  const getDevelopmentIconData = () => {
+    const baseData = [
+      { icon: Brain, label: "Hjerne", progress: Math.min(100, (currentWeek / 36) * 100) },
+      { icon: Heart, label: "Hjerte", progress: Math.min(100, (currentWeek / 8) * 100) },
+      { icon: Eye, label: "Sanser", progress: Math.min(100, (currentWeek / 28) * 100) },
+    ];
+
+    if (currentWeek >= 16) {
+      baseData.push({ icon: Baby, label: "Vægt", progress: Math.min(100, ((currentWeek - 16) / 24) * 100) });
+    }
+
+    return baseData;
+  };
 
   const getWeekTitle = () => {
     if (userProfile.isPostpartum) {
@@ -253,55 +305,84 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-28">
       <div className="max-w-2xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="flex items-center space-x-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onBack}
-            className="rounded-full"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <h1 className="text-2xl font-bold">Baby Udvikling</h1>
+        {/* Sticky Header with Scroll Effect */}
+        <div 
+          ref={headerRef}
+          className={`
+            transition-all duration-300 ease-in-out
+            ${isScrolled 
+              ? 'fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-b border-border/50 p-4 scale-95' 
+              : 'relative p-0 scale-100'
+            }
+          `}
+        >
+          <div className="max-w-2xl mx-auto flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <Button variant="ghost" onClick={onBack} className="p-2">
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+              <div>
+                <h1 className={`font-playfair font-medium ${isScrolled ? 'text-lg' : 'text-2xl'} transition-all duration-300`}>
+                  Baby Udvikling
+                </h1>
+                {!isScrolled && (
+                  <p className="text-muted-foreground">
+                    Uge-for-uge udviklingsvisning
+                  </p>
+                )}
+              </div>
+            </div>
+            
+            {/* Week Navigation */}
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => handleWeekChange('prev')}
+                disabled={currentWeek <= 1}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+              <span className="text-sm font-medium min-w-[60px] text-center">
+                Uge {currentWeek}
+              </span>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => handleWeekChange('next')}
+                disabled={currentWeek >= 42}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
         </div>
 
-        {/* Week Progress */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <span className="flex items-center">
-                <Baby className="w-5 h-5 mr-2" />
-                {getWeekTitle()}
-              </span>
-              <Badge variant="secondary" className="text-lg px-3 py-1">
-                {userProfile.isPostpartum ? "Efter fødsel" : `${daysLeft} dage tilbage`}
-              </Badge>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Progress value={getProgressPercentage()} className="h-3 mb-4" />
-            <p className="text-center text-sm text-muted-foreground">
-              {userProfile.isPostpartum ? 
-                `${userProfile.babyName || "Din baby"} har været her i ${currentWeek} uger` :
-                `${Math.round(getProgressPercentage())}% gennem graviditeten`
-              }
-            </p>
-          </CardContent>
-        </Card>
+        {/* Spacer when header is sticky */}
+        {isScrolled && <div className="h-20" />}
 
-        {/* Clean Fruit Visualization */}
+        {/* Main Development Card */}
         <Card className="nordic-card overflow-hidden">
-          <CardContent className="p-8 text-center">
-            <div className="space-y-8">
-              {/* Size comparison header */}
-              <h3 className="text-xl font-playfair font-medium text-muted-foreground">
-                Størrelse sammenligning
-              </h3>
+          <CardContent className="p-8">
+            {/* Week Progress */}
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-playfair font-bold mb-2">
+                {getWeekTitle()}
+              </h2>
+              <div className="flex justify-center mb-4">
+                <Badge variant="secondary" className="text-lg px-4 py-2">
+                  {Math.round(getProgressPercentage())}% gennemført
+                </Badge>
+              </div>
+              <Progress value={getProgressPercentage()} className="h-3 rounded-full max-w-md mx-auto" />
+            </div>
+
+            {/* Fruit Visualization */}
+            <div className="text-center mb-8">
+              <h3 className="text-xl font-playfair font-medium mb-6">Størrelse sammenligning</h3>
               
-              {/* Main size text */}
-              <div className="space-y-2">
-                <p className="text-lg text-foreground">
+              <div className="space-y-4">
+                <p className="text-lg">
                   {userProfile.babyName || "Baby"} er nu på størrelse med
                 </p>
                 <p className="text-4xl font-playfair font-bold text-primary capitalize">
@@ -309,8 +390,7 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
                 </p>
               </div>
 
-              {/* 3D Fruit illustration */}
-              <div className="flex justify-center">
+              <div className="flex justify-center my-8">
                 <div className="relative">
                   <div className="absolute inset-0 bg-gradient-to-r from-primary/15 to-accent/25 rounded-full blur-2xl animate-baby-breathe scale-125" />
                   <div className="relative">
@@ -318,67 +398,151 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
                   </div>
                 </div>
               </div>
+            </div>
 
-              {weekData && !userProfile.isPostpartum && (
-                <div className="space-y-4">
-                  <div className="space-y-3">
-                    <h4 className="text-xl font-semibold">{weekData.title}</h4>
-                    <p className="text-muted-foreground leading-relaxed">
-                      {AIService.generatePersonalizedDevelopmentText(currentWeek, userProfile)}
-                    </p>
-                  </div>
-
-                  {weekData.keyDevelopments && (
-                    <div className="space-y-2">
-                      <h5 className="font-medium text-primary">Nøgleudviklinger denne uge:</h5>
-                      <div className="flex flex-wrap gap-2 justify-center">
-                        {weekData.keyDevelopments.map((development: string, index: number) => (
-                          <Badge key={index} variant="outline" className="text-xs">
-                            {development}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {userProfile.isPostpartum && (
-                <div className="space-y-3">
-                  <h4 className="text-xl font-semibold">
-                    {userProfile.babyName || "Din baby"} vokser hver dag! 🍼
-                  </h4>
-                  <p className="text-muted-foreground">
-                    I uge {currentWeek} efter fødslen udvikler din baby sig hurtigt. 
-                    Hver dag bringer nye milepæle og øjeblikke at fejre.
+            {/* Development Text */}
+            {weekData && !userProfile.isPostpartum && (
+              <div className="space-y-6 mb-8">
+                <div className="text-center">
+                  <h4 className="text-2xl font-semibold mb-4">{weekData.title}</h4>
+                  <p className="text-muted-foreground leading-relaxed">
+                    {AIService.generatePersonalizedDevelopmentText(currentWeek, userProfile)}
                   </p>
                 </div>
-              )}
-            </div>
+
+                {weekData.keyDevelopments && (
+                  <div>
+                    <h5 className="font-semibold text-lg mb-4 text-center">Nøgleudviklinger denne uge</h5>
+                    <div className="grid gap-3">
+                      {weekData.keyDevelopments.map((development: string, index: number) => (
+                        <div key={index} className="flex items-start gap-3 p-3 bg-gradient-to-r from-muted/20 to-muted/5 rounded-xl border border-border/10">
+                          <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0" />
+                          <p className="text-sm font-medium">{development}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
 
-        {/* Quick tips */}
-        <Card>
+        {/* Icon-illustrated Development Card */}
+        {!userProfile.isPostpartum && (
+          <Card className="nordic-card">
+            <CardHeader>
+              <CardTitle className="text-lg">Babyens udvikling</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-4">
+                {getDevelopmentIconData().map((item, index) => {
+                  const IconComponent = item.icon;
+                  return (
+                    <div key={index} className="text-center space-y-3">
+                      <div className="flex justify-center">
+                        <div className="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center">
+                          <IconComponent className="w-6 h-6 text-primary" />
+                        </div>
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium">{item.label}</p>
+                        <p className="text-xs text-muted-foreground">{Math.round(item.progress)}% udviklet</p>
+                      </div>
+                      <Progress value={item.progress} className="h-2" />
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Support Development Button */}
+        {!userProfile.isPostpartum && (
+          <Card className="nordic-card">
+            <CardContent className="p-6">
+              <Button 
+                onClick={() => setShowSupportTips(!showSupportTips)}
+                className="w-full"
+                variant="outline"
+              >
+                Se hvordan du kan støtte udviklingen i denne uge
+              </Button>
+              
+              {showSupportTips && (
+                <div className="mt-6 space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="text-center space-y-2">
+                      <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+                        <Dumbbell className="w-5 h-5 text-green-600" />
+                      </div>
+                      <p className="text-sm font-medium">Træning</p>
+                      <p className="text-xs text-muted-foreground">Let motion og yoga</p>
+                    </div>
+                    
+                    <div className="text-center space-y-2">
+                      <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center mx-auto">
+                        <Apple className="w-5 h-5 text-orange-600" />
+                      </div>
+                      <p className="text-sm font-medium">Kost</p>
+                      <p className="text-xs text-muted-foreground">Folsyre og omega-3</p>
+                    </div>
+                    
+                    <div className="text-center space-y-2">
+                      <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
+                        <Bed className="w-5 h-5 text-blue-600" />
+                      </div>
+                      <p className="text-sm font-medium">Søvn</p>
+                      <p className="text-xs text-muted-foreground">7-9 timers hvile</p>
+                    </div>
+                    
+                    <div className="text-center space-y-2">
+                      <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mx-auto">
+                        <Smile className="w-5 h-5 text-purple-600" />
+                      </div>
+                      <p className="text-sm font-medium">Stress</p>
+                      <p className="text-xs text-muted-foreground">Meditation og afslapning</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Weekly Feeling Input */}
+        <Card className="nordic-card">
           <CardHeader>
-            <CardTitle className="text-lg">Tips til denne uge</CardTitle>
+            <CardTitle className="text-lg">Hvordan har du det denne uge?</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3 text-sm">
-              {userProfile.isPostpartum ? (
-                <>
-                  <p>• Hold øje med babyens søvnmønstre og fodring</p>
-                  <p>• Husk selv-omsorg og hvile når muligt</p>
-                  <p>• Tag billeder - de vokser så hurtigt!</p>
-                </>
-              ) : (
-                <>
-                  <p>• Spis folsyre-rige fødevarer for optimal udvikling</p>
-                  <p>• Hold dig hydreret og få nok hvile</p>
-                  <p>• Tal til din baby - de kan høre din stemme</p>
-                </>
-              )}
-            </div>
+            {!showFeelingInput ? (
+              <Button 
+                onClick={() => setShowFeelingInput(true)}
+                variant="outline"
+                className="w-full"
+              >
+                Del dine tanker og følelser
+              </Button>
+            ) : (
+              <div className="space-y-4">
+                <Textarea
+                  placeholder="Beskriv hvordan du har det, hvad du tænker på, eller hvad du glæder dig til..."
+                  value={weeklyFeeling}
+                  onChange={(e) => setWeeklyFeeling(e.target.value)}
+                  className="min-h-[100px]"
+                />
+                <div className="flex gap-2">
+                  <Button onClick={handleSaveFeeling} disabled={!weeklyFeeling.trim()}>
+                    Gem følelser
+                  </Button>
+                  <Button variant="outline" onClick={() => setShowFeelingInput(false)}>
+                    Annuller
+                  </Button>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

@@ -1,10 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { differenceInWeeks, differenceInDays } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { ArrowLeft, Baby, Heart, Calendar, Info } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { ArrowLeft, Baby, Heart, Calendar, Info, Share2, Download, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
+import { AIService } from "@/lib/aiService";
 
 interface BabyDevelopmentDetailProps {
   userProfile: {
@@ -24,6 +26,11 @@ export default function BabyDevelopmentDetail({
   const [weekData, setWeekData] = useState<any>(null);
   const [currentWeek, setCurrentWeek] = useState(0);
   const [daysLeft, setDaysLeft] = useState(0);
+  const [weeklyMessage, setWeeklyMessage] = useState("");
+  const [showNoteInput, setShowNoteInput] = useState(false);
+  const [weekNote, setWeekNote] = useState("");
+  const [isScrolled, setIsScrolled] = useState(false);
+  const headerRef = useRef<HTMLDivElement>(null);
 
   // Calculate pregnancy data
   useEffect(() => {
@@ -69,6 +76,25 @@ export default function BabyDevelopmentDetail({
       loadBabyDevelopment();
     }
   }, [currentWeek]);
+
+  // Generate AI weekly message
+  useEffect(() => {
+    if (currentWeek > 0) {
+      const message = AIService.generateWeeklyMessage(currentWeek, userProfile);
+      setWeeklyMessage(message);
+    }
+  }, [currentWeek, userProfile]);
+
+  // Scroll effect for sticky header
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrolled = window.scrollY > 100;
+      setIsScrolled(scrolled);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const getProgressPercentage = () => {
     if (userProfile.isPostpartum) return 100;
@@ -256,28 +282,71 @@ export default function BabyDevelopmentDetail({
     return { name: "Tredje trimester", color: "bg-warning/20 text-warning" };
   };
 
+  const handleShareImage = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `Uge ${currentWeek} - ${userProfile.babyName}`,
+          text: `${userProfile.babyName} er nu på størrelse med ${getFruitSize()}!`,
+        });
+      } catch (error) {
+        console.log('Sharing cancelled');
+      }
+    }
+  };
+
+  const handleSaveNote = () => {
+    if (weekNote.trim()) {
+      // Here you would save to local storage or database
+      localStorage.setItem(`week_note_${currentWeek}`, JSON.stringify({
+        week: currentWeek,
+        note: weekNote,
+        date: new Date().toISOString(),
+        userProfile: userProfile.motherName
+      }));
+      setWeekNote("");
+      setShowNoteInput(false);
+    }
+  };
+
   const trimester = getTrimester();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-28">
       <div className="max-w-2xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="flex items-center space-x-4">
-          <Button variant="ghost" onClick={onBack} className="p-2">
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <div>
-            <h1 className="text-2xl font-playfair font-medium">
-              {userProfile.isPostpartum ? `Uge ${currentWeek} efter fødslen` : `Graviditetsuge ${currentWeek}`}
-            </h1>
-            <p className="text-muted-foreground">
-              {userProfile.isPostpartum ? 
-                `${userProfile.babyName || "Baby"} er nu ${currentWeek} uger gammel` :
-                `${daysLeft} dage tilbage`
-              }
-            </p>
+        {/* Sticky Header with Scroll Effect */}
+        <div 
+          ref={headerRef}
+          className={`
+            transition-all duration-300 ease-in-out
+            ${isScrolled 
+              ? 'fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-b border-border/50 p-4 scale-95' 
+              : 'relative p-0 scale-100'
+            }
+          `}
+        >
+          <div className="max-w-2xl mx-auto flex items-center space-x-4">
+            <Button variant="ghost" onClick={onBack} className="p-2">
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <div>
+              <h1 className={`font-playfair font-medium ${isScrolled ? 'text-lg' : 'text-2xl'} transition-all duration-300`}>
+                {userProfile.isPostpartum ? `Uge ${currentWeek} efter fødslen` : `Graviditetsuge ${currentWeek}`}
+              </h1>
+              {!isScrolled && (
+                <p className="text-muted-foreground">
+                  {userProfile.isPostpartum ? 
+                    `${userProfile.babyName || "Baby"} er nu ${currentWeek} uger gammel` :
+                    `${daysLeft} dage tilbage`
+                  }
+                </p>
+              )}
+            </div>
           </div>
         </div>
+
+        {/* Spacer when header is sticky */}
+        {isScrolled && <div className="h-20" />}
 
         {/* Main visualization card */}
         <Card className="nordic-card overflow-hidden">
@@ -324,8 +393,64 @@ export default function BabyDevelopmentDetail({
                 <Progress value={getProgressPercentage()} className="h-3 rounded-full" />
               </div>
             )}
+
+            {/* AI Weekly Message */}
+            {weeklyMessage && (
+              <div className="mb-6 p-4 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl border border-primary/20">
+                <p className="text-center text-foreground font-medium italic">
+                  "{weeklyMessage}"
+                </p>
+              </div>
+            )}
+
+            {/* Action Buttons */}
+            <div className="flex gap-3 justify-center">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={handleShareImage}
+                className="flex items-center gap-2"
+              >
+                <Share2 className="w-4 h-4" />
+                Del
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setShowNoteInput(true)}
+                className="flex items-center gap-2"
+              >
+                <BookOpen className="w-4 h-4" />
+                Tilføj notat
+              </Button>
+            </div>
           </CardContent>
         </Card>
+
+        {/* Note Input Card */}
+        {showNoteInput && (
+          <Card className="nordic-card">
+            <CardHeader>
+              <CardTitle className="text-lg">Notat om uge {currentWeek}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Textarea
+                placeholder="Skriv dine tanker, følelser eller observationer om denne uge..."
+                value={weekNote}
+                onChange={(e) => setWeekNote(e.target.value)}
+                className="min-h-[100px]"
+              />
+              <div className="flex gap-2">
+                <Button onClick={handleSaveNote} disabled={!weekNote.trim()}>
+                  Gem notat
+                </Button>
+                <Button variant="outline" onClick={() => setShowNoteInput(false)}>
+                  Annuller
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Development details */}
         {weekData && (
