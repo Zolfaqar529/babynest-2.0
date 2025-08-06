@@ -162,14 +162,19 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
               </h1>
             </div>
             <Avatar 
-              className="w-12 h-12 cursor-pointer ring-2 ring-border/30 hover:ring-primary/30 transition-all duration-300"
-              onClick={() => onNavigate("profile")}
-            >
-              <AvatarImage src={userProfile.profileImage} alt="Profilbillede" />
-              <AvatarFallback className="bg-primary/5 text-sm font-medium text-primary">
-                {userProfile.motherName ? userProfile.motherName.charAt(0).toUpperCase() : <User className="w-5 h-5" />}
-              </AvatarFallback>
-            </Avatar>
+              <Avatar 
+  className="w-12 h-12 cursor-pointer ring-2 ring-border/30 hover:ring-primary/50 hover:ring-4 hover:animate-pulse transition-all duration-300 hover:scale-105 group"
+  onClick={() => onNavigate("profile")}
+>
+  <AvatarImage 
+    src={userProfile.profileImage} 
+    alt="Profilbillede" 
+    className="group-hover:brightness-110 transition-all duration-300"
+  />
+  <AvatarFallback className="bg-primary/5 text-sm font-medium text-primary group-hover:bg-primary/10 transition-all duration-300">
+    {userProfile.motherName ? userProfile.motherName.charAt(0).toUpperCase() : <User className="w-5 h-5" />}
+  </AvatarFallback>
+</Avatar>
           </div>
         </div>
 
