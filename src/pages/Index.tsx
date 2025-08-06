@@ -17,7 +17,6 @@ import BabyTracking from "@/components/BabyTracking";
 import Settings from "@/components/Settings";
 import DataHistory from "@/components/DataHistory";
 import BottomTabNavigation from "@/components/BottomTabNavigation";
-import OverviewPage from "@/components/overview/OverviewPage";
 import { Heart } from "lucide-react";
 
 interface UserProfile {
