@@ -43,7 +43,7 @@ export default function DailyHealthGoalsWidget({ todayEntry }: DailyHealthGoalsW
   return (
     <Card className="w-full">
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-sm">
+<CardTitle className="flex items-center gap-1 text-xs text-muted-foreground">
           <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
             <Target className="w-3 h-3 text-primary" />
           </div>
