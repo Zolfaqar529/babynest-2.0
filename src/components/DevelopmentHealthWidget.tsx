@@ -193,8 +193,8 @@ export default function DevelopmentHealthWidget({
   }, [currentWeek]);
 
   const getBabyVisualizationComponent = () => {
-    const minSize = 100;
-    const maxSize = 160;
+    const minSize = 140;
+    const maxSize = 200;
     const sizeRange = maxSize - minSize;
     const weekProgress = Math.min(currentWeek / 40, 1);
     const scaledSize = minSize + (sizeRange * weekProgress);
@@ -208,24 +208,12 @@ export default function DevelopmentHealthWidget({
   return (
     <Card className="w-full overflow-hidden bg-[#FAF8F6] border-0 shadow-[0px_4px_16px_rgba(0,0,0,0.04)]" style={{ borderRadius: '16px' }}>
       <CardContent className="p-6">
-        <div className="flex gap-8">
+        <div className="flex gap-4">
           {/* Baby Development Side - Empati */}
           <div className="flex-1 space-y-4" style={{ maxWidth: '32%' }}>
-            {/* Dynamic greeting - smaller, italic, higher placement */}
-            {userProfile.babyName && (
-              <div className="mb-6">
-                <p className="text-xs font-normal italic text-muted-foreground/70 leading-relaxed">
-                  {userProfile.isPostpartum ? 
-                    `${userProfile.babyName} er nu ${currentWeek} uger gammel! 🍼` : 
-                    getDynamicGreeting()
-                  }
-                </p>
-              </div>
-            )}
-
-            {/* Baby visualization */}
+            {/* Baby visualization - moved up */}
             {!userProfile.isPostpartum && (
-              <div className="flex justify-center items-center">
+              <div className="flex justify-center items-center -mt-4">
                 <div className="relative">
                   <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-accent/10 rounded-full blur-2xl animate-baby-breathe" />
                   <div className="relative drop-shadow-sm hover:scale-105 transition-transform duration-500">
@@ -235,15 +223,15 @@ export default function DevelopmentHealthWidget({
               </div>
             )}
 
-            {/* Minimalist button */}
-            <div className="flex justify-center">
+            {/* Minimalist button - smaller text and adjusted size */}
+            <div className="flex justify-center mt-6">
               <button 
                 onClick={() => onNavigate?.("development")}
-                className="border border-[#EDEDED] rounded-full px-4 py-1.5 hover:border-[#E0E0E0] transition-all duration-200 flex items-center gap-2 bg-white/50 backdrop-blur-sm"
-                style={{ fontSize: '14px', borderRadius: '9999px', padding: '6px 16px' }}
+                className="border border-[#EDEDED] rounded-full px-3 py-1 hover:border-[#E0E0E0] transition-all duration-200 flex items-center gap-1.5 bg-white/50 backdrop-blur-sm"
+                style={{ fontSize: '12px', borderRadius: '9999px', padding: '4px 12px' }}
               >
                 <span className="font-medium text-muted-foreground">Se udvikling</span>
-                <svg className="w-3 h-3 text-[#C4A57B]" fill="currentColor" viewBox="0 0 20 20">
+                <svg className="w-2.5 h-2.5 text-[#C4A57B]" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
                 </svg>
               </button>
@@ -251,7 +239,7 @@ export default function DevelopmentHealthWidget({
           </div>
 
           {/* Health Goals Side - Funktion */}
-          <div className="flex-1">
+          <div className="flex-1" style={{ minWidth: '68%' }}>
             {/* Header with subtle divider */}
             <div className="flex items-center gap-3 mb-6 pb-3 border-b border-dotted border-muted-foreground/20">
               <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
@@ -260,7 +248,7 @@ export default function DevelopmentHealthWidget({
               <h3 className="text-sm font-medium text-muted-foreground" style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
                 Dagens mål
               </h3>
-              <span className="text-xs text-muted-foreground/60 ml-auto" style={{ fontSize: '12px' }}>
+              <span className="text-xs text-muted-foreground/60 ml-auto" style={{ fontSize: '10px' }}>
                 {completedGoals}/{healthGoals.length}
               </span>
             </div>
@@ -280,9 +268,9 @@ export default function DevelopmentHealthWidget({
                     className="flex-1 leading-relaxed text-muted-foreground" 
                     style={{ 
                       fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-                      fontSize: '9px',
+                      fontSize: '10px',
                       fontWeight: '400',
-                      lineHeight: '1.5'
+                      lineHeight: '1.6'
                     }}
                   >
                     {goal.text}
@@ -303,6 +291,18 @@ export default function DevelopmentHealthWidget({
                 </div>
               ))}
             </div>
+            
+            {/* Dynamic greeting - moved below goals list and made smaller */}
+            {userProfile.babyName && (
+              <div className="mt-4 pt-3 border-t border-dotted border-muted-foreground/20">
+                <p className="text-xs font-normal italic text-muted-foreground/60 leading-relaxed" style={{ fontSize: '9px' }}>
+                  {userProfile.isPostpartum ? 
+                    `${userProfile.babyName} er nu ${currentWeek} uger gammel! 🍼` : 
+                    getDynamicGreeting()
+                  }
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </CardContent>
