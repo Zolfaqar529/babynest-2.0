@@ -123,16 +123,9 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
       source_tab: 'tracking'
     });
 
-    toast({
-      title: "Data gemt!",
-      description: "Dine data er gemt succesfuldt",
-    });
-
     if (onSave) {
       onSave({ ...trackingData, date: today });
     }
-    
-    onBack();
   };
 
   return (
@@ -382,7 +375,7 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
         <AnimatedButton 
           onSave={handleSave}
           className="w-full bg-gradient-to-r from-primary to-primary-glow hover:opacity-90 text-lg py-6"
-          successMessage="Data gemt!"
+          successMessage="Dine daglige data er gemt!"
         >
           <Save className="w-5 h-5 mr-2" />
           Gem dagens data

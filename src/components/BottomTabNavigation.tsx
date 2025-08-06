@@ -8,7 +8,7 @@ interface BottomTabNavigationProps {
 export default function BottomTabNavigation({ activeTab, onTabChange }: BottomTabNavigationProps) {
   const tabs = [
     { id: "dashboard", icon: Home, label: "Hjem" },
-    { id: "wellbeing", icon: Heart, label: "Velbefindende" },
+    { id: "wellbeing", icon: Heart, label: "Tracking" },
     { id: "development", icon: Baby, label: "Baby" },
     { id: "insights", icon: BarChart3, label: "Indsigter" },
     { id: "settings", icon: Settings, label: "Indstillinger" }

@@ -42,11 +42,6 @@ export default function SettingsProfile({ onBack }: SettingsProfileProps) {
 
   const handleSave = async () => {
     await updateProfile(formData);
-    
-    toast({
-      title: "Profil opdateret!",
-      description: "Dine oplysninger er blevet gemt.",
-    });
   };
 
   const handleDeleteProfile = async () => {

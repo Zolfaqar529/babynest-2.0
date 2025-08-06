@@ -50,11 +50,6 @@ export default function BabyTracking({ onBack }: BabyTrackingProps) {
       date: today,
       ...formData
     });
-    
-    toast({
-      title: "Gemt!",
-      description: "Babyens data er blevet gemt.",
-    });
   };
 
   const updateField = (field: keyof typeof formData, value: any) => {

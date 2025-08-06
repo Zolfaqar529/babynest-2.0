@@ -202,7 +202,10 @@ function AppContent() {
     case "wellbeing":
       return (
         <div className="pb-20 animate-slide-in-right">
-          <Wellbeing onBack={() => handleTabChange("dashboard")} />
+          <DailyTracking 
+            onBack={() => handleTabChange("dashboard")} 
+            onSave={handleTrackingSave}
+          />
           <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
         </div>
       );
