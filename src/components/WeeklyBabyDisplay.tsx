@@ -94,6 +94,7 @@ interface WeeklyBabyDisplayProps {
   currentWeek: number;
   daysLeft: number;
   babySize: string;
+  todayEntry?: any;
   onNavigate?: (page: string) => void;
 }
 
@@ -110,9 +111,44 @@ export default function WeeklyBabyDisplay({
   currentWeek, 
   daysLeft, 
   babySize,
+  todayEntry,
   onNavigate
 }: WeeklyBabyDisplayProps) {
   const [weekData, setWeekData] = useState<any>(null);
+
+  // Dynamic greeting based on tracking data
+  const getDynamicGreeting = () => {
+    if (!todayEntry) {
+      return `Se ${userProfile.babyName || "din baby"}s udvikling`;
+    }
+
+    const mood = todayEntry.mood;
+    const energy = todayEntry.energy_level;
+    const symptoms = todayEntry.symptoms || [];
+
+    // Positive mood messages
+    if (mood >= 8) {
+      return `Du har det godt i dag! ${userProfile.babyName || "Baby"} nyder også din gode energi ✨`;
+    }
+    
+    // Medium mood with good energy
+    if (mood >= 6 && energy >= 7) {
+      return `God energi i dag! ${userProfile.babyName || "Baby"} vokser stærkt 💪`;
+    }
+    
+    // Low energy or many symptoms
+    if (energy <= 4 || symptoms.length >= 3) {
+      return `Tag det roligt i dag. ${userProfile.babyName || "Baby"} og du skal bare hvile 🤗`;
+    }
+    
+    // Medium mood
+    if (mood >= 5) {
+      return `En almindelig dag. ${userProfile.babyName || "Baby"} udvikler sig fint 🌱`;
+    }
+    
+    // Low mood
+    return `Nogle dage er svære. ${userProfile.babyName || "Baby"} er der for dig 💝`;
+  };
 
   useEffect(() => {
     const loadBabyDevelopment = async () => {
@@ -201,10 +237,10 @@ export default function WeeklyBabyDisplay({
 
       {userProfile.babyName && (
         <div className="absolute top-16 left-4 right-16">
-          <p className="text-mobile-sm text-warm-text/80 font-medium">
+          <p className="text-mobile-sm text-warm-text/80 font-medium leading-relaxed">
             {userProfile.isPostpartum ? 
               `${userProfile.babyName} er nu ${currentWeek} uger gammel! 🍼` : 
-              `Se ${userProfile.babyName}s udvikling`
+              getDynamicGreeting()
             }
           </p>
         </div>

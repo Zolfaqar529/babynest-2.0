@@ -194,22 +194,23 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           onNavigateToTracking={() => onNavigate("daily-tracking")}
         />
 
-        {/* Quick Actions */}
-        <QuickActionsWidget onNavigate={onNavigate} />
-
-        {/* Daily Health Goals */}
-        <DailyHealthGoalsWidget todayEntry={todayEntry} />
-
-        {/* Baby illustration section */}
+        {/* Baby Development Widget with dynamic greeting */}
         <div className="nordic-card bg-gradient-to-br from-warm-beige to-warm-sand overflow-hidden">
           <WeeklyBabyDisplay 
             userProfile={userProfile}
             currentWeek={pregnancyInfo.currentWeek}
             daysLeft={pregnancyInfo.daysLeft}
             babySize={pregnancyInfo.babySize}
+            todayEntry={todayEntry}
             onNavigate={onNavigate}
           />
         </div>
+
+        {/* Quick Actions */}
+        <QuickActionsWidget onNavigate={onNavigate} />
+
+        {/* Daily Health Goals */}
+        <DailyHealthGoalsWidget todayEntry={todayEntry} />
 
         {/* Main action widgets */}
         <div className="grid grid-cols-2 gap-4">
