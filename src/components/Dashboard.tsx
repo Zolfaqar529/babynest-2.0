@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import WelcomeModal from "./WelcomeModal";
-import CombinedReminderWidget from "./CombinedReminderWidget";
-import InteractiveTodayWidget from "./InteractiveTodayWidget";
-import HorizontalGoalsWidget from "./HorizontalGoalsWidget";
-import SimplifiedMainActions from "./SimplifiedMainActions";
-import FloatingActionMenu from "./FloatingActionMenu";
+import WeekInfoWidget from "./WeekInfoWidget";
+import DailyReminderWidget from "./DailyReminderWidget";
+import TodayWidget from "./TodayWidget";
+import QuickActionsWidget from "./QuickActionsWidget";
+import DevelopmentHealthWidget from "./DevelopmentHealthWidget";
 import { useSupabaseData } from "@/hooks/useSupabaseData";
 import { useOptimizedAuth } from "@/hooks/useOptimizedAuth";
 import { calculatePregnancyInfo } from "@/utils/pregnancyCalculations";
@@ -173,31 +173,37 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           </div>
         </div>
 
-        {/* Combined Week Info & Reminder */}
-        <CombinedReminderWidget 
+        {/* Week Info */}
+        <WeekInfoWidget 
           currentWeek={pregnancyInfo.currentWeek}
           babySize={pregnancyInfo.babySize}
           isPostpartum={pregnancyInfo.isPostpartum}
+        />
+
+        {/* Daily Reminder */}
+        <DailyReminderWidget 
+          hasLoggedMood={hasLoggedMood}
           hasLoggedToday={hasLoggedToday}
         />
 
         {/* Today Stats */}
-        <InteractiveTodayWidget 
+        <TodayWidget 
           todayStats={todayStats}
           onNavigateToTracking={() => onNavigate("daily-tracking")}
         />
 
-        {/* Daily Goals */}
-        <HorizontalGoalsWidget
+        {/* Combined Development & Health Goals */}
+        <DevelopmentHealthWidget
+          userProfile={userProfile}
+          currentWeek={pregnancyInfo.currentWeek}
+          daysLeft={pregnancyInfo.daysLeft}
+          babySize={pregnancyInfo.babySize}
           todayEntry={todayEntry}
           onNavigate={onNavigate}
         />
 
-        {/* Simplified Main Actions */}
-        <SimplifiedMainActions onNavigate={onNavigate} />
-
-        {/* Floating Action Menu */}
-        <FloatingActionMenu onNavigate={onNavigate} />
+        {/* Quick Actions */}
+        <QuickActionsWidget onNavigate={onNavigate} />
       </div>
 
       {/* Welcome Modal */}
