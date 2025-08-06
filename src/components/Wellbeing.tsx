@@ -165,8 +165,8 @@ export default function Wellbeing({ onBack, userProfile }: WellbeingProps) {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold">Mit velbefindende</h1>
-            <p className="text-muted-foreground">Hvordan har du det i dag?</p>
+            <h1 className="text-lg font-bold">Mit velbefindende</h1>
+            <p className="text-sm text-muted-foreground">Hvordan har du det i dag?</p>
           </div>
         </div>
 

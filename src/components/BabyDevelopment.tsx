@@ -238,7 +238,7 @@ export default function BabyDevelopment({ userProfile, onBack }: BabyDevelopment
           </Button>
           
           <div className="text-center">
-            <h2 className="text-lg font-bold">Uge {currentWeek}</h2>
+            <h2 className="text-base font-bold">Uge {currentWeek}</h2>
             <p className="text-xs text-muted-foreground">{Math.round(getProgressPercentage())}% gennemført</p>
           </div>
           

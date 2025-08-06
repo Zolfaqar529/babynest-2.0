@@ -87,8 +87,8 @@ export default function Profile({ userProfile, onBack, onProfileUpdate }: Profil
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold">Min profil</h1>
-            <p className="text-muted-foreground">Administrer dine personlige oplysninger</p>
+            <h1 className="text-lg font-bold">Min profil</h1>
+            <p className="text-sm text-muted-foreground">Administrer dine personlige oplysninger</p>
           </div>
         </div>
 

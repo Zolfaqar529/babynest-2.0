@@ -225,7 +225,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
               {new Date().getHours() < 12 ? "God morgen," : 
                new Date().getHours() < 17 ? "God dag," : "God aften,"}
             </p>
-            <h2 className="text-2xl font-playfair font-medium text-warm-text">
+            <h2 className="text-lg font-playfair font-medium text-warm-text">
               {userProfile.motherName || "Mor"}
             </h2>
           </div>
@@ -246,7 +246,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
             <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
               <Calendar className="w-5 h-5 text-accent-foreground" />
             </div>
-            <h2 className="text-xl font-playfair font-medium text-foreground">I dag</h2>
+            <h2 className="text-base font-playfair font-medium text-foreground">I dag</h2>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {todayStats.map((stat, index) => (
