@@ -214,7 +214,7 @@ export default function DevelopmentHealthWidget({
             {/* Dynamic greeting - smaller, italic, higher placement */}
             {userProfile.babyName && (
               <div className="mb-6">
-                <p className="text-sm font-normal italic text-muted-foreground/70 leading-relaxed">
+                <p className="text-xs font-normal italic text-muted-foreground/70 leading-relaxed">
                   {userProfile.isPostpartum ? 
                     `${userProfile.babyName} er nu ${currentWeek} uger gammel! 🍼` : 
                     getDynamicGreeting()
@@ -280,7 +280,7 @@ export default function DevelopmentHealthWidget({
                     className="flex-1 leading-relaxed text-muted-foreground" 
                     style={{ 
                       fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-                      fontSize: '9px',
+                      fontSize: '14px',
                       fontWeight: '400',
                       lineHeight: '1.5'
                     }}
