@@ -85,6 +85,7 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
   ];
 
   const handleSymptomToggle = (symptom: string) => {
+    console.log('Symptom clicked:', symptom);
     setTrackingData(prev => ({
       ...prev,
       symptoms: prev.symptoms.includes(symptom)
@@ -129,8 +130,14 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-20">
+    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-20" style={{ userSelect: 'none' }}>
       <div className="max-w-sm mx-auto space-y-4">
+        {/* Debug info */}
+        <div className="bg-red-100 p-2 rounded">
+          <p>Debug: Mood = {trackingData.mood}</p>
+          <p>Symptoms: {trackingData.symptoms.join(', ')}</p>
+        </div>
+        
         {/* Header */}
         <div className="flex items-center space-x-3 mb-4">
           <Button variant="ghost" size="sm" onClick={onBack}>
@@ -158,7 +165,10 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
             </div>
             <Slider
               value={[trackingData.mood]}
-              onValueChange={([value]) => setTrackingData(prev => ({ ...prev, mood: value }))}
+              onValueChange={([value]) => {
+                console.log('Mood slider changed:', value);
+                setTrackingData(prev => ({ ...prev, mood: value }));
+              }}
               max={10}
               min={1}
               step={1}
