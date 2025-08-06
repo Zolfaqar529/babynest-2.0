@@ -12,6 +12,9 @@ import BabyDevelopment from "@/components/BabyDevelopment";
 import BabyDevelopmentDetail from "@/components/BabyDevelopmentDetail";
 import Wellbeing from "@/components/Wellbeing";
 import Profile from "@/components/Profile";
+import { Analytics } from "@/components/Analytics";
+import { BabyTracking } from "@/components/BabyTracking";
+import { SettingsProfile } from "@/components/SettingsProfile";
 import BottomTabNavigation from "@/components/BottomTabNavigation";
 import { Heart } from "lucide-react";
 
@@ -42,7 +45,7 @@ interface TrackingData {
 function AppContent() {
   const { user, profile, baby, loading } = useOptimizedAuth();
   const [currentPage, setCurrentPage] = useState<string>("dashboard");
-  const [activeTab, setActiveTab] = useState<"dashboard" | "wellbeing" | "profile" | "development" | "insights">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "wellbeing" | "profile" | "development" | "insights" | "history" | "settings" | "baby-tracking">("dashboard");
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [onboardingStep, setOnboardingStep] = useState<'welcome' | 'flow' | 'login' | null>(null);
   const [selectedUserType, setSelectedUserType] = useState<'expecting' | 'hasChild' | null>(null);
@@ -106,7 +109,7 @@ function AppContent() {
     setCurrentPage(page);
   };
 
-  const handleTabChange = (tab: "dashboard" | "wellbeing" | "profile" | "development" | "insights") => {
+  const handleTabChange = (tab: "dashboard" | "wellbeing" | "profile" | "development" | "insights" | "history" | "settings" | "baby-tracking") => {
     setActiveTab(tab);
     setCurrentPage(tab);
   };
@@ -185,7 +188,7 @@ function AppContent() {
   }
 
   // Main tab pages show bottom navigation
-  const isMainTabPage = ["dashboard", "wellbeing", "development", "insights", "profile"].includes(currentPage);
+  const isMainTabPage = ["dashboard", "wellbeing", "development", "insights", "settings"].includes(currentPage);
 
   switch (currentPage) {
     case "dashboard":
@@ -218,7 +221,35 @@ function AppContent() {
     case "insights":
       return (
         <div className="pb-20">
+          <Analytics 
+            onBack={() => handleTabChange("dashboard")} 
+          />
+          <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
+        </div>
+      );
+    
+    case "history":
+      return (
+        <div className="pb-20">
           <DataHistory 
+            onBack={() => handleTabChange("dashboard")} 
+          />
+        </div>
+      );
+    
+    case "baby-tracking":
+      return (
+        <div className="pb-20">
+          <BabyTracking 
+            onBack={() => handleTabChange("dashboard")} 
+          />
+        </div>
+      );
+    
+    case "settings":
+      return (
+        <div className="pb-20">
+          <SettingsProfile 
             onBack={() => handleTabChange("dashboard")} 
           />
           <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
@@ -233,7 +264,6 @@ function AppContent() {
             onBack={() => handleTabChange("dashboard")} 
             onProfileUpdate={handleProfileUpdate}
           />
-          <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
         </div>
       );
     

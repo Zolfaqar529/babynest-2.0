@@ -77,6 +77,63 @@ export type Database = {
         }
         Relationships: []
       }
+      baby_logs: {
+        Row: {
+          baby_id: string | null
+          created_at: string
+          date: string
+          development_notes: string | null
+          diaper_changes: number | null
+          feeding_notes: string | null
+          feeding_times: number | null
+          id: string
+          length_cm: number | null
+          mood_rating: number | null
+          notes: string | null
+          sleep_hours: number | null
+          sleep_quality: number | null
+          updated_at: string
+          user_id: string
+          weight_grams: number | null
+        }
+        Insert: {
+          baby_id?: string | null
+          created_at?: string
+          date: string
+          development_notes?: string | null
+          diaper_changes?: number | null
+          feeding_notes?: string | null
+          feeding_times?: number | null
+          id?: string
+          length_cm?: number | null
+          mood_rating?: number | null
+          notes?: string | null
+          sleep_hours?: number | null
+          sleep_quality?: number | null
+          updated_at?: string
+          user_id: string
+          weight_grams?: number | null
+        }
+        Update: {
+          baby_id?: string | null
+          created_at?: string
+          date?: string
+          development_notes?: string | null
+          diaper_changes?: number | null
+          feeding_notes?: string | null
+          feeding_times?: number | null
+          id?: string
+          length_cm?: number | null
+          mood_rating?: number | null
+          notes?: string | null
+          sleep_hours?: number | null
+          sleep_quality?: number | null
+          updated_at?: string
+          user_id?: string
+          weight_grams?: number | null
+        }
+        Relationships: []
+      }
       daily_entries: {
         Row: {
           ai_feedback: string | null
@@ -84,16 +141,20 @@ export type Database = {
           date: string
           emotional_state: string | null
           energy_level: number | null
+          exercise: string | null
           id: string
+          mood: number | null
           nausea_level: number | null
           notes: string | null
           physical_feelings: string | null
+          sleep: number | null
           sleep_quality: number | null
           source_tab: string | null
           stress_level: number | null
           symptoms: string[] | null
           updated_at: string
           user_id: string
+          weight: string | null
         }
         Insert: {
           ai_feedback?: string | null
@@ -101,16 +162,20 @@ export type Database = {
           date: string
           emotional_state?: string | null
           energy_level?: number | null
+          exercise?: string | null
           id?: string
+          mood?: number | null
           nausea_level?: number | null
           notes?: string | null
           physical_feelings?: string | null
+          sleep?: number | null
           sleep_quality?: number | null
           source_tab?: string | null
           stress_level?: number | null
           symptoms?: string[] | null
           updated_at?: string
           user_id: string
+          weight?: string | null
         }
         Update: {
           ai_feedback?: string | null
@@ -118,16 +183,20 @@ export type Database = {
           date?: string
           emotional_state?: string | null
           energy_level?: number | null
+          exercise?: string | null
           id?: string
+          mood?: number | null
           nausea_level?: number | null
           notes?: string | null
           physical_feelings?: string | null
+          sleep?: number | null
           sleep_quality?: number | null
           source_tab?: string | null
           stress_level?: number | null
           symptoms?: string[] | null
           updated_at?: string
           user_id?: string
+          weight?: string | null
         }
         Relationships: []
       }
@@ -166,27 +235,45 @@ export type Database = {
       }
       profiles: {
         Row: {
+          baby_gender: string | null
+          baby_name: string | null
+          consent_given: boolean | null
           created_at: string
+          due_date: string | null
           email: string
           id: string
+          parent_name: string | null
+          profile_image_url: string | null
           share_data_for_research: boolean | null
           updated_at: string
           user_id: string
           user_name: string
         }
         Insert: {
+          baby_gender?: string | null
+          baby_name?: string | null
+          consent_given?: boolean | null
           created_at?: string
+          due_date?: string | null
           email: string
           id?: string
+          parent_name?: string | null
+          profile_image_url?: string | null
           share_data_for_research?: boolean | null
           updated_at?: string
           user_id: string
           user_name: string
         }
         Update: {
+          baby_gender?: string | null
+          baby_name?: string | null
+          consent_given?: boolean | null
           created_at?: string
+          due_date?: string | null
           email?: string
           id?: string
+          parent_name?: string | null
+          profile_image_url?: string | null
           share_data_for_research?: boolean | null
           updated_at?: string
           user_id?: string

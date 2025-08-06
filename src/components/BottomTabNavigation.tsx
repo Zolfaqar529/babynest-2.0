@@ -1,8 +1,8 @@
-import { Home, Heart, User, Baby, BarChart3 } from "lucide-react";
+import { Home, Heart, User, Baby, BarChart3, History, Settings } from "lucide-react";
 
 interface BottomTabNavigationProps {
-  activeTab: "dashboard" | "wellbeing" | "profile" | "development" | "insights";
-  onTabChange: (tab: "dashboard" | "wellbeing" | "profile" | "development" | "insights") => void;
+  activeTab: "dashboard" | "wellbeing" | "profile" | "development" | "insights" | "history" | "settings" | "baby-tracking";
+  onTabChange: (tab: "dashboard" | "wellbeing" | "profile" | "development" | "insights" | "history" | "settings" | "baby-tracking") => void;
 }
 
 export default function BottomTabNavigation({ activeTab, onTabChange }: BottomTabNavigationProps) {
@@ -11,7 +11,7 @@ export default function BottomTabNavigation({ activeTab, onTabChange }: BottomTa
     { id: "wellbeing", icon: Heart, label: "Velbefindende" },
     { id: "development", icon: Baby, label: "Baby" },
     { id: "insights", icon: BarChart3, label: "Data" },
-    { id: "profile", icon: User, label: "Profil" }
+    { id: "settings", icon: Settings, label: "Indstillinger" }
   ];
 
   return (

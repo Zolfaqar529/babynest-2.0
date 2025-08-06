@@ -1,0 +1,322 @@
+import React, { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { 
+  ArrowLeft, 
+  User, 
+  Settings, 
+  Trash2, 
+  Save,
+  LogOut,
+  Calendar
+} from 'lucide-react';
+import { useSupabaseData } from '@/hooks/useSupabaseData';
+import { useAuth } from '@/components/auth/AuthProvider';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+
+interface SettingsProfileProps {
+  onBack: () => void;
+}
+
+export function SettingsProfile({ onBack }: SettingsProfileProps) {
+  const { profile, updateProfile, baby } = useSupabaseData();
+  const { signOut } = useAuth();
+  const { toast } = useToast();
+  
+  const [formData, setFormData] = useState({
+    user_name: profile?.user_name || '',
+    parent_name: profile?.parent_name || '',
+    email: profile?.email || '',
+    due_date: profile?.due_date || baby?.due_date || '',
+    baby_name: profile?.baby_name || baby?.baby_name || '',
+    baby_gender: profile?.baby_gender || baby?.gender || ''
+  });
+
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await updateProfile(formData);
+      
+      toast({
+        title: "Profil opdateret!",
+        description: "Dine oplysninger er blevet gemt.",
+      });
+    } catch (error) {
+      toast({
+        title: "Fejl",
+        description: "Der opstod en fejl ved opdatering af profilen.",
+        variant: "destructive"
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteProfile = async () => {
+    setDeleting(true);
+    try {
+      // Delete user data from all tables
+      const { error: entriesError } = await supabase
+        .from('daily_entries')
+        .delete()
+        .eq('user_id', profile?.user_id);
+
+      const { error: logsError } = await supabase
+        .from('baby_logs')
+        .delete()
+        .eq('user_id', profile?.user_id);
+
+      const { error: aiError } = await supabase
+        .from('ai_responses')
+        .delete()
+        .eq('user_id', profile?.user_id);
+
+      const { error: babiesError } = await supabase
+        .from('babies')
+        .delete()
+        .eq('user_id', profile?.user_id);
+
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .delete()
+        .eq('user_id', profile?.user_id);
+
+      if (entriesError || logsError || aiError || babiesError || profileError) {
+        throw new Error('Failed to delete profile data');
+      }
+
+      // Sign out user and redirect
+      await signOut();
+      
+      toast({
+        title: "Profil slettet",
+        description: "Alle dine data er blevet permanent slettet.",
+      });
+
+      // Reload page to ensure clean state
+      window.location.reload();
+    } catch (error) {
+      toast({
+        title: "Fejl",
+        description: "Der opstod en fejl ved sletning af profilen.",
+        variant: "destructive"
+      });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await signOut();
+      window.location.reload();
+    } catch (error) {
+      toast({
+        title: "Fejl",
+        description: "Der opstod en fejl ved log ud.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const updateField = (field: keyof typeof formData, value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  return (
+    <div className="min-h-screen bg-background p-4">
+      <div className="max-w-2xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="flex items-center space-x-4">
+          <Button variant="ghost" size="sm" onClick={onBack}>
+            <ArrowLeft className="w-4 h-4" />
+          </Button>
+          <div>
+            <h1 className="text-lg font-semibold">Profil og indstillinger</h1>
+            <p className="text-sm text-muted-foreground">Administrer dine personlige oplysninger</p>
+          </div>
+        </div>
+
+        {/* Personal Information */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center text-sm">
+              <User className="w-4 h-4 mr-2 text-primary" />
+              Personlige oplysninger
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="user_name">Brugernavn</Label>
+                <Input
+                  id="user_name"
+                  value={formData.user_name}
+                  onChange={(e) => updateField('user_name', e.target.value)}
+                  placeholder="Dit brugernavn"
+                />
+              </div>
+              <div>
+                <Label htmlFor="parent_name">Forældrenavn</Label>
+                <Input
+                  id="parent_name"
+                  value={formData.parent_name}
+                  onChange={(e) => updateField('parent_name', e.target.value)}
+                  placeholder="Dit fulde navn"
+                />
+              </div>
+            </div>
+            
+            <div>
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => updateField('email', e.target.value)}
+                placeholder="din@email.dk"
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Baby Information */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center text-sm">
+              <Calendar className="w-4 h-4 mr-2 text-accent" />
+              Baby oplysninger
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="baby_name">Barnets navn</Label>
+                <Input
+                  id="baby_name"
+                  value={formData.baby_name}
+                  onChange={(e) => updateField('baby_name', e.target.value)}
+                  placeholder="Barnets navn"
+                />
+              </div>
+              <div>
+                <Label htmlFor="baby_gender">Barnets køn</Label>
+                <Select value={formData.baby_gender} onValueChange={(value) => updateField('baby_gender', value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Vælg køn" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="dreng">Dreng</SelectItem>
+                    <SelectItem value="pige">Pige</SelectItem>
+                    <SelectItem value="ukendt">Ved ikke endnu</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            
+            <div>
+              <Label htmlFor="due_date">Termin/fødselsdato</Label>
+              <Input
+                id="due_date"
+                type="date"
+                value={formData.due_date}
+                onChange={(e) => updateField('due_date', e.target.value)}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Account Actions */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center text-sm">
+              <Settings className="w-4 h-4 mr-2 text-success" />
+              Konto handlinger
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Button 
+              onClick={handleLogout}
+              variant="outline"
+              className="w-full"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Log ud
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Danger Zone */}
+        <Card className="border-destructive/20">
+          <CardHeader>
+            <CardTitle className="flex items-center text-sm text-destructive">
+              <Trash2 className="w-4 h-4 mr-2" />
+              Farezone
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Permanent sletning af din profil og alle tilknyttede data. Denne handling kan ikke fortrydes.
+              </p>
+              
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive" className="w-full">
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Slet profil og al data
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Er du sikker?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Denne handling sletter permanent din profil og alle dine data, herunder:
+                      <br />• Daglige logninger
+                      <br />• Baby tracking data
+                      <br />• AI samtaler
+                      <br />• Personlige oplysninger
+                      <br /><br />
+                      Denne handling kan ikke fortrydes.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Annuller</AlertDialogCancel>
+                    <AlertDialogAction 
+                      onClick={handleDeleteProfile}
+                      disabled={deleting}
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    >
+                      {deleting ? 'Sletter...' : 'Slet alt'}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Save Button */}
+        <Button 
+          onClick={handleSave} 
+          disabled={saving}
+          className="w-full"
+        >
+          <Save className="w-4 h-4 mr-2" />
+          {saving ? 'Gemmer...' : 'Gem ændringer'}
+        </Button>
+      </div>
+    </div>
+  );
+}
