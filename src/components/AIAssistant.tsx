@@ -69,91 +69,70 @@ export default function AIAssistant({ context, onResponse }: AIAssistantProps) {
       const userName = "søde"; // Can be personalized later
       const input_lower = input.toLowerCase().trim();
 
-      // Check for greetings
-      if (input_lower.match(/^(hej|hallo|hi|godmorgen|godaften|god dag)/)) {
-        response = `Hej ${userName}! 🌸 Dejligt at høre fra dig. Jeg er her for at hjælpe og støtte dig ${context.isPostpartum ? `i tiden efter fødslen` : `gennem din graviditet`}. 
+      // Check for greetings - keep it simple and short
+      if (input_lower.match(/^(hej|hallo|hi|godmorgen|godaften|god dag)$/)) {
+        response = `Hej! 😊 Hvordan har du det i dag?`;
 
-${context.isPostpartum ? 
-  `Hvordan har du det i dag i uge ${context.currentWeek} efter fødslen?` :
-  `Hvordan går det i graviditetsuge ${context.currentWeek}?`
-}
+      // More elaborate greeting if they say more
+      } else if (input_lower.includes("hej") && input.length > 10) {
+        response = `Hej ${userName}! 🌸 Dejligt at høre fra dig. Hvordan går det i ${context.isPostpartum ? `uge ${context.currentWeek} efter fødslen` : `graviditetsuge ${context.currentWeek}`}?`;
 
-Fortæl mig gerne hvordan du har det, eller stil et spørgsmål - jeg er her for dig! 💕`;
-
-      // Pain and discomfort responses
+      // Pain and discomfort responses - shorter and more direct
       } else if (input_lower.includes("ondt") || input_lower.includes("smerter") || input_lower.includes("gør ondt")) {
         const painArea = input_lower.includes("ryg") ? "rygsmerter" : 
                          input_lower.includes("hoved") ? "hovedpine" :
                          input_lower.includes("mave") ? "mavesmerter" : "smerter";
         
-        response = `Det lyder ubehageligt, ${userName} 😔 ${painArea.charAt(0).toUpperCase() + painArea.slice(1)} ${context.isPostpartum ? 'efter fødslen' : 'under graviditeten'} er ret almindelige.
+        response = `Det lyder ubehageligt 😔 ${painArea.charAt(0).toUpperCase() + painArea.slice(1)} er ret almindelige ${context.isPostpartum ? 'efter fødslen' : 'under graviditeten'}.
 
-**Mine forslag:**
-- Tag pauser og hvil når du kan
-- ${painArea.includes("ryg") ? "Støt din lænd og undgå tungt løft" : "Sørg for at drikke vand og få frisk luft"}
-- Kontakt din jordemoder hvis det bliver værre
+**Prøv:**
+- Tag pauser og hvil
+- ${painArea.includes("ryg") ? "Støt din lænd" : "Drik vand og få frisk luft"}
+- Kontakt jordemoder hvis det bliver værre
 
-💡 **Tip:** Du kan logge dine symptomer under "Daglig tracking" så du kan følge med over tid og vise det til din sundhedsperson.`;
+💡 Du kan logge det i "Daglig tracking" så du kan følge med.`;
 
-      // Emotional support responses  
+      // Emotional support responses - shorter  
       } else if (input_lower.includes("alene") || input_lower.includes("ked af") || input_lower.includes("trist") || input_lower.includes("bange")) {
-        response = `Jeg forstår godt at du har det sådan, ${userName} 💙 ${context.isPostpartum ? 'Tiden efter fødslen' : 'Graviditeten'} kan være følelsesmæssigt udfordrende, og det er helt normalt at have både op- og nedture.
+        response = `Jeg forstår godt at du har det sådan 💙 ${context.isPostpartum ? 'Tiden efter fødslen' : 'Graviditeten'} kan være følelsesmæssigt udfordrende.
 
-**Husk på:**
-- Dine følelser er gyldige og naturlige
-- Du er ikke alene - mange oplever det samme
-- Det er okay at søge hjælp og støtte
-- Din krop og sind gennemgår store forandringer
+Det er helt normalt at have op- og nedture. Du er ikke alene! 
 
-💕 **Støtte:** Overvej at kontakte din jordemoder, en ven eller familie. Du kan også logge dine følelser i appen under "Mit velbefindende" for at holde øje med mønstre.`;
+💕 Overvej at kontakte din jordemoder eller en ven. Du kan også logge dine følelser i "Mit velbefindende".`;
 
-      // Food and nutrition  
+      // Food and nutrition - shorter
       } else if (input_lower.includes("spise") || input_lower.includes("mad") || input_lower.includes("tun") || input_lower.includes("kaffe")) {
         const foodItem = input_lower.includes("tun") ? "tun" :
-                         input_lower.includes("kaffe") ? "kaffe" :
-                         input_lower.includes("ost") ? "ost" : "den mad";
+                         input_lower.includes("kaffe") ? "kaffe" : "mad";
         
-        response = `Det er rigtig godt at du tænker over din kost, ${userName}! 🥗 ${context.isPostpartum ? 'Efter fødslen' : 'Under graviditeten'} er god ernæring super vigtig.
+        response = `God idé at spørge! 🥗 
 
-**Om ${foodItem}:**
-${foodItem === "tun" ? "Tun i dåse/glas kan spises i begrænsede mængder (max 1-2 gange om ugen). Vælg tun i vand frem for olie." :
-  foodItem === "kaffe" ? "Kaffe er okay i moderate mængder (max 1-2 kopper om dagen). Husk at drikke masser af vand også." :
-  "Sørg for varieret kost med frugt, grønt, fuldkorn og protein."}
+${foodItem === "tun" ? "Tun i dåse er ok i begrænsede mængder (1-2 gange om ugen)." :
+  foodItem === "kaffe" ? "Kaffe er ok i moderate mængder (max 1-2 kopper om dagen)." :
+  "Spis varieret kost med frugt, grønt og protein."}
 
-💡 **Råd:** Ved tvivl om specifikke fødevarer, så spørg din jordemoder. De har de seneste retningslinjer!`;
+Ved tvivl spørg din jordemoder! 💡`;
 
-      // Sleep issues
-      } else if (input_lower.includes("sov") || input_lower.includes("søvn") || input_lower.includes("træt") || input_lower.includes("sovede")) {
-        response = `Åh nej, dårlig søvn er så hårdt! 😴 ${context.isPostpartum ? 'Søvnmangel er en af de største udfordringer efter fødslen' : 'Søvnproblemer er meget almindelige under graviditet'}.
+      // Sleep issues - shorter
+      } else if (input_lower.includes("sov") || input_lower.includes("søvn") || input_lower.includes("træt")) {
+        response = `Dårlig søvn er hårdt! 😴 ${context.isPostpartum ? 'Søvnmangel er almindeligt efter fødslen' : 'Søvnproblemer er normale under graviditet'}.
 
-**Forslag til bedre søvn:**
+**Prøv:**
 - Fast rutine før sengetid
-- Undgå skærme 1 time før sove
-- ${context.isPostpartum ? 'Sov når baby sover - også midt på dagen' : 'Brug puder til støtte under maven'}
-- Lav aktivitet om dagen kan hjælpe
+- ${context.isPostpartum ? 'Sov når baby sover' : 'Brug puder til støtte'}
+- Undgå skærme før sove
 
-${todayEntry?.sleep_quality ? `Jeg kan se du har vurderet din søvnkvalitet til ${todayEntry.sleep_quality}/10 i dag.` : '💡 **Tip:** Log din søvn i "Daglig tracking" for at spotte mønstre og finde ud af hvad der hjælper.'}`;
+${todayEntry?.sleep_quality ? `Din søvnkvalitet i dag: ${todayEntry.sleep_quality}/10` : '💡 Log din søvn i appen for at spotte mønstre!'}`;
 
-      // General support and catch-all
+      // General support - much shorter
       } else {
-        response = `Tak for at du deler det med mig, ${userName} 🌸 ${context.isPostpartum ? 'Som nybagt mor' : 'Under graviditeten'} er det vigtigt at lytte til din krop og dine følelser.
-
-${context.isPostpartum ? 
-  `I uge ${context.currentWeek} efter fødslen er det normalt at opleve mange forskellige ting - både fysisk og følelsesmæssigt.` :
-  `I graviditetsuge ${context.currentWeek} sker der så meget spændende med din baby, men din krop arbejder også hårdt.`
-}
+        response = `${context.isPostpartum ? 'Som nybagt mor' : 'Under graviditeten'} er det vigtigt at lytte til din krop 🌸
 
 ${todayEntry?.mood && todayEntry.mood <= 5 ? 
-  `Jeg kan se at dit humør er ${todayEntry.mood}/10 i dag - det er okay at have svære dage. ` : ''
+  `Dit humør i dag: ${todayEntry.mood}/10 - det er ok at have svære dage! ` : ''
 }
 
-**Husk altid:**
-- Du gør det fantastisk, selvom det ikke altid føles sådan
-- Det er okay at have både gode og dårlige dage  
-- Søg hjælp når du har brug for det
-- Din sundhed og velbefindende er vigtig
-
-💕 Jeg er her for at støtte dig! Stil gerne flere spørgsmål eller fortæl mig hvordan du har det.`;
+Du gør det godt! Stil gerne flere spørgsmål 💕`;
       }
 
       // Simulate network delay
