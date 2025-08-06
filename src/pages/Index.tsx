@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import OnboardingWelcome from "@/components/OnboardingWelcome";
 import OnboardingFlow from "@/components/onboarding/OnboardingFlow";
 import LoginPage from "@/components/auth/LoginPage";
-import { AuthProvider, useAuth } from "@/components/auth/AuthProvider";
-import { useSupabaseData } from "@/hooks/useSupabaseData";
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import { useOptimizedAuth } from "@/hooks/useOptimizedAuth";
 import Dashboard from "@/components/Dashboard";
 import DailyTracking from "@/components/DailyTracking";
 import AIChat from "@/components/AIChat";
@@ -37,8 +37,7 @@ interface TrackingData {
 }
 
 function AppContent() {
-  const { user, loading } = useAuth();
-  const { profile, baby, loading: dataLoading } = useSupabaseData();
+  const { user, profile, baby, loading } = useOptimizedAuth();
   const [currentPage, setCurrentPage] = useState<string>("dashboard");
   const [activeTab, setActiveTab] = useState<"dashboard" | "wellbeing" | "profile" | "development" | "insights">("dashboard");
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
@@ -47,7 +46,7 @@ function AppContent() {
 
   // Update user profile when Supabase data loads
   useEffect(() => {
-    if (user && !dataLoading) {
+    if (user && !loading) {
       if (profile && baby) {
         // User has completed profile setup
         setUserProfile({
@@ -64,12 +63,12 @@ function AppContent() {
         // User is authenticated but has no profile/baby data - show onboarding
         setOnboardingStep('welcome');
       }
-    } else if (!user) {
+    } else if (!user && !loading) {
       // No user authenticated - show welcome
       setOnboardingStep('welcome');
       setUserProfile(null);
     }
-  }, [user, profile, baby, dataLoading]);
+  }, [user, profile, baby, loading]);
 
   const handleUserChoice = (choice: 'expecting' | 'hasChild') => {
     setSelectedUserType(choice);
@@ -109,14 +108,14 @@ function AppContent() {
   };
 
   // Show loading while checking authentication
-  if (loading || (user && dataLoading)) {
+  if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 flex items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-primary to-primary-glow flex items-center justify-center shadow-warm animate-pulse">
             <Heart className="w-8 h-8 text-primary-foreground fill-primary-foreground" />
           </div>
-          <p className="text-muted-foreground">Indlæser...</p>
+          <p className="text-muted-foreground">Indlæser din profil...</p>
         </div>
       </div>
     );

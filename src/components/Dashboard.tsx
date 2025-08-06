@@ -3,8 +3,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import WeeklyBabyDisplay from "./WeeklyBabyDisplay";
+import WelcomeModal from "./WelcomeModal";
 import { useSupabaseData } from "@/hooks/useSupabaseData";
-import { differenceInWeeks, differenceInDays } from "date-fns";
+import { useOptimizedAuth } from "@/hooks/useOptimizedAuth";
+import { calculatePregnancyInfo, getWelcomeMessage } from "@/utils/pregnancyCalculations";
 import { 
   Heart, 
   Baby,
@@ -33,97 +35,74 @@ interface DashboardProps {
 
 export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
   const { getTodayEntry } = useSupabaseData();
-  const [currentWeek, setCurrentWeek] = useState(0);
-  const [daysLeft, setDaysLeft] = useState(0);
-  const [babySize, setBabySize] = useState("");
+  const { user, hasShownWelcome, markWelcomeShown } = useOptimizedAuth();
+  const [pregnancyInfo, setPregnancyInfo] = useState({
+    currentWeek: 0,
+    daysLeft: 0,
+    babySize: "",
+    isPostpartum: false
+  });
+  const [welcomeMessage, setWelcomeMessage] = useState("");
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
 
+  // Calculate pregnancy info and welcome message
   useEffect(() => {
-    const calculatePregnancyData = () => {
-      const expectedDate = new Date(userProfile.expectedDate);
-      const today = new Date();
+    if (userProfile.expectedDate) {
+      const info = calculatePregnancyInfo(userProfile.expectedDate, userProfile.isPostpartum);
+      setPregnancyInfo(info);
       
-      if (userProfile.isPostpartum) {
-        // Calculate weeks since birth
-        const weeksSinceBirth = differenceInWeeks(today, expectedDate);
-        setCurrentWeek(Math.min(12, Math.max(0, weeksSinceBirth))); // Cap at 12 weeks postpartum
-        setDaysLeft(0);
-      } else {
-        // Calculate pregnancy weeks (from conception, which is 2 weeks after LMP)
-        const pregnancyStart = new Date(expectedDate);
-        pregnancyStart.setDate(pregnancyStart.getDate() - 280); // 40 weeks = 280 days
-        
-        const pregnancyWeeks = differenceInWeeks(today, pregnancyStart);
-        const daysRemaining = differenceInDays(expectedDate, today);
-        
-        setCurrentWeek(Math.min(42, Math.max(0, pregnancyWeeks))); // Cap between 0-42 weeks
-        setDaysLeft(Math.max(0, daysRemaining));
-      }
-    };
-
-    calculatePregnancyData();
+      const message = getWelcomeMessage(userProfile.motherName, info);
+      setWelcomeMessage(message);
+    }
   }, [userProfile]);
 
+  // Show welcome modal for new users
   useEffect(() => {
-    // Load baby development data from JSON
+    if (user && !hasShownWelcome && userProfile.motherName) {
+      setShowWelcomeModal(true);
+    }
+  }, [user, hasShownWelcome, userProfile.motherName]);
+
+  const handleWelcomeModalClose = () => {
+    setShowWelcomeModal(false);
+    markWelcomeShown();
+  };
+
+  // Load baby development data (deferred for performance)
+  useEffect(() => {
     const loadBabyDevelopment = async () => {
-      try {
-        const response = await fetch('/src/data/babyDevelopment.json');
-        const developmentData = await response.json();
-        const weekData = developmentData[currentWeek.toString()];
-        
-        if (weekData) {
-          setBabySize(weekData.size);
-        } else {
-          // Fallback for weeks not in JSON
-          const fallbackSizes = [
-            "frø", "frø", "sesam", "blåbær", "ærtebælle", "linse", "blåbær",
-            "hindbær", "kirsebær", "jordgulvet", "dadel", "lime", "fersken",
-            "citron", "nektarin", "avocado", "løg", "paprika", "banan", 
-            "grapefrugt", "broccoli", "aubergine", "majskolbe", "blomkål",
-            "agurk", "rød kål", "honningdynte", "cocos", "græskar", "ananas",
-            "savoy kål", "butternut squash", "honningmelon", "cantaloupe melon",
-            "romaine salat", "schweizer kål", "vandmelon", "babymelon", "græskar", "vandmelon"
-          ];
+      // Defer this to not block initial render
+      setTimeout(async () => {
+        try {
+          const response = await fetch('/src/data/babyDevelopment.json');
+          const developmentData = await response.json();
+          const weekData = developmentData[pregnancyInfo.currentWeek.toString()];
           
-          if (currentWeek >= 0 && currentWeek < fallbackSizes.length) {
-            setBabySize(fallbackSizes[currentWeek]);
+          if (weekData && weekData.size !== pregnancyInfo.babySize) {
+            setPregnancyInfo(prev => ({ ...prev, babySize: weekData.size }));
           }
+        } catch (error) {
+          console.error("Could not load baby development data:", error);
         }
-      } catch (error) {
-        console.error("Could not load baby development data:", error);
-        // Use fallback data
-        const fallbackSizes = [
-          "frø", "frø", "sesam", "blåbær", "ærtebælle", "linse", "blåbær",
-          "hindbær", "kirsebær", "jordgulvet", "dadel", "lime", "fersken",
-          "citron", "nektarin", "avocado", "løg", "paprika", "banan", 
-          "grapefrugt", "broccoli", "aubergine", "majskolbe", "blomkål",
-          "agurk", "rød kål", "honningdynte", "cocos", "græskar", "ananas",
-          "savoy kål", "butternut squash", "honningmelon", "cantaloupe melon",
-          "romaine salat", "schweizer kål", "vandmelon", "babymelon", "græskar", "vandmelon"
-        ];
-        
-        if (currentWeek >= 0 && currentWeek < fallbackSizes.length) {
-          setBabySize(fallbackSizes[currentWeek]);
-        }
-      }
+      }, 100);
     };
 
-    if (currentWeek >= 0) {
+    if (pregnancyInfo.currentWeek >= 0) {
       loadBabyDevelopment();
     }
-  }, [currentWeek]);
+  }, [pregnancyInfo.currentWeek, pregnancyInfo.babySize]);
 
   const getWeekTitle = () => {
-    if (userProfile.isPostpartum) {
-      return `Uge ${currentWeek} efter fødslen`;
+    if (pregnancyInfo.isPostpartum) {
+      return `Uge ${pregnancyInfo.currentWeek} efter fødslen`;
     } else {
-      return `Graviditetsuge ${currentWeek}`;
+      return `Graviditetsuge ${pregnancyInfo.currentWeek}`;
     }
   };
 
   const getProgressPercentage = () => {
-    if (userProfile.isPostpartum) return 100;
-    return Math.min(100, (currentWeek / 40) * 100);
+    if (pregnancyInfo.isPostpartum) return 100;
+    return Math.min(100, (pregnancyInfo.currentWeek / 40) * 100);
   };
 
   const quickActions = [
@@ -194,9 +173,19 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 p-4 pb-20">
       <div className="max-w-sm mx-auto space-y-4">
-        {/* Today Header */}
+        {/* Today Header with personalized welcome */}
         <div className="pt-2 mb-6">
-          <h1 className="text-2xl font-playfair font-medium text-foreground mb-1">I dag</h1>
+          <p className="text-sm text-muted-foreground mb-1">
+            {new Date().toLocaleDateString('da-DK', { 
+              weekday: 'long', 
+              year: 'numeric', 
+              month: 'long', 
+              day: 'numeric' 
+            })}
+          </p>
+          <h1 className="text-lg font-playfair font-medium text-foreground leading-relaxed">
+            {welcomeMessage}
+          </h1>
         </div>
 
         {/* Main greeting card with baby display */}
@@ -228,9 +217,9 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           {/* Baby illustration section */}
           <WeeklyBabyDisplay 
             userProfile={userProfile}
-            currentWeek={currentWeek}
-            daysLeft={daysLeft}
-            babySize={babySize}
+            currentWeek={pregnancyInfo.currentWeek}
+            daysLeft={pregnancyInfo.daysLeft}
+            babySize={pregnancyInfo.babySize}
             onNavigate={onNavigate}
           />
         </div>
@@ -309,7 +298,14 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
             <Plus className="w-8 h-8" />
           </Button>
         </div>
+        </div>
+
+        {/* Welcome Modal */}
+        <WelcomeModal 
+          isOpen={showWelcomeModal}
+          onClose={handleWelcomeModalClose}
+          userName={userProfile.motherName}
+        />
       </div>
-    </div>
   );
 }
