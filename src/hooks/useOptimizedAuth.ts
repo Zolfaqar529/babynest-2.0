@@ -54,6 +54,8 @@ export function useOptimizedAuth() {
       const welcomeKey = `babynest_welcome_shown_${user.id}`;
       const hasShown = localStorage.getItem(welcomeKey) === 'true';
       setHasShownWelcome(hasShown);
+    } else {
+      setHasShownWelcome(false);
     }
   }, [user]);
 

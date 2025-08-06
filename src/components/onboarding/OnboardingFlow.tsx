@@ -94,22 +94,40 @@ export default function OnboardingFlow({ userType, onComplete, onBack }: Onboard
         console.error('SignUp error:', signUpError);
         
         if (signUpError.message?.includes("User already registered") || 
-            signUpError.message?.includes("already registered")) {
+            signUpError.message?.includes("already registered") ||
+            signUpError.message?.includes("user_repeated_signup")) {
           // User exists, try to sign in instead
           const { error: signInError } = await signIn(data.email, data.password);
           
           if (signInError) {
-            toast({
-              title: "Login fejl",
-              description: "Forkert adgangskode. Prøv igen eller opret en ny bruger med en anden email.",
-              variant: "destructive",
-            });
+            if (signInError.message?.includes("Invalid login credentials")) {
+              toast({
+                title: "Login fejl",
+                description: "Email findes allerede med en anden adgangskode. Prøv med den rigtige adgangskode eller brug en anden email.",
+                variant: "destructive",
+              });
+            } else {
+              toast({
+                title: "Login fejl", 
+                description: signInError.message,
+                variant: "destructive",
+              });
+            }
             setLoading(false);
             return;
           }
           
           // Wait for auth state to update after sign in
-          await new Promise(resolve => setTimeout(resolve, 2000));
+          await new Promise(resolve => setTimeout(resolve, 1500));
+        } else if (signUpError.message?.includes("rate limit") || 
+                   signUpError.message?.includes("too many")) {
+          toast({
+            title: "Vent venligst",
+            description: "Du har forsøgt for mange gange. Vent et øjeblik og prøv igen.",
+            variant: "destructive",
+          });
+          setLoading(false);
+          return;
         } else {
           toast({
             title: "Fejl ved oprettelse af bruger",
@@ -121,7 +139,7 @@ export default function OnboardingFlow({ userType, onComplete, onBack }: Onboard
         }
       } else {
         // New user created, wait for confirmation/auth state
-        await new Promise(resolve => setTimeout(resolve, 3000));
+        await new Promise(resolve => setTimeout(resolve, 2000));
       }
 
       // 2. Get the current session to ensure we have the user

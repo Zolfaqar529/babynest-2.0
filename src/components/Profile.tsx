@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Camera, User, Calendar, Baby, Settings, RotateCcw, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Camera, User, Calendar, Baby, Settings, RotateCcw, AlertTriangle, LogOut } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -29,6 +30,7 @@ export default function Profile({ userProfile, onBack, onProfileUpdate }: Profil
   const [formData, setFormData] = useState<UserProfile>(userProfile);
   const [profileImage, setProfileImage] = useState<string>(userProfile.profileImage || "");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { signOut } = useAuth();
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -63,6 +65,17 @@ export default function Profile({ userProfile, onBack, onProfileUpdate }: Profil
 
   const triggerImageUpload = () => {
     fileInputRef.current?.click();
+  };
+
+  const handleLogout = async () => {
+    try {
+      await signOut();
+      // Clear local caches
+      localStorage.removeItem('babynest_user_data');
+      window.location.reload();
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
   };
 
   return (
@@ -201,6 +214,17 @@ export default function Profile({ userProfile, onBack, onProfileUpdate }: Profil
                 </SelectContent>
               </Select>
             </div>
+            
+            <Separator />
+            
+            <Button 
+              onClick={handleLogout}
+              variant="outline" 
+              className="w-full text-muted-foreground hover:text-foreground"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Log ud
+            </Button>
           </CardContent>
         </Card>
 
