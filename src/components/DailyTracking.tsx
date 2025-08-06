@@ -140,7 +140,7 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
         nausea_level: todayEntry.nausea_level || 1
       });
     }
-  }, [getTodayEntry]);
+  }, []); // Empty dependency array to run only once
 
   const commonSymptoms = [
     "Kvalme", "Hovedpine", "Træthed", "Rygsmerter", 
@@ -214,13 +214,6 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-20">
       <div className="max-w-sm mx-auto space-y-4">
-        {/* Debug info */}
-        <div className="bg-yellow-100 p-3 rounded border">
-          <p className="text-xs"><strong>Debug:</strong></p>
-          <p className="text-xs">Mood: {trackingData.mood}</p>
-          <p className="text-xs">Energy: {trackingData.energy}</p>
-          <p className="text-xs">Symptoms: {trackingData.symptoms.join(', ')}</p>
-        </div>
         
         {/* Header */}
         <div className="flex items-center space-x-3 mb-4">
