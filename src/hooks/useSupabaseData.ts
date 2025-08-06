@@ -199,6 +199,9 @@ export function useSupabaseData() {
               : entry
           )
         );
+        
+        // Trigger refresh for other components
+        await loadUserData();
 
         return updatedEntry;
       } else {
@@ -217,6 +220,9 @@ export function useSupabaseData() {
 
         // Update local state
         setDailyEntries(prev => [newEntry, ...prev]);
+        
+        // Trigger refresh for other components
+        await loadUserData();
 
         return newEntry;
       }

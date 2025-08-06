@@ -23,7 +23,12 @@ interface AnalyticsProps {
 }
 
 export default function Analytics({ onBack }: AnalyticsProps) {
-  const { dailyEntries, loading } = useSupabaseData();
+  const { dailyEntries, loading, refreshData } = useSupabaseData();
+  
+  // Refresh data when component mounts
+  React.useEffect(() => {
+    refreshData();
+  }, [refreshData]);
 
   // Prepare data for charts
   const prepareChartData = () => {

@@ -35,7 +35,7 @@ interface DashboardProps {
 }
 
 export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
-  const { getTodayEntry } = useSupabaseData();
+  const { getTodayEntry, dailyEntries } = useSupabaseData();
   const { user, hasShownWelcome, markWelcomeShown } = useOptimizedAuth();
   const [pregnancyInfo, setPregnancyInfo] = useState({
     currentWeek: 0,
@@ -185,7 +185,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
         { label: "Vægt", value: todayEntry.weight ? `${todayEntry.weight}kg` : "−", icon: Scale }
       ]);
     }
-  }, [getTodayEntry]);
+  }, [dailyEntries]); // Depend on dailyEntries instead of getTodayEntry
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 p-4 pb-20">

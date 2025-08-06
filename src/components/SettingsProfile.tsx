@@ -14,6 +14,7 @@ import {
   LogOut,
   Calendar
 } from 'lucide-react';
+import { AnimatedButton } from '@/components/ui/animated-button';
 import { useSupabaseData } from '@/hooks/useSupabaseData';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/hooks/use-toast';
@@ -37,27 +38,15 @@ export default function SettingsProfile({ onBack }: SettingsProfileProps) {
     baby_gender: profile?.baby_gender || baby?.gender || ''
   });
 
-  const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const handleSave = async () => {
-    setSaving(true);
-    try {
-      await updateProfile(formData);
-      
-      toast({
-        title: "Profil opdateret!",
-        description: "Dine oplysninger er blevet gemt.",
-      });
-    } catch (error) {
-      toast({
-        title: "Fejl",
-        description: "Der opstod en fejl ved opdatering af profilen.",
-        variant: "destructive"
-      });
-    } finally {
-      setSaving(false);
-    }
+    await updateProfile(formData);
+    
+    toast({
+      title: "Profil opdateret!",
+      description: "Dine oplysninger er blevet gemt.",
+    });
   };
 
   const handleDeleteProfile = async () => {
@@ -308,14 +297,14 @@ export default function SettingsProfile({ onBack }: SettingsProfileProps) {
         </Card>
 
         {/* Save Button */}
-        <Button 
-          onClick={handleSave} 
-          disabled={saving}
+        <AnimatedButton 
+          onSave={handleSave}
           className="w-full"
+          successMessage="Profil opdateret!"
         >
           <Save className="w-4 h-4 mr-2" />
-          {saving ? 'Gemmer...' : 'Gem ændringer'}
-        </Button>
+          Gem ændringer
+        </AnimatedButton>
       </div>
     </div>
   );

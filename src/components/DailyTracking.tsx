@@ -17,8 +17,10 @@ import {
   Frown,
   Meh,
   Check,
-  ArrowLeft
+  ArrowLeft,
+  Save
 } from "lucide-react";
+import { AnimatedButton } from '@/components/ui/animated-button';
 
 interface TrackingData {
   mood: number;
@@ -40,9 +42,8 @@ interface DailyTrackingProps {
 }
 
 export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
-  const { saveDailyEntry, getTodayEntry } = useSupabaseData();
+  const { saveDailyEntry, getTodayEntry, refreshData } = useSupabaseData();
   const { toast } = useToast();
-  const [loading, setLoading] = useState(false);
   
   const [trackingData, setTrackingData] = useState<TrackingData>({
     mood: 5,
@@ -105,46 +106,33 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
   };
 
   const handleSave = async () => {
-    setLoading(true);
+    const today = new Date().toISOString().split('T')[0];
     
-    try {
-      const today = new Date().toISOString().split('T')[0];
-      
-      await saveDailyEntry({
-        date: today,
-        mood: trackingData.mood,
-        energy_level: trackingData.energy,
-        sleep: trackingData.sleep,
-        symptoms: trackingData.symptoms,
-        weight: trackingData.weight,
-        exercise: trackingData.exercise,
-        notes: trackingData.notes,
-        stress_level: trackingData.stress_level,
-        sleep_quality: trackingData.sleep_quality,
-        nausea_level: trackingData.nausea_level,
-        source_tab: 'tracking'
-      });
+    await saveDailyEntry({
+      date: today,
+      mood: trackingData.mood,
+      energy_level: trackingData.energy,
+      sleep: trackingData.sleep,
+      symptoms: trackingData.symptoms,
+      weight: trackingData.weight,
+      exercise: trackingData.exercise,
+      notes: trackingData.notes,
+      stress_level: trackingData.stress_level,
+      sleep_quality: trackingData.sleep_quality,
+      nausea_level: trackingData.nausea_level,
+      source_tab: 'tracking'
+    });
 
-      toast({
-        title: "Data gemt!",
-        description: "Dine data er gemt succesfuldt",
-      });
+    toast({
+      title: "Data gemt!",
+      description: "Dine data er gemt succesfuldt",
+    });
 
-      if (onSave) {
-        onSave({ ...trackingData, date: today });
-      }
-      
-      onBack();
-    } catch (error) {
-      console.error('Error saving data:', error);
-      toast({
-        title: "Fejl",
-        description: "Der opstod en fejl ved gemning af data",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
+    if (onSave) {
+      onSave({ ...trackingData, date: today });
     }
+    
+    onBack();
   };
 
   return (
@@ -391,14 +379,14 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
         </div>
 
         {/* Save button */}
-        <Button 
-          onClick={handleSave}
-          disabled={loading}
+        <AnimatedButton 
+          onSave={handleSave}
           className="w-full bg-gradient-to-r from-primary to-primary-glow hover:opacity-90 text-lg py-6"
+          successMessage="Data gemt!"
         >
-          <Check className="w-5 h-5 mr-2" />
-          {loading ? "Gemmer..." : "Gem dagens data"}
-        </Button>
+          <Save className="w-5 h-5 mr-2" />
+          Gem dagens data
+        </AnimatedButton>
       </div>
     </div>
   );

@@ -3,6 +3,12 @@
 @tailwind utilities;
 
 
+@layer components {
+  .nordic-card {
+    @apply bg-gradient-to-br from-card to-card/80 border border-border/50 rounded-2xl p-6 shadow-gentle;
+  }
+}
+
 /* BeeNest+ Nordic minimalist design system with calming, nature-inspired colors */
 
 @layer base {

@@ -15,6 +15,7 @@ import {
   Heart,
   Save
 } from 'lucide-react';
+import { AnimatedButton } from '@/components/ui/animated-button';
 import { useSupabaseData } from '@/hooks/useSupabaseData';
 import { useToast } from '@/hooks/use-toast';
 
@@ -42,29 +43,18 @@ export default function BabyTracking({ onBack }: BabyTrackingProps) {
     development_notes: todayLog?.development_notes || ''
   });
 
-  const [saving, setSaving] = useState(false);
+  
 
   const handleSave = async () => {
-    setSaving(true);
-    try {
-      await saveBabyLog({
-        date: today,
-        ...formData
-      });
-      
-      toast({
-        title: "Gemt!",
-        description: "Babyens data er blevet gemt.",
-      });
-    } catch (error) {
-      toast({
-        title: "Fejl",
-        description: "Der opstod en fejl ved gemning af data.",
-        variant: "destructive"
-      });
-    } finally {
-      setSaving(false);
-    }
+    await saveBabyLog({
+      date: today,
+      ...formData
+    });
+    
+    toast({
+      title: "Gemt!",
+      description: "Babyens data er blevet gemt.",
+    });
   };
 
   const updateField = (field: keyof typeof formData, value: any) => {
@@ -264,14 +254,14 @@ export default function BabyTracking({ onBack }: BabyTrackingProps) {
         </Card>
 
         {/* Save Button */}
-        <Button 
-          onClick={handleSave} 
-          disabled={saving}
+        <AnimatedButton 
+          onSave={handleSave}
           className="w-full"
+          successMessage="Babyens data gemt!"
         >
           <Save className="w-4 h-4 mr-2" />
-          {saving ? 'Gemmer...' : 'Gem dagens data'}
-        </Button>
+          Gem dagens data
+        </AnimatedButton>
       </div>
     </div>
   );
