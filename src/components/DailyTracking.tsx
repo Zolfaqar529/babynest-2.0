@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { useSupabaseData } from "@/hooks/useSupabaseData";
 import { 
@@ -40,6 +39,71 @@ interface DailyTrackingProps {
   onBack: () => void;
   onSave?: (data: TrackingData) => void;
 }
+
+// Simple custom slider component that definitely works
+const SimpleSlider = ({ 
+  value, 
+  onChange, 
+  min = 1, 
+  max = 10, 
+  step = 1, 
+  label 
+}: { 
+  value: number; 
+  onChange: (value: number) => void; 
+  min?: number; 
+  max?: number; 
+  step?: number;
+  label: string;
+}) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newValue = Number(e.target.value);
+    console.log(`${label} slider changed to:`, newValue);
+    onChange(newValue);
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium">{label}: {value}</span>
+        <span className="text-xs text-muted-foreground">{min} - {max}</span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={handleInputChange}
+        className="w-full h-3 bg-secondary rounded-lg appearance-none cursor-pointer slider"
+        style={{
+          background: `linear-gradient(to right, hsl(var(--primary)) 0%, hsl(var(--primary)) ${((value - min) / (max - min)) * 100}%, hsl(var(--secondary)) ${((value - min) / (max - min)) * 100}%, hsl(var(--secondary)) 100%)`
+        }}
+      />
+      <style>{`
+        .slider::-webkit-slider-thumb {
+          appearance: none;
+          height: 20px;
+          width: 20px;
+          border-radius: 50%;
+          background: hsl(var(--primary));
+          cursor: pointer;
+          border: 2px solid white;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .slider::-moz-range-thumb {
+          height: 20px;
+          width: 20px;
+          border-radius: 50%;
+          background: hsl(var(--primary));
+          cursor: pointer;
+          border: 2px solid white;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+      `}</style>
+    </div>
+  );
+};
 
 export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
   const { saveDailyEntry, getTodayEntry, refreshData } = useSupabaseData();
@@ -86,12 +150,16 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
 
   const handleSymptomToggle = (symptom: string) => {
     console.log('Symptom clicked:', symptom);
-    setTrackingData(prev => ({
-      ...prev,
-      symptoms: prev.symptoms.includes(symptom)
+    setTrackingData(prev => {
+      const newSymptoms = prev.symptoms.includes(symptom)
         ? prev.symptoms.filter(s => s !== symptom)
-        : [...prev.symptoms, symptom]
-    }));
+        : [...prev.symptoms, symptom];
+      console.log('New symptoms:', newSymptoms);
+      return {
+        ...prev,
+        symptoms: newSymptoms
+      };
+    });
   };
 
   const getMoodIcon = (mood: number) => {
@@ -109,33 +177,49 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
   const handleSave = async () => {
     const today = new Date().toISOString().split('T')[0];
     
-    await saveDailyEntry({
-      date: today,
-      mood: trackingData.mood,
-      energy_level: trackingData.energy,
-      sleep: trackingData.sleep,
-      symptoms: trackingData.symptoms,
-      weight: trackingData.weight,
-      exercise: trackingData.exercise,
-      notes: trackingData.notes,
-      stress_level: trackingData.stress_level,
-      sleep_quality: trackingData.sleep_quality,
-      nausea_level: trackingData.nausea_level,
-      source_tab: 'tracking'
-    });
+    try {
+      await saveDailyEntry({
+        date: today,
+        mood: trackingData.mood,
+        energy_level: trackingData.energy,
+        sleep: trackingData.sleep,
+        symptoms: trackingData.symptoms,
+        weight: trackingData.weight,
+        exercise: trackingData.exercise,
+        notes: trackingData.notes,
+        stress_level: trackingData.stress_level,
+        sleep_quality: trackingData.sleep_quality,
+        nausea_level: trackingData.nausea_level,
+        source_tab: 'tracking'
+      });
 
-    if (onSave) {
-      onSave({ ...trackingData, date: today });
+      toast({
+        title: "Gemt!",
+        description: "Dine daglige data er gemt!",
+      });
+
+      if (onSave) {
+        onSave({ ...trackingData, date: today });
+      }
+    } catch (error) {
+      console.error('Save error:', error);
+      toast({
+        title: "Fejl",
+        description: "Der opstod en fejl ved gemning",
+        variant: "destructive"
+      });
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-20" style={{ userSelect: 'none' }}>
+    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-20">
       <div className="max-w-sm mx-auto space-y-4">
         {/* Debug info */}
-        <div className="bg-red-100 p-2 rounded">
-          <p>Debug: Mood = {trackingData.mood}</p>
-          <p>Symptoms: {trackingData.symptoms.join(', ')}</p>
+        <div className="bg-yellow-100 p-3 rounded border">
+          <p className="text-xs"><strong>Debug:</strong></p>
+          <p className="text-xs">Mood: {trackingData.mood}</p>
+          <p className="text-xs">Energy: {trackingData.energy}</p>
+          <p className="text-xs">Symptoms: {trackingData.symptoms.join(', ')}</p>
         </div>
         
         {/* Header */}
@@ -151,133 +235,107 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
         </div>
 
         {/* Mood */}
-        <div className="nordic-card">
+        <Card className="p-4">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
               <Heart className="w-5 h-5 text-primary" />
             </div>
-            <h3 className="text-base font-playfair font-medium text-foreground">Humør</h3>
+            <h3 className="text-base font-medium">Humør</h3>
           </div>
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground font-light">Meget dårligt</span>
-              <span className="text-sm text-muted-foreground font-light">Fantastisk</span>
-            </div>
-            <Slider
-              value={[trackingData.mood]}
-              onValueChange={([value]) => {
-                console.log('Mood slider changed:', value);
-                setTrackingData(prev => ({ ...prev, mood: value }));
-              }}
-              max={10}
-              min={1}
-              step={1}
-              className="w-full touch-manipulation"
-              style={{ 
-                zIndex: 10,
-                pointerEvents: 'auto',
-                touchAction: 'none'
-              }}
-            />
-            <div className="flex items-center justify-center space-x-3 p-4 rounded-2xl bg-muted/30">
-              {getMoodIcon(trackingData.mood)}
-              <span className="font-medium">{getMoodLabel(trackingData.mood)} ({trackingData.mood}/10)</span>
-            </div>
+          
+          <SimpleSlider
+            value={trackingData.mood}
+            onChange={(value) => setTrackingData(prev => ({ ...prev, mood: value }))}
+            min={1}
+            max={10}
+            label="Humør"
+          />
+          
+          <div className="flex items-center justify-center space-x-3 p-4 rounded-2xl bg-muted/30 mt-4">
+            {getMoodIcon(trackingData.mood)}
+            <span className="font-medium">{getMoodLabel(trackingData.mood)} ({trackingData.mood}/10)</span>
           </div>
-        </div>
+        </Card>
 
-        {/* Energy & Sleep Section */}
-        <div className="nordic-card">
+        {/* Energy */}
+        <Card className="p-4">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
               <Activity className="w-5 h-5 text-primary" />
             </div>
-            <h3 className="text-base font-playfair font-medium text-foreground">Energi og søvn</h3>
+            <h3 className="text-base font-medium">Energi</h3>
           </div>
           
-          <div className="space-y-6">
-            {/* Energy */}
-            <div className="space-y-3">
-              <Label className="text-sm font-medium">Energiniveau</Label>
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Meget træt</span>
-                <span>Fuld af energi</span>
-              </div>
-              <Slider
-                value={[trackingData.energy]}
-                onValueChange={([value]) => setTrackingData(prev => ({ ...prev, energy: value }))}
-                max={10}
-                min={1}
-                step={1}
-                className="w-full touch-manipulation"
-                style={{ 
-                  zIndex: 10,
-                  pointerEvents: 'auto',
-                  touchAction: 'none'
-                }}
-              />
-              <div className="text-center">
-                <span className="text-sm font-medium">{trackingData.energy}/10</span>
-              </div>
-            </div>
+          <SimpleSlider
+            value={trackingData.energy}
+            onChange={(value) => setTrackingData(prev => ({ ...prev, energy: value }))}
+            min={1}
+            max={10}
+            label="Energiniveau"
+          />
+        </Card>
 
-            {/* Sleep */}
-            <div className="space-y-3">
-              <Label className="text-sm font-medium">Søvn i nat (timer)</Label>
-              <Slider
-                value={[trackingData.sleep]}
-                onValueChange={([value]) => setTrackingData(prev => ({ ...prev, sleep: value }))}
-                max={12}
-                min={1}
-                step={0.5}
-                className="w-full touch-manipulation"
-                style={{ 
-                  zIndex: 10,
-                  pointerEvents: 'auto',
-                  touchAction: 'none'
-                }}
-              />
-              <div className="text-center">
-                <span className="text-sm font-medium">{trackingData.sleep} timer</span>
-              </div>
+        {/* Sleep */}
+        <Card className="p-4">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <Moon className="w-5 h-5 text-primary" />
             </div>
+            <h3 className="text-base font-medium">Søvn</h3>
           </div>
-        </div>
+          
+          <SimpleSlider
+            value={trackingData.sleep}
+            onChange={(value) => setTrackingData(prev => ({ ...prev, sleep: value }))}
+            min={1}
+            max={12}
+            step={0.5}
+            label="Søvn i nat (timer)"
+          />
+        </Card>
 
         {/* Symptoms */}
-        <div className="nordic-card">
+        <Card className="p-4">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
               <Heart className="w-5 h-5 text-primary" />
             </div>
-            <h3 className="text-base font-playfair font-medium text-foreground">Symptomer i dag</h3>
+            <h3 className="text-base font-medium">Symptomer i dag</h3>
           </div>
-          <p className="text-sm text-muted-foreground mb-4">Vælg alle der passer</p>
+          <p className="text-sm text-muted-foreground mb-4">Klik for at vælge/fravælge</p>
           
           <div className="grid grid-cols-2 gap-3">
-            {commonSymptoms.map((symptom, index) => (
-              <Badge
-                key={index}
-                variant={trackingData.symptoms.includes(symptom) ? "default" : "outline"}
-                className="cursor-pointer text-center py-3 px-4 hover:bg-primary hover:text-primary-foreground transition-all duration-200 pointer-events-auto touch-manipulation min-h-[44px] flex items-center justify-center"
-                onClick={() => handleSymptomToggle(symptom)}
-              >
-                {trackingData.symptoms.includes(symptom) && (
-                  <Check className="w-3 h-3 mr-1" />
-                )}
-                {symptom}
-              </Badge>
-            ))}
+            {commonSymptoms.map((symptom, index) => {
+              const isSelected = trackingData.symptoms.includes(symptom);
+              return (
+                <button
+                  key={index}
+                  onClick={() => handleSymptomToggle(symptom)}
+                  className={`
+                    text-center py-3 px-4 rounded-lg border transition-all duration-200 text-sm font-medium
+                    ${isSelected 
+                      ? 'bg-primary text-primary-foreground border-primary' 
+                      : 'bg-background text-foreground border-border hover:bg-accent'
+                    }
+                  `}
+                >
+                  <div className="flex items-center justify-center gap-1">
+                    {isSelected && <Check className="w-3 h-3" />}
+                    <span>{symptom}</span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </Card>
 
         {/* Weight & Exercise */}
-        <div className="nordic-card">
+        <Card className="p-4">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
               <Scale className="w-5 h-5 text-primary" />
             </div>
-            <h3 className="text-base font-playfair font-medium text-foreground">Vægt og motion</h3>
+            <h3 className="text-base font-medium">Vægt og motion</h3>
           </div>
           
           <div className="space-y-4">
@@ -304,102 +362,51 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
               />
             </div>
           </div>
-        </div>
+        </Card>
 
         {/* Stress, Sleep Quality, Nausea */}
-        <div className="nordic-card">
+        <Card className="p-4">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
               <Moon className="w-5 h-5 text-primary" />
             </div>
-            <h3 className="text-base font-playfair font-medium text-foreground">Følelsesmæssigt velbefindende</h3>
+            <h3 className="text-base font-medium">Følelsesmæssigt velbefindende</h3>
           </div>
           
           <div className="space-y-6">
-            {/* Stress */}
-            <div className="space-y-3">
-              <Label className="text-sm font-medium">Stressniveau</Label>
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Ingen stress</span>
-                <span>Meget stresset</span>
-              </div>
-              <Slider
-                value={[trackingData.stress_level]}
-                onValueChange={([value]) => setTrackingData(prev => ({ ...prev, stress_level: value }))}
-                max={10}
-                min={1}
-                step={1}
-                className="w-full touch-manipulation"
-                style={{ 
-                  zIndex: 10,
-                  pointerEvents: 'auto',
-                  touchAction: 'none'
-                }}
-              />
-              <div className="text-center">
-                <span className="text-sm font-medium">{trackingData.stress_level}/10</span>
-              </div>
-            </div>
+            <SimpleSlider
+              value={trackingData.stress_level}
+              onChange={(value) => setTrackingData(prev => ({ ...prev, stress_level: value }))}
+              min={1}
+              max={10}
+              label="Stressniveau"
+            />
 
-            {/* Sleep Quality */}
-            <div className="space-y-3">
-              <Label className="text-sm font-medium">Søvnkvalitet</Label>
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Meget dårlig</span>
-                <span>Fantastisk</span>
-              </div>
-              <Slider
-                value={[trackingData.sleep_quality]}
-                onValueChange={([value]) => setTrackingData(prev => ({ ...prev, sleep_quality: value }))}
-                max={10}
-                min={1}
-                step={1}
-                className="w-full touch-manipulation"
-                style={{ 
-                  zIndex: 10,
-                  pointerEvents: 'auto',
-                  touchAction: 'none'
-                }}
-              />
-              <div className="text-center">
-                <span className="text-sm font-medium">{trackingData.sleep_quality}/10</span>
-              </div>
-            </div>
+            <SimpleSlider
+              value={trackingData.sleep_quality}
+              onChange={(value) => setTrackingData(prev => ({ ...prev, sleep_quality: value }))}
+              min={1}
+              max={10}
+              label="Søvnkvalitet"
+            />
 
-            {/* Nausea */}
-            <div className="space-y-3">
-              <Label className="text-sm font-medium">Kvalme niveau</Label>
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Ingen kvalme</span>
-                <span>Meget kvalm</span>
-              </div>
-              <Slider
-                value={[trackingData.nausea_level]}
-                onValueChange={([value]) => setTrackingData(prev => ({ ...prev, nausea_level: value }))}
-                max={10}
-                min={1}
-                step={1}
-                className="w-full touch-manipulation"
-                style={{ 
-                  zIndex: 10,
-                  pointerEvents: 'auto',
-                  touchAction: 'none'
-                }}
-              />
-              <div className="text-center">
-                <span className="text-sm font-medium">{trackingData.nausea_level}/10</span>
-              </div>
-            </div>
+            <SimpleSlider
+              value={trackingData.nausea_level}
+              onChange={(value) => setTrackingData(prev => ({ ...prev, nausea_level: value }))}
+              min={1}
+              max={10}
+              label="Kvalme niveau"
+            />
           </div>
-        </div>
+        </Card>
 
         {/* Notes */}
-        <div className="nordic-card">
+        <Card className="p-4">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
               <Heart className="w-5 h-5 text-primary" />
             </div>
-            <h3 className="text-base font-playfair font-medium text-foreground">Dagbog</h3>
+            <h3 className="text-base font-medium">Dagbog</h3>
           </div>
           <p className="text-sm text-muted-foreground mb-4">Hvordan har din dag været?</p>
           
@@ -409,17 +416,16 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
             onChange={(e) => setTrackingData(prev => ({ ...prev, notes: e.target.value }))}
             rows={4}
           />
-        </div>
+        </Card>
 
         {/* Save button */}
-        <AnimatedButton 
-          onSave={handleSave}
+        <Button 
+          onClick={handleSave}
           className="w-full bg-gradient-to-r from-primary to-primary-glow hover:opacity-90 text-lg py-6"
-          successMessage="Dine daglige data er gemt!"
         >
           <Save className="w-5 h-5 mr-2" />
           Gem dagens data
-        </AnimatedButton>
+        </Button>
       </div>
     </div>
   );
