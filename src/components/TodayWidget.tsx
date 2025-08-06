@@ -38,7 +38,7 @@ export default function TodayWidget({ todayStats, onNavigateToTracking }: TodayW
         
         <div className="pt-3 border-t border-border/50">
           <p className="text-xs text-muted-foreground text-center">
-            💧 Husk at drikke vand gennem dagen
+            Note: Husk at drikke vand gennem dagen
           </p>
         </div>
       </CardContent>
