@@ -36,103 +36,97 @@ export default function AIAssistant({ context, onResponse }: AIAssistantProps) {
       const todayEntry = getTodayEntry();
       const recentEntries = dailyEntries.slice(0, 7); // Last 7 entries
       
-      // Enhanced context with user's tracking data
-      const enhancedContext = {
-        ...context,
-        todayData: todayEntry,
-        recentTrends: recentEntries.map(entry => ({
-          date: entry.date,
-          mood: entry.mood,
-          energy: entry.energy_level,
-          stress: entry.stress_level,
-          sleep_quality: entry.sleep_quality,
-          symptoms: entry.symptoms
-        }))
+      // Intelligent response generation based on message analysis
+      const analyzeMessage = (text: string) => {
+        const words = text.split(' ').length;
+        const isQuestion = text.includes('?') || text.toLowerCase().match(/^(hvad|hvordan|hvor|hvornår|kan|må|skal|er det)/);
+        const isGreeting = text.toLowerCase().match(/^(hej|hallo|hi|godmorgen|goddag|godaften)$/);
+        const isShortStatement = words <= 3 && !isQuestion;
+        const containsConcern = text.toLowerCase().match(/(ondt|smerter|bekymret|bange|alene|trist|ked|dårligt|kvalme)/);
+        const containsFood = text.toLowerCase().match(/(spise|mad|drikke|tun|kaffe|ost|alkohol)/);
+        const containsSleep = text.toLowerCase().match(/(sov|søvn|træt|vågen|sover)/);
+        
+        return { words, isQuestion, isGreeting, isShortStatement, containsConcern, containsFood, containsSleep };
       };
-      
-      const systemPrompt = `Du er en venlig og professionel AI-assistent specialiseret i graviditet og postpartum sundhed. 
-      Du giver omsigtsfulde råd baseret på medicinsk viden, men understreger altid at brugeren skal konsultere deres læge eller jordemoder for personlig vejledning.
-      
-      Brugerens kontext:
-      - ${context.isPostpartum ? `${context.currentWeek} uger efter fødsel` : `Graviditetsuge ${context.currentWeek}`}
-      - Humør i dag: ${todayEntry?.mood ? `${todayEntry.mood}/10` : 'Ikke registreret'}
-      - Energi i dag: ${todayEntry?.energy_level ? `${todayEntry.energy_level}/10` : 'Ikke registreret'}
-      - Stress i dag: ${todayEntry?.stress_level ? `${todayEntry.stress_level}/10` : 'Ikke registreret'}
-      - Søvnkvalitet: ${todayEntry?.sleep_quality ? `${todayEntry.sleep_quality}/10` : 'Ikke registreret'}
-      - Kvalme: ${todayEntry?.nausea_level ? `${todayEntry.nausea_level}/10` : 'Ikke registreret'}
-      - Symptomer i dag: ${todayEntry?.symptoms?.join(', ') || 'Ingen registreret'}
-      
-      Giv et venligt, omsigtsfuldt og informativt svar på dansk der tager højde for brugerens aktuelle tilstand.`;
 
-      // Generate empathetic and contextual AI response
+      const analysis = analyzeMessage(input);
       let response = "";
-      const userName = "søde"; // Can be personalized later
-      const input_lower = input.toLowerCase().trim();
 
-      // Check for greetings - keep it simple and short
-      if (input_lower.match(/^(hej|hallo|hi|godmorgen|godaften|god dag)$/)) {
-        response = `Hej! 😊 Hvordan har du det i dag?`;
-
-      // More elaborate greeting if they say more
-      } else if (input_lower.includes("hej") && input.length > 10) {
-        response = `Hej ${userName}! 🌸 Dejligt at høre fra dig. Hvordan går det i ${context.isPostpartum ? `uge ${context.currentWeek} efter fødslen` : `graviditetsuge ${context.currentWeek}`}?`;
-
-      // Pain and discomfort responses - shorter and more direct
-      } else if (input_lower.includes("ondt") || input_lower.includes("smerter") || input_lower.includes("gør ondt")) {
-        const painArea = input_lower.includes("ryg") ? "rygsmerter" : 
-                         input_lower.includes("hoved") ? "hovedpine" :
-                         input_lower.includes("mave") ? "mavesmerter" : "smerter";
+      // Generate contextual response based on analysis
+      if (analysis.isGreeting) {
+        response = `Hej! 😊 Hvordan har du det?`;
         
-        response = `Det lyder ubehageligt 😔 ${painArea.charAt(0).toUpperCase() + painArea.slice(1)} er ret almindelige ${context.isPostpartum ? 'efter fødslen' : 'under graviditeten'}.
-
-**Prøv:**
-- Tag pauser og hvil
-- ${painArea.includes("ryg") ? "Støt din lænd" : "Drik vand og få frisk luft"}
-- Kontakt jordemoder hvis det bliver værre
-
-💡 Du kan logge det i "Daglig tracking" så du kan følge med.`;
-
-      // Emotional support responses - shorter  
-      } else if (input_lower.includes("alene") || input_lower.includes("ked af") || input_lower.includes("trist") || input_lower.includes("bange")) {
-        response = `Jeg forstår godt at du har det sådan 💙 ${context.isPostpartum ? 'Tiden efter fødslen' : 'Graviditeten'} kan være følelsesmæssigt udfordrende.
-
-Det er helt normalt at have op- og nedture. Du er ikke alene! 
-
-💕 Overvej at kontakte din jordemoder eller en ven. Du kan også logge dine følelser i "Mit velbefindende".`;
-
-      // Food and nutrition - shorter
-      } else if (input_lower.includes("spise") || input_lower.includes("mad") || input_lower.includes("tun") || input_lower.includes("kaffe")) {
-        const foodItem = input_lower.includes("tun") ? "tun" :
-                         input_lower.includes("kaffe") ? "kaffe" : "mad";
+      } else if (analysis.isShortStatement && analysis.words <= 2) {
+        // Very short messages get brief acknowledgment
+        response = `Jeg forstår 💙 Vil du fortælle lidt mere?`;
         
-        response = `God idé at spørge! 🥗 
+      } else if (analysis.containsConcern) {
+        // Handle concerns with empathy
+        const concernType = input.toLowerCase().includes('ondt') || input.toLowerCase().includes('smerter') ? 'physical' :
+                           input.toLowerCase().includes('alene') || input.toLowerCase().includes('trist') ? 'emotional' : 'general';
+        
+        if (concernType === 'physical') {
+          response = `Det lyder ubehageligt 😔 ${context.isPostpartum ? 'Efter fødslen' : 'Under graviditeten'} er smerter ret almindelige. 
 
-${foodItem === "tun" ? "Tun i dåse er ok i begrænsede mængder (1-2 gange om ugen)." :
-  foodItem === "kaffe" ? "Kaffe er ok i moderate mængder (max 1-2 kopper om dagen)." :
-  "Spis varieret kost med frugt, grønt og protein."}
+Prøv at hvile og kontakt din jordemoder hvis det bliver værre. Du kan logge det i appen! 💡`;
+        } else if (concernType === 'emotional') {
+          response = `Jeg forstår godt at du har det sådan 💙 ${context.isPostpartum ? 'Tiden efter fødslen' : 'Graviditeten'} kan være følelsesmæssigt udfordrende.
 
-Ved tvivl spørg din jordemoder! 💡`;
+Det er helt normalt! Du er ikke alene 🤗`;
+        } else {
+          response = `Jeg hører din bekymring 💛 Som ${context.isPostpartum ? 'nybagt mor' : 'gravid'} er det naturligt at have bekymringer.
 
-      // Sleep issues - shorter
-      } else if (input_lower.includes("sov") || input_lower.includes("søvn") || input_lower.includes("træt")) {
-        response = `Dårlig søvn er hårdt! 😴 ${context.isPostpartum ? 'Søvnmangel er almindeligt efter fødslen' : 'Søvnproblemer er normale under graviditet'}.
+Hvad tænker du på lige nu?`;
+        }
+        
+      } else if (analysis.containsFood) {
+        // Food-related questions
+        const foodItem = input.toLowerCase().includes('tun') ? 'Tun er ok i små mængder' :
+                         input.toLowerCase().includes('kaffe') ? 'Kaffe er ok, max 1-2 kopper' :
+                         input.toLowerCase().includes('alkohol') ? 'Alkohol skal undgås' :
+                         'Spis varieret og sundt';
+        
+        response = `${foodItem} ${context.isPostpartum ? 'når du ammer' : 'under graviditeten'} 🥗 
 
-**Prøv:**
-- Fast rutine før sengetid
-- ${context.isPostpartum ? 'Sov når baby sover' : 'Brug puder til støtte'}
-- Undgå skærme før sove
+Ved tvivl spørg din jordemoder!`;
+        
+      } else if (analysis.containsSleep) {
+        // Sleep-related issues
+        response = `Søvnproblemer er hårde! 😴 ${context.isPostpartum ? 'Prøv at hvile når baby sover' : 'Søvn kan være svær når maven vokser'}.
 
-${todayEntry?.sleep_quality ? `Din søvnkvalitet i dag: ${todayEntry.sleep_quality}/10` : '💡 Log din søvn i appen for at spotte mønstre!'}`;
+${todayEntry?.sleep_quality ? `Din søvnkvalitet i dag: ${todayEntry.sleep_quality}/10` : 'Husk at logge din søvn i appen!'}`;
+        
+      } else if (analysis.isQuestion && analysis.words > 5) {
+        // Longer questions deserve detailed answers
+        response = `Det er et godt spørgsmål! ${context.isPostpartum ? 'Som nybagt mor' : 'Under graviditeten'} er det vigtigt at få svar.
 
-      // General support - much shorter
+${context.isPostpartum ? 
+  `I uge ${context.currentWeek} efter fødslen sker der meget med din krop og baby.` :
+  `I graviditetsuge ${context.currentWeek} udvikler din baby sig hurtigt.`
+}
+
+Kan du fortælle lidt mere om hvad du tænker på? Så kan jeg give et mere specifikt svar 💕`;
+
+      } else if (analysis.words <= 4) {
+        // Short messages get short, encouraging responses
+        const encouragements = [
+          `Jeg er her for dig 💙`,
+          `Fortæl gerne mere 🤗`,
+          `Hvordan kan jeg hjælpe? 💕`,
+          `Jeg lytter 😊`
+        ];
+        response = encouragements[Math.floor(Math.random() * encouragements.length)];
+        
       } else {
+        // Default contextual response for medium-length messages
         response = `${context.isPostpartum ? 'Som nybagt mor' : 'Under graviditeten'} er det vigtigt at lytte til din krop 🌸
 
 ${todayEntry?.mood && todayEntry.mood <= 5 ? 
-  `Dit humør i dag: ${todayEntry.mood}/10 - det er ok at have svære dage! ` : ''
+  `Dit humør i dag: ${todayEntry.mood}/10 - helt ok at have svære dage! ` : 
+  'Hvordan har du det lige nu? '
 }
 
-Du gør det godt! Stil gerne flere spørgsmål 💕`;
+Jeg er her for at hjælpe 💕`;
       }
 
       // Simulate network delay
