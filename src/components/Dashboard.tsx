@@ -205,67 +205,50 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           onNavigate={onNavigate}
         />
 
-        {/* AI Chat */}
-        <div 
-          className="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-2xl border border-blue-200 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02]"
-          onClick={() => onNavigate("chat")}
-        >
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center">
-              <MessageCircle className="w-6 h-6 text-blue-600" />
+        {/* Bottom 4 Widgets Grid */}
+        <div className="grid grid-cols-2 gap-4">
+          {/* AI Rådgiver */}
+          <div 
+            className="bg-white p-6 rounded-2xl border border-gray-100 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02] flex flex-col items-center text-center"
+            onClick={() => onNavigate("chat")}
+          >
+            <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+              <MessageCircle className="w-6 h-6 text-gray-600" />
             </div>
-            <div>
-              <h3 className="font-semibold text-gray-900 mb-1">AI Graviditetsrådgiver</h3>
-              <p className="text-sm text-gray-600">Stil spørgsmål om graviditet, symptomer og sundhed</p>
-            </div>
+            <h3 className="font-medium text-gray-900">AI Rådgiver</h3>
           </div>
-        </div>
 
-        {/* Baby Development */}
-        <div 
-          className="bg-gradient-to-r from-green-50 to-green-100 p-6 rounded-2xl border border-green-200 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02]"
-          onClick={() => onNavigate("development")}
-        >
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-green-500/10 flex items-center justify-center">
+          {/* Baby udvikling */}
+          <div 
+            className="bg-white p-6 rounded-2xl border border-gray-100 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02] flex flex-col items-center text-center"
+            onClick={() => onNavigate("development")}
+          >
+            <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-4">
               <Baby className="w-6 h-6 text-green-600" />
             </div>
-            <div>
-              <h3 className="font-semibold text-gray-900 mb-1">Baby udvikling</h3>
-              <p className="text-sm text-gray-600">Se hvordan din baby vokser uge for uge</p>
-            </div>
+            <h3 className="font-medium text-gray-900">Baby udvikling</h3>
           </div>
-        </div>
 
-        {/* Analytics */}
-        <div 
-          className="bg-gradient-to-r from-purple-50 to-purple-100 p-6 rounded-2xl border border-purple-200 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02]"
-          onClick={() => onNavigate("insights")}
-        >
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-purple-500/10 flex items-center justify-center">
-              <TrendingUp className="w-6 h-6 text-purple-600" />
+          {/* Mine data */}
+          <div 
+            className="bg-white p-6 rounded-2xl border border-gray-100 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02] flex flex-col items-center text-center"
+            onClick={() => onNavigate("insights")}
+          >
+            <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-4">
+              <TrendingUp className="w-6 h-6 text-blue-600" />
             </div>
-            <div>
-              <h3 className="font-semibold text-gray-900 mb-1">Dine grafer</h3>
-              <p className="text-sm text-gray-600">Se udvikling i humør, vægt og symptomer</p>
-            </div>
+            <h3 className="font-medium text-gray-900">Mine data</h3>
           </div>
-        </div>
 
-        {/* Calendar */}
-        <div 
-          className="bg-gradient-to-r from-orange-50 to-orange-100 p-6 rounded-2xl border border-orange-200 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02]"
-          onClick={() => onNavigate("calendar")}
-        >
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-orange-500/10 flex items-center justify-center">
-              <Calendar className="w-6 h-6 text-orange-600" />
+          {/* Velbefinden */}
+          <div 
+            className="bg-white p-6 rounded-2xl border border-gray-100 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02] flex flex-col items-center text-center"
+            onClick={() => onNavigate("wellbeing")}
+          >
+            <div className="w-12 h-12 rounded-full bg-pink-100 flex items-center justify-center mb-4">
+              <Heart className="w-6 h-6 text-pink-600" />
             </div>
-            <div>
-              <h3 className="font-semibold text-gray-900 mb-1">Kalender</h3>
-              <p className="text-sm text-gray-600">Se dine aftaler og planlagte aktiviteter</p>
-            </div>
+            <h3 className="font-medium text-gray-900">Velbefinden</h3>
           </div>
         </div>
       </div>
