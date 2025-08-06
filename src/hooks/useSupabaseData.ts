@@ -200,8 +200,10 @@ export function useSupabaseData() {
           )
         );
         
-        // Trigger refresh for other components
-        await loadUserData();
+        // Trigger refresh for other components to get updated data
+        setTimeout(() => {
+          loadUserData();
+        }, 100);
 
         return updatedEntry;
       } else {
@@ -221,8 +223,10 @@ export function useSupabaseData() {
         // Update local state
         setDailyEntries(prev => [newEntry, ...prev]);
         
-        // Trigger refresh for other components
-        await loadUserData();
+        // Trigger refresh for other components to get updated data
+        setTimeout(() => {
+          loadUserData();
+        }, 100);
 
         return newEntry;
       }

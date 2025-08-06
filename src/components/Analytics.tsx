@@ -23,7 +23,12 @@ interface AnalyticsProps {
 }
 
 export default function Analytics({ onBack }: AnalyticsProps) {
-  const { dailyEntries, loading } = useSupabaseData();
+  const { dailyEntries, loading, refreshData } = useSupabaseData();
+  
+  // Refresh data when component mounts to ensure latest data
+  React.useEffect(() => {
+    refreshData();
+  }, []);
 
   // Prepare data for charts
   const prepareChartData = () => {
@@ -38,9 +43,12 @@ export default function Analytics({ onBack }: AnalyticsProps) {
         energy: entry?.energy_level || null,
         mood: entry?.mood || null,
         sleep: entry?.sleep || null,
+        sleep_quality: entry?.sleep_quality || null,
         stress: entry?.stress_level || null,
         nausea: entry?.nausea_level || null,
-        hasData: !!entry
+        weight: entry?.weight ? parseFloat(entry.weight) : null,
+        hasData: !!entry,
+        symptoms_count: entry?.symptoms?.length || 0
       };
     });
 
@@ -80,6 +88,21 @@ export default function Analytics({ onBack }: AnalyticsProps) {
   const avgEnergy = calculateAverage('energy');
   const avgMood = calculateAverage('mood');
   const avgSleep = calculateAverage('sleep');
+  const avgSleepQuality = calculateAverage('sleep_quality');
+  const avgStress = calculateAverage('stress');
+  const avgNausea = calculateAverage('nausea');
+  
+  // Calculate trends
+  const recentData = chartData.slice(-7); // Last 7 days
+  const olderData = chartData.slice(-14, -7); // Previous 7 days
+  
+  const getMoodTrend = () => {
+    const recentAvg = recentData.filter(d => d.mood).reduce((sum, d) => sum + (d.mood || 0), 0) / recentData.filter(d => d.mood).length;
+    const olderAvg = olderData.filter(d => d.mood).reduce((sum, d) => sum + (d.mood || 0), 0) / olderData.filter(d => d.mood).length;
+    return recentAvg > olderAvg ? "forbedret" : recentAvg < olderAvg ? "forværret" : "stabilt";
+  };
+  
+  const moodTrend = getMoodTrend();
 
   if (loading) {
     return (
@@ -116,7 +139,7 @@ export default function Analytics({ onBack }: AnalyticsProps) {
         </div>
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center space-x-3">
@@ -140,6 +163,7 @@ export default function Analytics({ onBack }: AnalyticsProps) {
                 <div>
                   <p className="text-sm text-muted-foreground">Gennemsnitlig humør</p>
                   <p className="text-lg font-semibold">{avgMood}/10</p>
+                  <p className="text-xs text-muted-foreground">Trend: {moodTrend}</p>
                 </div>
               </div>
             </CardContent>
@@ -153,7 +177,21 @@ export default function Analytics({ onBack }: AnalyticsProps) {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Gennemsnitlig søvn</p>
-                  <p className="text-lg font-semibold">{avgSleep}/10</p>
+                  <p className="text-lg font-semibold">{avgSleep}t</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-warning/10 rounded-lg">
+                  <TrendingUp className="w-4 h-4 text-warning" />
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Stress niveau</p>
+                  <p className="text-lg font-semibold">{avgStress}/10</p>
                 </div>
               </div>
             </CardContent>
@@ -217,13 +255,64 @@ export default function Analytics({ onBack }: AnalyticsProps) {
           <CardHeader>
             <CardTitle className="flex items-center text-sm">
               <Heart className="w-4 h-4 mr-2 text-success" />
-              Søvnkvalitet over tid
+              Søvn timer vs kvalitet over tid
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis 
+                    dataKey="date" 
+                    stroke="hsl(var(--muted-foreground))"
+                    fontSize={12}
+                  />
+                  <YAxis 
+                    domain={[0, 12]}
+                    stroke="hsl(var(--muted-foreground))"
+                    fontSize={12}
+                  />
+                  <Tooltip 
+                    contentStyle={{ 
+                      backgroundColor: 'hsl(var(--card))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px'
+                    }}
+                  />
+                  <Area 
+                    type="monotone" 
+                    dataKey="sleep" 
+                    stroke="hsl(var(--success))" 
+                    fill="hsl(var(--success) / 0.2)"
+                    strokeWidth={2}
+                    name="Søvn timer"
+                  />
+                  <Line 
+                    type="monotone" 
+                    dataKey="sleep_quality" 
+                    stroke="hsl(var(--primary))" 
+                    strokeWidth={2}
+                    name="Søvnkvalitet"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Stress & Nausea Chart */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center text-sm">
+              <TrendingUp className="w-4 h-4 mr-2 text-warning" />
+              Stress og kvalme niveau
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis 
                     dataKey="date" 
@@ -242,15 +331,23 @@ export default function Analytics({ onBack }: AnalyticsProps) {
                       borderRadius: '8px'
                     }}
                   />
-                  <Area 
+                  <Line 
                     type="monotone" 
-                    dataKey="sleep" 
-                    stroke="hsl(var(--success))" 
-                    fill="hsl(var(--success) / 0.2)"
+                    dataKey="stress" 
+                    stroke="hsl(var(--warning))" 
                     strokeWidth={2}
-                    name="Søvn"
+                    name="Stress"
+                    connectNulls={false}
                   />
-                </AreaChart>
+                  <Line 
+                    type="monotone" 
+                    dataKey="nausea" 
+                    stroke="hsl(var(--destructive))" 
+                    strokeWidth={2}
+                    name="Kvalme"
+                    connectNulls={false}
+                  />
+                </LineChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
