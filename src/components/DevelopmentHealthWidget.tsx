@@ -210,15 +210,15 @@ export default function DevelopmentHealthWidget({
   const completedGoals = healthGoals.filter(goal => goal.completed).length;
 
   return (
-    <Card className="w-full nordic-card bg-gradient-to-br from-warm-beige to-warm-sand overflow-hidden">
+    <Card className="w-full overflow-hidden bg-[#FAF8F6] border-0 shadow-[0px_4px_16px_rgba(0,0,0,0.04)]" style={{ borderRadius: '16px' }}>
       <CardContent className="p-6">
-        <div className="flex gap-6">
-          {/* Baby Development Side */}
-          <div className="flex-1">
-            {/* Dynamic greeting */}
+        <div className="flex gap-8">
+          {/* Baby Development Side - Empati */}
+          <div className="flex-1 space-y-4">
+            {/* Dynamic greeting - smaller, italic, higher placement */}
             {userProfile.babyName && (
-              <div className="mb-4">
-                <p className="text-sm text-warm-text/80 font-medium leading-relaxed">
+              <div className="mb-6">
+                <p className="text-sm font-normal italic text-muted-foreground/70 leading-relaxed">
                   {userProfile.isPostpartum ? 
                     `${userProfile.babyName} er nu ${currentWeek} uger gammel! 🍼` : 
                     getDynamicGreeting()
@@ -231,60 +231,84 @@ export default function DevelopmentHealthWidget({
             {!userProfile.isPostpartum && (
               <div className="flex justify-center items-center">
                 <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/20 rounded-full blur-2xl animate-baby-breathe" />
-                  <div className="relative drop-shadow-lg hover:scale-105 transition-transform duration-500">
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-accent/10 rounded-full blur-2xl animate-baby-breathe" />
+                  <div className="relative drop-shadow-sm hover:scale-105 transition-transform duration-500">
                     {getBabyVisualizationComponent()}
                   </div>
                 </div>
               </div>
             )}
 
-            {/* Week info */}
-            <div className="mt-4 text-center">
+            {/* Minimalist button */}
+            <div className="flex justify-center">
               <button 
                 onClick={() => onNavigate?.("development")}
-                className="bg-white/90 backdrop-blur-sm rounded-full px-4 py-2 shadow-gentle hover:bg-white transition-colors duration-200 flex items-center gap-2 mx-auto"
+                className="border border-[#EDEDED] rounded-full px-4 py-1.5 hover:border-[#E0E0E0] transition-all duration-200 flex items-center gap-2 bg-white/50 backdrop-blur-sm"
+                style={{ fontSize: '14px', borderRadius: '9999px', padding: '6px 16px' }}
               >
-                <span className="text-sm font-medium text-warm-text">Se udvikling</span>
-                <svg className="w-4 h-4 text-warm-text" fill="currentColor" viewBox="0 0 20 20">
+                <span className="font-medium text-muted-foreground">Se udvikling</span>
+                <svg className="w-3 h-3 text-[#C4A57B]" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
                 </svg>
               </button>
             </div>
           </div>
 
-          {/* Health Goals Side */}
+          {/* Health Goals Side - Funktion */}
           <div className="flex-1">
-            <div className="bg-white/30 backdrop-blur-sm rounded-2xl p-4">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
-                  <Target className="w-3 h-3 text-primary" />
-                </div>
-                <h3 className="text-sm font-medium text-warm-text">Dagens mål</h3>
-                <span className="text-xs text-warm-text/70 ml-auto">
-                  {completedGoals}/{healthGoals.length}
-                </span>
+            {/* Header with subtle divider */}
+            <div className="flex items-center gap-3 mb-6 pb-3 border-b border-dotted border-muted-foreground/20">
+              <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
+                <Target className="w-2.5 h-2.5 text-primary/70" />
               </div>
-              
-              <div className="space-y-3">
-                {healthGoals.map((goal) => (
-                  <div key={goal.id} className="flex items-center gap-2">
-                    <span className="text-base">{goal.emoji}</span>
-                    <span className="text-xs text-warm-text flex-1 leading-tight">{goal.text}</span>
-                    <div className={`w-4 h-4 rounded-full flex items-center justify-center ${
-                      goal.completed 
-                        ? 'bg-green-100 text-green-600' 
-                        : 'bg-white/50 text-warm-text/50'
-                    }`}>
-                      {goal.completed ? (
-                        <Check className="w-2.5 h-2.5" />
-                      ) : (
-                        <X className="w-2.5 h-2.5" />
-                      )}
-                    </div>
+              <h3 className="text-sm font-medium text-muted-foreground" style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
+                Dagens mål
+              </h3>
+              <span className="text-xs text-muted-foreground/60 ml-auto" style={{ fontSize: '12px' }}>
+                {completedGoals}/{healthGoals.length}
+              </span>
+            </div>
+            
+            {/* Goals list - more spacious */}
+            <div className="space-y-5">
+              {healthGoals.map((goal, index) => (
+                <div 
+                  key={goal.id} 
+                  className="flex items-center gap-3 group transition-all duration-300"
+                  style={{ 
+                    opacity: goal.completed ? 1 : 0.7,
+                    transform: goal.completed ? 'scale(1)' : 'scale(0.98)'
+                  }}
+                >
+                  <span className="text-base opacity-80" style={{ fontSize: '16px' }}>
+                    {goal.emoji}
+                  </span>
+                  <span 
+                    className="flex-1 leading-relaxed text-muted-foreground" 
+                    style={{ 
+                      fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+                      fontSize: '14px',
+                      fontWeight: '400',
+                      lineHeight: '1.5'
+                    }}
+                  >
+                    {goal.text}
+                  </span>
+                  
+                  {/* Subtle Nordic indicator */}
+                  <div className={`w-3 h-3 rounded-full border transition-all duration-500 ${
+                    goal.completed 
+                      ? 'bg-green-100 border-green-200 scale-110' 
+                      : 'bg-transparent border-muted-foreground/30'
+                  }`}>
+                    {goal.completed && (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-scale-in" />
+                      </div>
+                    )}
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
