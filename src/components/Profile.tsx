@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { AnimatedButton } from '@/components/ui/animated-button';
 import { useSupabaseData } from '@/hooks/useSupabaseData';
+import { useOptimizedAuth } from '@/hooks/useOptimizedAuth';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -29,6 +30,7 @@ interface ProfileProps {
 
 export default function Profile({ onBack }: ProfileProps) {
   const { profile, updateProfile, baby, dailyEntries } = useSupabaseData();
+  const { refreshData } = useOptimizedAuth();
   const { signOut, user } = useAuth();
   const { toast } = useToast();
   
@@ -79,6 +81,9 @@ export default function Profile({ onBack }: ProfileProps) {
         }
       }
       
+      // Refresh data to update all components dynamically
+      await refreshData();
+      
       toast({
         title: "Profil opdateret",
         description: "Dine ændringer er blevet gemt.",
@@ -117,6 +122,9 @@ export default function Profile({ onBack }: ProfileProps) {
         .getPublicUrl(fileName);
 
       await updateProfile({ profile_image_url: urlData.publicUrl });
+      
+      // Refresh data to update all components dynamically
+      await refreshData();
       
       toast({
         title: "Profilbillede opdateret",
