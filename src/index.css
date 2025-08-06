@@ -316,3 +316,53 @@
   @apply focus:border-primary/60 focus:ring-primary/20;
   @apply transition-all duration-300;
 }
+
+/* Enhanced Nordic design system */
+.nordic-card {
+  @apply bg-gradient-to-br from-card/60 to-card/40 backdrop-blur-sm border border-border/30 rounded-2xl shadow-gentle;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nordic-card:hover {
+  @apply shadow-soft border-border/50;
+  transform: translateY(-1px);
+}
+
+.nordic-card-soft {
+  @apply bg-gradient-to-br from-background/40 to-muted/20 backdrop-blur-sm border-0 rounded-2xl;
+  box-shadow: inset 0 1px 0 hsl(var(--border) / 0.1);
+}
+
+.hover-scale-102 {
+  @apply transition-transform duration-200 hover:scale-[1.02];
+}
+
+/* Typography improvements */
+.text-nordic {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.01em;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+/* Spacing utilities */
+.space-nordic-y > * + * {
+  margin-top: 2rem;
+}
+
+.space-nordic-tight-y > * + * {
+  margin-top: 1rem;
+}
+
+/* Additional animations */
+@keyframes hover-lift {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-2px) scale(1.01); }
+}
+
+.hover-lift {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-lift:hover {
+  animation: hover-lift 0.3s ease-out forwards;
+}

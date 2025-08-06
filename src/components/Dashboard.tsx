@@ -1,14 +1,11 @@
 import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import WeeklyBabyDisplay from "./WeeklyBabyDisplay";
 import WelcomeModal from "./WelcomeModal";
-import WeekInfoWidget from "./WeekInfoWidget";
-import DailyReminderWidget from "./DailyReminderWidget";
-import TodayWidget from "./TodayWidget";
-import QuickActionsWidget from "./QuickActionsWidget";
-import DevelopmentHealthWidget from "./DevelopmentHealthWidget";
+import CombinedReminderWidget from "./CombinedReminderWidget";
+import InteractiveTodayWidget from "./InteractiveTodayWidget";
+import HorizontalGoalsWidget from "./HorizontalGoalsWidget";
+import SimplifiedMainActions from "./SimplifiedMainActions";
+import FloatingActionMenu from "./FloatingActionMenu";
 import { useSupabaseData } from "@/hooks/useSupabaseData";
 import { useOptimizedAuth } from "@/hooks/useOptimizedAuth";
 import { calculatePregnancyInfo } from "@/utils/pregnancyCalculations";
@@ -141,11 +138,12 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
   const hasLoggedMood = todayEntry?.mood !== undefined;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 p-4 pb-20">
-      <div className="max-w-sm mx-auto space-y-4">
-        {/* Date */}
-        <div className="pt-2">
-          <p className="text-sm text-muted-foreground">
+    <div className="min-h-screen bg-gradient-to-br from-background via-muted/10 to-accent/5 p-4 pb-20 text-nordic">
+      <div className="max-w-sm mx-auto space-nordic-y">
+        {/* Header Section */}
+        <div className="pt-2 space-y-4">
+          {/* Date */}
+          <p className="text-sm text-muted-foreground font-normal">
             {new Date().toLocaleDateString('da-DK', { 
               weekday: 'long', 
               year: 'numeric', 
@@ -153,113 +151,53 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
               day: 'numeric' 
             })}
           </p>
-        </div>
 
-        {/* Greeting */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-medium text-foreground">
-              {new Date().getHours() < 12 ? "God morgen, " : 
-               new Date().getHours() < 17 ? "God dag, " : "God aften, "}
-              {userProfile.motherName || "Mor"}
-            </h1>
+          {/* Greeting */}
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-medium text-foreground leading-tight">
+                {new Date().getHours() < 12 ? "God morgen, " : 
+                 new Date().getHours() < 17 ? "God dag, " : "God aften, "}
+                {userProfile.motherName || "Mor"}
+              </h1>
+            </div>
+            <Avatar 
+              className="w-12 h-12 cursor-pointer ring-2 ring-border/30 hover:ring-primary/30 transition-all duration-300"
+              onClick={() => onNavigate("profile")}
+            >
+              <AvatarImage src={userProfile.profileImage} alt="Profilbillede" />
+              <AvatarFallback className="bg-primary/5 text-sm font-medium text-primary">
+                {userProfile.motherName ? userProfile.motherName.charAt(0).toUpperCase() : <User className="w-5 h-5" />}
+              </AvatarFallback>
+            </Avatar>
           </div>
-          <Avatar 
-            className="w-10 h-10 cursor-pointer ring-2 ring-border hover:ring-primary/50 transition-all duration-300"
-            onClick={() => onNavigate("profile")}
-          >
-            <AvatarImage src={userProfile.profileImage} alt="Profilbillede" />
-            <AvatarFallback className="bg-primary/10 text-sm font-medium">
-              {userProfile.motherName ? userProfile.motherName.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
-            </AvatarFallback>
-          </Avatar>
         </div>
 
-        {/* Quick Actions - første og mindre */}
-        <QuickActionsWidget onNavigate={onNavigate} />
-
-        {/* Week Info Widget */}
-        <WeekInfoWidget 
+        {/* Combined Week Info & Reminder */}
+        <CombinedReminderWidget 
           currentWeek={pregnancyInfo.currentWeek}
           babySize={pregnancyInfo.babySize}
           isPostpartum={pregnancyInfo.isPostpartum}
-        />
-
-        {/* Daily Reminder Widget */}
-        <DailyReminderWidget 
-          hasLoggedMood={hasLoggedMood}
           hasLoggedToday={hasLoggedToday}
         />
 
-        {/* Today Widget */}
-        <TodayWidget 
+        {/* Today Stats */}
+        <InteractiveTodayWidget 
           todayStats={todayStats}
           onNavigateToTracking={() => onNavigate("daily-tracking")}
         />
 
-        {/* Combined Development & Health Goals Widget */}
-        <DevelopmentHealthWidget
-          userProfile={userProfile}
-          currentWeek={pregnancyInfo.currentWeek}
-          daysLeft={pregnancyInfo.daysLeft}
-          babySize={pregnancyInfo.babySize}
+        {/* Daily Goals */}
+        <HorizontalGoalsWidget
           todayEntry={todayEntry}
           onNavigate={onNavigate}
         />
 
-        {/* Main action widgets */}
-        <div className="grid grid-cols-2 gap-4">
-          <button
-            onClick={() => onNavigate("chat")}
-            className="nordic-card hover:scale-105 transition-all duration-300 text-center py-6 group"
-          >
-            <div className="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center mx-auto mb-3 group-hover:bg-accent/30 transition-colors">
-              <MessageCircle className="w-6 h-6 text-accent-foreground" />
-            </div>
-            <p className="text-sm font-medium text-foreground">AI Rådgiver</p>
-          </button>
+        {/* Simplified Main Actions */}
+        <SimplifiedMainActions onNavigate={onNavigate} />
 
-          <button
-            onClick={() => onNavigate("development")}
-            className="nordic-card hover:scale-105 transition-all duration-300 text-center py-6 group"
-          >
-            <div className="w-12 h-12 rounded-full bg-success/20 flex items-center justify-center mx-auto mb-3 group-hover:bg-success/30 transition-colors">
-              <Baby className="w-6 h-6 text-success-foreground" />
-            </div>
-            <p className="text-sm font-medium text-foreground">Baby udvikling</p>
-          </button>
-
-          <button
-            onClick={() => onNavigate("insights")}
-            className="nordic-card hover:scale-105 transition-all duration-300 text-center py-6 group"
-          >
-            <div className="w-12 h-12 rounded-full bg-secondary/20 flex items-center justify-center mx-auto mb-3 group-hover:bg-secondary/30 transition-colors">
-              <TrendingUp className="w-6 h-6 text-secondary-foreground" />
-            </div>
-            <p className="text-sm font-medium text-foreground">Mine data</p>
-          </button>
-
-          <button
-            onClick={() => onNavigate("wellbeing")}
-            className="nordic-card hover:scale-105 transition-all duration-300 text-center py-6 group"
-          >
-            <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-3 group-hover:bg-primary/30 transition-colors">
-              <Heart className="w-6 h-6 text-primary" />
-            </div>
-            <p className="text-sm font-medium text-foreground">Velbefindende</p>
-          </button>
-        </div>
-
-        {/* Quick access button */}
-        <div className="fixed bottom-32 right-6">
-          <Button 
-            size="lg"
-            className="rounded-full w-16 h-16 bg-gradient-to-r from-primary to-primary-glow shadow-xl hover:shadow-2xl"
-            onClick={() => onNavigate("daily-tracking")}
-          >
-            <Plus className="w-8 h-8" />
-          </Button>
-        </div>
+        {/* Floating Action Menu */}
+        <FloatingActionMenu onNavigate={onNavigate} />
       </div>
 
       {/* Welcome Modal */}
