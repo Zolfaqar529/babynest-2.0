@@ -153,6 +153,7 @@ export function useSupabaseData() {
     date: string;
     mood?: number;
     energy?: number;
+    energy_level?: number;
     sleep?: number;
     symptoms?: string[];
     weight?: string;
@@ -182,7 +183,7 @@ export function useSupabaseData() {
           .from('daily_entries')
           .update({
             ...data,
-            energy_level: data.energy,
+            energy_level: data.energy_level || data.energy,
           })
           .eq('id', existingEntry.id)
           .select()
@@ -207,7 +208,7 @@ export function useSupabaseData() {
           .insert({
             user_id: user.id,
             ...data,
-            energy_level: data.energy,
+            energy_level: data.energy_level || data.energy,
           })
           .select()
           .single();

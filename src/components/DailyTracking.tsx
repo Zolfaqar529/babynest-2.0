@@ -113,7 +113,7 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
       await saveDailyEntry({
         date: today,
         mood: trackingData.mood,
-        energy: trackingData.energy,
+        energy_level: trackingData.energy,
         sleep: trackingData.sleep,
         symptoms: trackingData.symptoms,
         weight: trackingData.weight,
@@ -190,44 +190,39 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
           </div>
         </div>
 
-        {/* Energy */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Activity className="w-5 h-5 mr-2 text-success" />
-              Energiniveau
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Meget træt</span>
-              <span className="text-sm text-muted-foreground">Fuld af energi</span>
+        {/* Energy & Sleep Section */}
+        <div className="nordic-card">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <Activity className="w-5 h-5 text-primary" />
             </div>
-            <Slider
-              value={[trackingData.energy]}
-              onValueChange={([value]) => setTrackingData(prev => ({ ...prev, energy: value }))}
-              max={10}
-              min={1}
-              step={1}
-              className="w-full"
-            />
-            <div className="text-center">
-              <span className="font-medium">{trackingData.energy}/10</span>
+            <h3 className="text-base font-playfair font-medium text-foreground">Energi og søvn</h3>
+          </div>
+          
+          <div className="space-y-6">
+            {/* Energy */}
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">Energiniveau</Label>
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>Meget træt</span>
+                <span>Fuld af energi</span>
+              </div>
+              <Slider
+                value={[trackingData.energy]}
+                onValueChange={([value]) => setTrackingData(prev => ({ ...prev, energy: value }))}
+                max={10}
+                min={1}
+                step={1}
+                className="w-full"
+              />
+              <div className="text-center">
+                <span className="text-sm font-medium">{trackingData.energy}/10</span>
+              </div>
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Sleep */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Moon className="w-5 h-5 mr-2 text-accent" />
-              Søvn i nat
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="sleep">Antal timer</Label>
+            {/* Sleep */}
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">Søvn i nat (timer)</Label>
               <Slider
                 value={[trackingData.sleep]}
                 onValueChange={([value]) => setTrackingData(prev => ({ ...prev, sleep: value }))}
@@ -237,94 +232,90 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
                 className="w-full"
               />
               <div className="text-center">
-                <span className="font-medium">{trackingData.sleep} timer</span>
+                <span className="text-sm font-medium">{trackingData.sleep} timer</span>
               </div>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Symptoms */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Symptomer i dag</CardTitle>
-            <p className="text-sm text-muted-foreground">Vælg alle der passer</p>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-              {commonSymptoms.map((symptom, index) => (
-                <Badge
-                  key={index}
-                  variant={trackingData.symptoms.includes(symptom) ? "default" : "outline"}
-                  className="cursor-pointer text-center py-2 px-3 hover:bg-primary hover:text-primary-foreground transition-all"
-                  onClick={() => handleSymptomToggle(symptom)}
-                >
-                  {trackingData.symptoms.includes(symptom) && (
-                    <Check className="w-3 h-3 mr-1" />
-                  )}
-                  {symptom}
-                </Badge>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Weight & Exercise */}
-        <div className="grid grid-cols-1 gap-3">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Scale className="w-5 h-5 mr-2 text-warning" />
-                Vægt
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <Label htmlFor="weight">Vægt i kg (valgfrit)</Label>
-                <Input
-                  id="weight"
-                  type="number"
-                  placeholder="68.5"
-                  value={trackingData.weight}
-                  onChange={(e) => setTrackingData(prev => ({ ...prev, weight: e.target.value }))}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Activity className="w-5 h-5 mr-2 text-success" />
-                Motion
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <Label htmlFor="exercise">Aktivitet i dag</Label>
-                <Input
-                  id="exercise"
-                  placeholder="Gåtur 30 min"
-                  value={trackingData.exercise}
-                  onChange={(e) => setTrackingData(prev => ({ ...prev, exercise: e.target.value }))}
-                />
-              </div>
-            </CardContent>
-          </Card>
+          </div>
         </div>
 
-        {/* New fields: Stress, Sleep Quality, Nausea */}
-        <div className="grid grid-cols-1 gap-3">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Heart className="w-5 h-5 mr-2 text-warning" />
-                Stressniveau
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Ingen stress</span>
-                <span className="text-sm text-muted-foreground">Meget stresset</span>
+        {/* Symptoms */}
+        <div className="nordic-card">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <Heart className="w-5 h-5 text-primary" />
+            </div>
+            <h3 className="text-base font-playfair font-medium text-foreground">Symptomer i dag</h3>
+          </div>
+          <p className="text-sm text-muted-foreground mb-4">Vælg alle der passer</p>
+          
+          <div className="grid grid-cols-2 gap-2">
+            {commonSymptoms.map((symptom, index) => (
+              <Badge
+                key={index}
+                variant={trackingData.symptoms.includes(symptom) ? "default" : "outline"}
+                className="cursor-pointer text-center py-2 px-3 hover:bg-primary hover:text-primary-foreground transition-all"
+                onClick={() => handleSymptomToggle(symptom)}
+              >
+                {trackingData.symptoms.includes(symptom) && (
+                  <Check className="w-3 h-3 mr-1" />
+                )}
+                {symptom}
+              </Badge>
+            ))}
+          </div>
+        </div>
+
+        {/* Weight & Exercise */}
+        <div className="nordic-card">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <Scale className="w-5 h-5 text-primary" />
+            </div>
+            <h3 className="text-base font-playfair font-medium text-foreground">Vægt og motion</h3>
+          </div>
+          
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="weight" className="text-sm font-medium">Vægt i kg (valgfrit)</Label>
+              <Input
+                id="weight"
+                type="number"
+                placeholder="68.5"
+                value={trackingData.weight}
+                onChange={(e) => setTrackingData(prev => ({ ...prev, weight: e.target.value }))}
+                className="mt-2"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="exercise" className="text-sm font-medium">Aktivitet i dag</Label>
+              <Input
+                id="exercise"
+                placeholder="Gåtur 30 min"
+                value={trackingData.exercise}
+                onChange={(e) => setTrackingData(prev => ({ ...prev, exercise: e.target.value }))}
+                className="mt-2"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Stress, Sleep Quality, Nausea */}
+        <div className="nordic-card">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <Moon className="w-5 h-5 text-primary" />
+            </div>
+            <h3 className="text-base font-playfair font-medium text-foreground">Følelsesmæssigt velbefindende</h3>
+          </div>
+          
+          <div className="space-y-6">
+            {/* Stress */}
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">Stressniveau</Label>
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>Ingen stress</span>
+                <span>Meget stresset</span>
               </div>
               <Slider
                 value={[trackingData.stress_level]}
@@ -335,22 +326,16 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
                 className="w-full"
               />
               <div className="text-center">
-                <span className="font-medium">{trackingData.stress_level}/10</span>
+                <span className="text-sm font-medium">{trackingData.stress_level}/10</span>
               </div>
-            </CardContent>
-          </Card>
+            </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Moon className="w-5 h-5 mr-2 text-accent" />
-                Søvnkvalitet
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Meget dårlig</span>
-                <span className="text-sm text-muted-foreground">Fantastisk</span>
+            {/* Sleep Quality */}
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">Søvnkvalitet</Label>
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>Meget dårlig</span>
+                <span>Fantastisk</span>
               </div>
               <Slider
                 value={[trackingData.sleep_quality]}
@@ -361,22 +346,16 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
                 className="w-full"
               />
               <div className="text-center">
-                <span className="font-medium">{trackingData.sleep_quality}/10</span>
+                <span className="text-sm font-medium">{trackingData.sleep_quality}/10</span>
               </div>
-            </CardContent>
-          </Card>
+            </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Frown className="w-5 h-5 mr-2 text-destructive" />
-                Kvalme niveau
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Ingen kvalme</span>
-                <span className="text-sm text-muted-foreground">Meget kvalm</span>
+            {/* Nausea */}
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">Kvalme niveau</Label>
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>Ingen kvalme</span>
+                <span>Meget kvalm</span>
               </div>
               <Slider
                 value={[trackingData.nausea_level]}
@@ -387,27 +366,29 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
                 className="w-full"
               />
               <div className="text-center">
-                <span className="font-medium">{trackingData.nausea_level}/10</span>
+                <span className="text-sm font-medium">{trackingData.nausea_level}/10</span>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
 
         {/* Notes */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Dagbog</CardTitle>
-            <p className="text-sm text-muted-foreground">Hvordan har din dag været?</p>
-          </CardHeader>
-          <CardContent>
-            <Textarea
-              placeholder="Skriv dine tanker og oplevelser fra i dag..."
-              value={trackingData.notes}
-              onChange={(e) => setTrackingData(prev => ({ ...prev, notes: e.target.value }))}
-              rows={4}
-            />
-          </CardContent>
-        </Card>
+        <div className="nordic-card">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <Heart className="w-5 h-5 text-primary" />
+            </div>
+            <h3 className="text-base font-playfair font-medium text-foreground">Dagbog</h3>
+          </div>
+          <p className="text-sm text-muted-foreground mb-4">Hvordan har din dag været?</p>
+          
+          <Textarea
+            placeholder="Skriv dine tanker og oplevelser fra i dag..."
+            value={trackingData.notes}
+            onChange={(e) => setTrackingData(prev => ({ ...prev, notes: e.target.value }))}
+            rows={4}
+          />
+        </div>
 
         {/* Save button */}
         <Button 
