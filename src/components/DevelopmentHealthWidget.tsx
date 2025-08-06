@@ -212,7 +212,7 @@ export default function DevelopmentHealthWidget({
           {/* Health Goals Side - Funktion (Left) */}
           <div className="flex-1" style={{ minWidth: '68%' }}>
             {/* Header with subtle divider */}
-            <div className="flex items-center gap-3 mb-6 pb-3 border-b border-dotted border-muted-foreground/20">
+            <div className="flex items-center gap-3 mb-6 pb-3 border-b border-dotted border-muted-foreground/20" style={{ marginLeft: '-8px' }}>
               <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
                 <Target className="w-2.5 h-2.5 text-primary/70" />
               </div>
@@ -225,7 +225,7 @@ export default function DevelopmentHealthWidget({
             </div>
             
             {/* Goals list - more spacious */}
-            <div className="space-y-5">
+            <div className="space-y-5" style={{ marginLeft: '-8px' }}>
               {healthGoals.map((goal, index) => (
                 <div 
                   key={goal.id} 
@@ -265,7 +265,7 @@ export default function DevelopmentHealthWidget({
             
             {/* Dynamic greeting - moved below goals list and made smaller */}
             {userProfile.babyName && (
-              <div className="mt-4 pt-3 border-t border-dotted border-muted-foreground/20">
+              <div className="mt-4 pt-3 border-t border-dotted border-muted-foreground/20" style={{ marginLeft: '-8px' }}>
                 <p className="text-xs font-normal italic text-muted-foreground/60 leading-relaxed" style={{ fontSize: '9px' }}>
                   {userProfile.isPostpartum ? 
                     `${userProfile.babyName} er nu ${currentWeek} uger gammel! 🍼` : 
