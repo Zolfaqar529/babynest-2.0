@@ -24,7 +24,7 @@ export default function TodayWidget({ todayStats, onNavigateToTracking }: TodayW
           <h2 className="text-sm font-medium text-foreground">I dag</h2>
         </div>
         
-        <div className="flex justify-between gap-2">
+        <div className="flex justify-between gap-2 mb-4">
           {todayStats.map((stat, index) => (
             <div key={index} className="flex-1 text-center">
               <div className="w-6 h-6 mx-auto mb-1 bg-primary/10 rounded-full flex items-center justify-center">
@@ -34,6 +34,12 @@ export default function TodayWidget({ todayStats, onNavigateToTracking }: TodayW
               <p className="text-xs text-muted-foreground">{stat.label}</p>
             </div>
           ))}
+        </div>
+        
+        <div className="pt-3 border-t border-border/50">
+          <p className="text-xs text-muted-foreground text-center">
+            💧 Husk at drikke vand gennem dagen
+          </p>
         </div>
       </CardContent>
     </Card>

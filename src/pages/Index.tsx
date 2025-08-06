@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import OnboardingWelcome from "@/components/OnboardingWelcome";
 import OnboardingFlow from "@/components/onboarding/OnboardingFlow";
 import LoginPage from "@/components/auth/LoginPage";
@@ -44,7 +44,7 @@ interface TrackingData {
 }
 
 function AppContent() {
-  const { user, profile, baby, loading } = useOptimizedAuth();
+  const { user, profile, baby, loading, refreshData } = useOptimizedAuth();
   const { updateProfile } = useSupabaseData();
   const [currentPage, setCurrentPage] = useState<string>("dashboard");
   const [activeTab, setActiveTab] = useState<"dashboard" | "wellbeing" | "profile" | "development" | "insights" | "history" | "settings" | "baby-tracking">("dashboard");
@@ -52,28 +52,27 @@ function AppContent() {
   const [onboardingStep, setOnboardingStep] = useState<'welcome' | 'flow' | 'login' | null>(null);
   const [selectedUserType, setSelectedUserType] = useState<'expecting' | 'hasChild' | null>(null);
 
-  // Update user profile when Supabase data loads
+  // Update user profile when Supabase data changes - this ensures dynamic updates
   useEffect(() => {
-    if (user && !loading) {
-      if (profile && baby) {
-        // User has completed profile setup
-        setUserProfile({
-          motherName: profile.user_name,
-          expectedDate: baby.due_date || baby.birth_date || "",
-          babyName: baby.baby_name,
-          babyGender: baby.gender || "",
-          isPostpartum: !baby.is_expecting,
-          profileImage: profile.profile_image_url || "",
-          language: "da"
-        });
-        setOnboardingStep(null);
-      } else {
-        // User is authenticated but has no profile/baby data - stay in preparing state
-        // Don't redirect to welcome flow
-        setOnboardingStep(null);
-      }
+    if (user && !loading && profile && baby) {
+      // User has completed profile setup
+      const updatedProfile = {
+        motherName: profile.parent_name || profile.user_name || 'Mor',
+        expectedDate: baby.due_date || baby.birth_date || "",
+        babyName: baby.baby_name,
+        babyGender: baby.gender || "",
+        isPostpartum: !baby.is_expecting,
+        profileImage: profile.profile_image_url || undefined,
+        language: "da"
+      };
+      setUserProfile(updatedProfile);
+      setOnboardingStep(null);
     } else if (!user && !loading) {
       // No user authenticated - show welcome
+      setOnboardingStep('welcome');
+      setUserProfile(null);
+    } else if (user && !loading && (!profile || !baby)) {
+      // User authenticated but no profile data - show welcome to complete setup
       setOnboardingStep('welcome');
       setUserProfile(null);
     }
@@ -99,15 +98,16 @@ function AppContent() {
   };
 
   const handleProfileUpdate = async (data: UserProfile) => {
-    setUserProfile(data);
-    
-    // Also update the database with the profile image
+    // Update the database profile
     if (user) {
       try {
         await updateProfile({
           user_name: data.motherName,
+          parent_name: data.motherName,
           profile_image_url: data.profileImage || null,
         });
+        // Refresh the data to update the UI
+        await refreshData();
       } catch (error) {
         console.error('Error updating profile in database:', error);
       }
