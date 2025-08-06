@@ -10,18 +10,9 @@ interface WelcomeModalProps {
 
 export default function WelcomeModal({ isOpen, onClose, userName }: WelcomeModalProps) {
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-sm mx-auto bg-gradient-to-br from-warm-beige to-warm-sand border-border/20 shadow-xl">
         <DialogHeader className="relative">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            className="absolute right-0 top-0 p-2 hover:bg-warm-text/10"
-          >
-            <X className="w-4 h-4" />
-          </Button>
-          
           <div className="text-center pt-4">
             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-primary to-primary-glow flex items-center justify-center shadow-warm">
               <Heart className="w-8 h-8 text-primary-foreground fill-primary-foreground" />

@@ -59,16 +59,20 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
 
   // Show welcome modal for new users (only once per session)
   useEffect(() => {
-    if (user && !hasShownWelcome && userProfile.motherName && !hasCheckedWelcome) {
+    // Only show if user exists, hasn't seen welcome, has profile data, and we haven't checked yet in this component instance
+    if (user && hasShownWelcome === false && userProfile.motherName && !hasCheckedWelcome) {
+      console.log('Showing welcome modal for user:', user.id, 'hasShownWelcome:', hasShownWelcome);
       setShowWelcomeModal(true);
+      setHasCheckedWelcome(true);
+    } else if (hasShownWelcome === true && !hasCheckedWelcome) {
       setHasCheckedWelcome(true);
     }
   }, [user, hasShownWelcome, userProfile.motherName, hasCheckedWelcome]);
 
   const handleWelcomeModalClose = () => {
+    console.log('Closing welcome modal and marking as shown');
     setShowWelcomeModal(false);
     markWelcomeShown();
-    setHasCheckedWelcome(true);
   };
 
   // Load baby development data (deferred for performance)
