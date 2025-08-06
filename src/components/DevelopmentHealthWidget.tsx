@@ -193,8 +193,8 @@ export default function DevelopmentHealthWidget({
   }, [currentWeek]);
 
   const getBabyVisualizationComponent = () => {
-    const minSize = 100;
-    const maxSize = 160;
+    const minSize = 140;
+    const maxSize = 200;
     const sizeRange = maxSize - minSize;
     const weekProgress = Math.min(currentWeek / 40, 1);
     const scaledSize = minSize + (sizeRange * weekProgress);
@@ -224,7 +224,7 @@ export default function DevelopmentHealthWidget({
             )}
 
             {/* Minimalist button */}
-            <div className="flex justify-center">
+            <div className="flex justify-center mt-8">
               <button 
                 onClick={() => onNavigate?.("development")}
                 className="border border-[#EDEDED] rounded-full px-4 py-1.5 hover:border-[#E0E0E0] transition-all duration-200 flex items-center gap-2 bg-white/50 backdrop-blur-sm"
