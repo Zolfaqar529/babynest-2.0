@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { MessageWidget } from "@/components/ui/message-widget";
 import WeeklyBabyDisplay from "./WeeklyBabyDisplay";
 import WelcomeModal from "./WelcomeModal";
 import { useSupabaseData } from "@/hooks/useSupabaseData";
@@ -189,9 +190,9 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 p-4 pb-20">
       <div className="max-w-sm mx-auto space-y-4">
-        {/* Today Header with personalized welcome */}
-        <div className="pt-2 mb-6">
-          <p className="text-sm text-muted-foreground mb-1">
+        {/* Today Header with date */}
+        <div className="pt-2 mb-4">
+          <p className="text-sm text-muted-foreground mb-3">
             {new Date().toLocaleDateString('da-DK', { 
               weekday: 'long', 
               year: 'numeric', 
@@ -199,10 +200,14 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
               day: 'numeric' 
             })}
           </p>
-          <h1 className="text-lg font-playfair font-medium text-foreground leading-relaxed">
-            {welcomeMessage}
-          </h1>
         </div>
+
+        {/* Personalized welcome message in widget */}
+        <MessageWidget 
+          type="info"
+          message={welcomeMessage}
+          className="mb-6"
+        />
 
         {/* Main greeting card with baby display */}
         <div className="nordic-card bg-gradient-to-br from-warm-beige to-warm-sand overflow-hidden relative">
