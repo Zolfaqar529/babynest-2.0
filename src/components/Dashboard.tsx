@@ -186,6 +186,9 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           hasLoggedToday={hasLoggedToday}
         />
 
+        {/* Quick Actions */}
+        <QuickActionsWidget onNavigate={onNavigate} />
+
         {/* Today Stats */}
         <TodayWidget 
           todayStats={todayStats}
@@ -202,8 +205,69 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           onNavigate={onNavigate}
         />
 
-        {/* Quick Actions */}
-        <QuickActionsWidget onNavigate={onNavigate} />
+        {/* AI Chat */}
+        <div 
+          className="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-2xl border border-blue-200 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02]"
+          onClick={() => onNavigate("chat")}
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center">
+              <MessageCircle className="w-6 h-6 text-blue-600" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-gray-900 mb-1">AI Graviditetsrådgiver</h3>
+              <p className="text-sm text-gray-600">Stil spørgsmål om graviditet, symptomer og sundhed</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Baby Development */}
+        <div 
+          className="bg-gradient-to-r from-green-50 to-green-100 p-6 rounded-2xl border border-green-200 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02]"
+          onClick={() => onNavigate("development")}
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-full bg-green-500/10 flex items-center justify-center">
+              <Baby className="w-6 h-6 text-green-600" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-gray-900 mb-1">Baby udvikling</h3>
+              <p className="text-sm text-gray-600">Se hvordan din baby vokser uge for uge</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Analytics */}
+        <div 
+          className="bg-gradient-to-r from-purple-50 to-purple-100 p-6 rounded-2xl border border-purple-200 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02]"
+          onClick={() => onNavigate("insights")}
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-full bg-purple-500/10 flex items-center justify-center">
+              <TrendingUp className="w-6 h-6 text-purple-600" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-gray-900 mb-1">Dine grafer</h3>
+              <p className="text-sm text-gray-600">Se udvikling i humør, vægt og symptomer</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Calendar */}
+        <div 
+          className="bg-gradient-to-r from-orange-50 to-orange-100 p-6 rounded-2xl border border-orange-200 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02]"
+          onClick={() => onNavigate("calendar")}
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-full bg-orange-500/10 flex items-center justify-center">
+              <Calendar className="w-6 h-6 text-orange-600" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-gray-900 mb-1">Kalender</h3>
+              <p className="text-sm text-gray-600">Se dine aftaler og planlagte aktiviteter</p>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Welcome Modal */}
