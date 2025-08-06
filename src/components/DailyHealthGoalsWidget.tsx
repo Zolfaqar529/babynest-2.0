@@ -57,7 +57,7 @@ export default function DailyHealthGoalsWidget({ todayEntry }: DailyHealthGoalsW
         {healthGoals.map((goal) => (
           <div key={goal.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/30 transition-colors">
             <span className="text-lg">{goal.emoji}</span>
-            <span className="text-sm text-foreground flex-1">{goal.text}</span>
+            <span className="text-xs text-foreground flex-1">{goal.text}</span>
             <div className={`w-5 h-5 rounded-full flex items-center justify-center ${
               goal.completed 
                 ? 'bg-green-100 text-green-600' 
