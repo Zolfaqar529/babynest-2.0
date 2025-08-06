@@ -280,7 +280,7 @@ export default function DevelopmentHealthWidget({
                     className="flex-1 leading-relaxed text-muted-foreground" 
                     style={{ 
                       fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-                      fontSize: '14px',
+                      fontSize: '9px',
                       fontWeight: '400',
                       lineHeight: '1.5'
                     }}
