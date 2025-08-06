@@ -27,7 +27,7 @@ interface SettingsProfileProps {
 
 export default function SettingsProfile({ onBack }: SettingsProfileProps) {
   const { profile, updateProfile, baby } = useSupabaseData();
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
   const { toast } = useToast();
   
   const [formData, setFormData] = useState({
@@ -38,6 +38,8 @@ export default function SettingsProfile({ onBack }: SettingsProfileProps) {
     baby_name: '',
     baby_gender: ''
   });
+
+  const [uploading, setUploading] = useState(false);
 
   // Update form data when profile/baby data loads
   useEffect(() => {
@@ -75,6 +77,51 @@ export default function SettingsProfile({ onBack }: SettingsProfileProps) {
         description: "Der opstod en fejl ved lagring af dine ændringer.",
         variant: "destructive",
       });
+    }
+  };
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !user) return;
+
+    try {
+      setUploading(true);
+      
+      // Create a unique filename
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${user.id}/profile.${fileExt}`;
+      
+      // Upload file to Supabase Storage
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('profiles')
+        .upload(fileName, file, { 
+          upsert: true,
+          contentType: file.type 
+        });
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: urlData } = supabase.storage
+        .from('profiles')
+        .getPublicUrl(fileName);
+
+      // Update profile with new image URL
+      await updateProfile({ profile_image_url: urlData.publicUrl });
+      
+      toast({
+        title: "Profilbillede opdateret",
+        description: "Dit profilbillede er blevet uploadet.",
+      });
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast({
+        title: "Fejl",
+        description: "Der opstod en fejl ved upload af billedet.",
+        variant: "destructive",
+      });
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -187,10 +234,24 @@ export default function SettingsProfile({ onBack }: SettingsProfileProps) {
                   <User className="w-8 h-8 text-muted-foreground" />
                 </div>
               )}
-              <div>
-                <p className="text-sm text-muted-foreground">
+              <div className="flex-1">
+                <p className="text-sm text-muted-foreground mb-2">
                   {profile?.profile_image_url ? 'Profilbillede uploadet' : 'Ingen profilbillede uploadet'}
                 </p>
+                <label htmlFor="profile-image" className="cursor-pointer">
+                  <Button variant="outline" size="sm" disabled={uploading} asChild>
+                    <span>
+                      {uploading ? 'Uploader...' : 'Vælg billede'}
+                    </span>
+                  </Button>
+                </label>
+                <input
+                  id="profile-image"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="hidden"
+                />
               </div>
             </div>
           </CardContent>
