@@ -184,12 +184,6 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
         {/* Quick Actions */}
         <QuickActionsWidget onNavigate={onNavigate} />
 
-        {/* Today Stats */}
-        <TodayWidget 
-          todayStats={todayStats}
-          onNavigateToTracking={() => onNavigate("daily-tracking")}
-        />
-
         {/* Combined Development & Health Goals */}
         <DevelopmentHealthWidget
           userProfile={userProfile}
@@ -198,6 +192,12 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           babySize={pregnancyInfo.babySize}
           todayEntry={todayEntry}
           onNavigate={onNavigate}
+        />
+
+        {/* Today Stats */}
+        <TodayWidget 
+          todayStats={todayStats}
+          onNavigateToTracking={() => onNavigate("daily-tracking")}
         />
 
         {/* Bottom 4 Widgets Grid */}
