@@ -14,7 +14,7 @@ import Wellbeing from "@/components/Wellbeing";
 import Profile from "@/components/Profile";
 import Analytics from "@/components/Analytics";
 import BabyTracking from "@/components/BabyTracking";
-import SettingsProfile from "@/components/SettingsProfile";
+import Settings from "@/components/Settings";
 import DataHistory from "@/components/DataHistory";
 import BottomTabNavigation from "@/components/BottomTabNavigation";
 import { Heart } from "lucide-react";
@@ -266,7 +266,7 @@ function AppContent() {
     case "settings":
       return (
         <div className="pb-20">
-          <SettingsProfile 
+          <Settings 
             onBack={() => handleTabChange("dashboard")} 
           />
           <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
@@ -277,9 +277,7 @@ function AppContent() {
       return (
         <div className="pb-20">
           <Profile 
-            userProfile={userProfile!} 
             onBack={() => handleTabChange("dashboard")} 
-            onProfileUpdate={handleProfileUpdate}
           />
         </div>
       );
