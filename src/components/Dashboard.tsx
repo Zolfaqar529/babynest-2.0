@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import WeeklyBabyDisplay from "./WeeklyBabyDisplay";
+import { useSupabaseData } from "@/hooks/useSupabaseData";
 import { differenceInWeeks, differenceInDays } from "date-fns";
 import { 
   Heart, 
@@ -31,6 +32,7 @@ interface DashboardProps {
 }
 
 export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
+  const { getTodayEntry } = useSupabaseData();
   const [currentWeek, setCurrentWeek] = useState(0);
   const [daysLeft, setDaysLeft] = useState(0);
   const [babySize, setBabySize] = useState("");
@@ -171,29 +173,23 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
 
   // Load today's tracking data
   useEffect(() => {
-    const today = new Date().toISOString().split('T')[0];
-    const savedHistory = localStorage.getItem("babynest_history") || localStorage.getItem("beenest_history") || localStorage.getItem("mammatracker_history");
+    const todayEntry = getTodayEntry();
     
-    if (savedHistory) {
-      const history = JSON.parse(savedHistory);
-      const todayData = history.find((entry: any) => entry.date === today);
-      
-      if (todayData) {
-        const getMoodEmoji = (mood: number) => {
-          if (mood <= 3) return "😔";
-          if (mood <= 7) return "😊";
-          return "😃";
-        };
+    if (todayEntry) {
+      const getMoodEmoji = (mood: number) => {
+        if (mood <= 3) return "😔";
+        if (mood <= 7) return "😊";
+        return "😃";
+      };
 
-        setTodayStats([
-          { label: "Humør", value: getMoodEmoji(todayData.mood), icon: Heart },
-          { label: "Søvn", value: `${todayData.sleep}t`, icon: Moon },
-          { label: "Aktivitet", value: todayData.exercise || "−", icon: Activity },
-          { label: "Vægt", value: todayData.weight ? `${todayData.weight}kg` : "−", icon: Scale }
-        ]);
-      }
+      setTodayStats([
+        { label: "Humør", value: getMoodEmoji(todayEntry.mood || 5), icon: Heart },
+        { label: "Søvn", value: `${todayEntry.sleep || 0}t`, icon: Moon },
+        { label: "Aktivitet", value: todayEntry.exercise || "−", icon: Activity },
+        { label: "Vægt", value: todayEntry.weight ? `${todayEntry.weight}kg` : "−", icon: Scale }
+      ]);
     }
-  }, []);
+  }, [getTodayEntry]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 p-4 pb-20">

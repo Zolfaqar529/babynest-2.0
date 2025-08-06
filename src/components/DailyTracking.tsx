@@ -6,6 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
+import { useToast } from "@/hooks/use-toast";
+import { useSupabaseData } from "@/hooks/useSupabaseData";
 import { 
   Heart, 
   Moon, 
@@ -26,14 +28,19 @@ interface TrackingData {
   weight: string;
   exercise: string;
   notes: string;
+  date?: string;
 }
 
 interface DailyTrackingProps {
   onBack: () => void;
-  onSave: (data: TrackingData) => void;
+  onSave?: (data: TrackingData) => void;
 }
 
 export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
+  const { saveDailyEntry, getTodayEntry } = useSupabaseData();
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  
   const [trackingData, setTrackingData] = useState<TrackingData>({
     mood: 5,
     energy: 5,
@@ -46,26 +53,20 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
 
   // Load existing data for today if it exists
   useEffect(() => {
-    const today = new Date().toISOString().split('T')[0];
-    const existingHistory = localStorage.getItem("babynest_history") || localStorage.getItem("beenest_history") || localStorage.getItem("mammatracker_history");
+    const todayEntry = getTodayEntry();
     
-    if (existingHistory) {
-      const history = JSON.parse(existingHistory);
-      const todayData = history.find((entry: any) => entry.date === today);
-      
-      if (todayData) {
-        setTrackingData({
-          mood: todayData.mood || 5,
-          energy: todayData.energy || 5,
-          sleep: todayData.sleep || 7,
-          symptoms: todayData.symptoms || [],
-          weight: todayData.weight || "",
-          exercise: todayData.exercise || "",
-          notes: todayData.notes || ""
-        });
-      }
+    if (todayEntry) {
+      setTrackingData({
+        mood: todayEntry.mood || 5,
+        energy: todayEntry.energy_level || 5,
+        sleep: todayEntry.sleep || 7,
+        symptoms: todayEntry.symptoms || [],
+        weight: todayEntry.weight || "",
+        exercise: todayEntry.exercise || "",
+        notes: todayEntry.notes || ""
+      });
     }
-  }, []);
+  }, [getTodayEntry]);
 
   const commonSymptoms = [
     "Kvalme", "Hovedpine", "Træthed", "Rygsmerter", 
@@ -94,30 +95,44 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
     return "Godt";
   };
 
-  const handleSave = () => {
-    const dataWithDate = {
-      ...trackingData,
-      date: new Date().toISOString().split('T')[0] // Store as YYYY-MM-DD
-    };
+  const handleSave = async () => {
+    setLoading(true);
     
-    // Save to localStorage directly for immediate persistence
-    const today = new Date().toISOString().split('T')[0];
-    const existingHistory = localStorage.getItem("babynest_history") || localStorage.getItem("beenest_history") || localStorage.getItem("mammatracker_history") || "[]";
-    let history = JSON.parse(existingHistory);
-    
-    // Remove existing entry for today if it exists
-    history = history.filter((entry: any) => entry.date !== today);
-    
-    // Add new entry
-    history.push(dataWithDate);
-    
-    // Save to the primary storage key
-    localStorage.setItem("babynest_history", JSON.stringify(history));
-    
-    onSave(dataWithDate);
-    // Show success toast
-    alert("Dine data er gemt! 📊");
-    onBack();
+    try {
+      const today = new Date().toISOString().split('T')[0];
+      
+      await saveDailyEntry({
+        date: today,
+        mood: trackingData.mood,
+        energy: trackingData.energy,
+        sleep: trackingData.sleep,
+        symptoms: trackingData.symptoms,
+        weight: trackingData.weight,
+        exercise: trackingData.exercise,
+        notes: trackingData.notes,
+        source_tab: 'tracking'
+      });
+
+      toast({
+        title: "Data gemt!",
+        description: "Dine data er gemt succesfuldt",
+      });
+
+      if (onSave) {
+        onSave({ ...trackingData, date: today });
+      }
+      
+      onBack();
+    } catch (error) {
+      console.error('Error saving data:', error);
+      toast({
+        title: "Fejl",
+        description: "Der opstod en fejl ved gemning af data",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -304,10 +319,11 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
         {/* Save button */}
         <Button 
           onClick={handleSave}
+          disabled={loading}
           className="w-full bg-gradient-to-r from-primary to-primary-glow hover:opacity-90 text-lg py-6"
         >
           <Check className="w-5 h-5 mr-2" />
-          Gem dagens data
+          {loading ? "Gemmer..." : "Gem dagens data"}
         </Button>
       </div>
     </div>

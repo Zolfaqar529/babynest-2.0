@@ -3,6 +3,7 @@ import OnboardingWelcome from "@/components/OnboardingWelcome";
 import OnboardingFlow from "@/components/onboarding/OnboardingFlow";
 import LoginPage from "@/components/auth/LoginPage";
 import { AuthProvider, useAuth } from "@/components/auth/AuthProvider";
+import { useSupabaseData } from "@/hooks/useSupabaseData";
 import Dashboard from "@/components/Dashboard";
 import DailyTracking from "@/components/DailyTracking";
 import AIChat from "@/components/AIChat";
@@ -36,20 +37,39 @@ interface TrackingData {
 }
 
 function AppContent() {
+  const { user, loading } = useAuth();
+  const { profile, baby, loading: dataLoading } = useSupabaseData();
   const [currentPage, setCurrentPage] = useState<string>("dashboard");
   const [activeTab, setActiveTab] = useState<"dashboard" | "wellbeing" | "profile" | "development" | "insights">("dashboard");
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-  const [trackingHistory, setTrackingHistory] = useState<TrackingData[]>([]);
-  const [onboardingStep, setOnboardingStep] = useState<'welcome' | 'flow' | 'login' | null>('welcome');
+  const [onboardingStep, setOnboardingStep] = useState<'welcome' | 'flow' | 'login' | null>(null);
   const [selectedUserType, setSelectedUserType] = useState<'expecting' | 'hasChild' | null>(null);
-  const { user, loading } = useAuth();
 
-  // Reset onboarding when user is authenticated
+  // Update user profile when Supabase data loads
   useEffect(() => {
-    if (user && onboardingStep) {
-      setOnboardingStep(null);
+    if (user && !dataLoading) {
+      if (profile && baby) {
+        // User has completed profile setup
+        setUserProfile({
+          motherName: profile.user_name,
+          expectedDate: baby.due_date || baby.birth_date || "",
+          babyName: baby.baby_name,
+          babyGender: baby.gender || "",
+          isPostpartum: !baby.is_expecting,
+          profileImage: "",
+          language: "da"
+        });
+        setOnboardingStep(null);
+      } else {
+        // User is authenticated but has no profile/baby data - show onboarding
+        setOnboardingStep('welcome');
+      }
+    } else if (!user) {
+      // No user authenticated - show welcome
+      setOnboardingStep('welcome');
+      setUserProfile(null);
     }
-  }, [user, onboardingStep]);
+  }, [user, profile, baby, dataLoading]);
 
   const handleUserChoice = (choice: 'expecting' | 'hasChild') => {
     setSelectedUserType(choice);
@@ -75,20 +95,8 @@ function AppContent() {
   };
 
   const handleTrackingSave = (data: TrackingData & { date: string }) => {
-    // Check if data for this date already exists
-    const existingIndex = trackingHistory.findIndex(entry => entry.date === data.date);
-    
-    let newHistory;
-    if (existingIndex >= 0) {
-      // Update existing entry
-      newHistory = [...trackingHistory];
-      newHistory[existingIndex] = data;
-    } else {
-      // Add new entry
-      newHistory = [...trackingHistory, data];
-    }
-    
-    setTrackingHistory(newHistory);
+    // Data is now handled by Supabase in the DailyTracking component
+    // This callback is optional now
   };
 
   const navigateToPage = (page: string) => {
@@ -101,7 +109,7 @@ function AppContent() {
   };
 
   // Show loading while checking authentication
-  if (loading) {
+  if (loading || (user && dataLoading)) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 flex items-center justify-center">
         <div className="text-center">
@@ -114,22 +122,22 @@ function AppContent() {
     );
   }
 
-  // If no user is authenticated, show onboarding flow
-  if (!user) {
-    if (onboardingStep === 'login') {
-      return <LoginPage onBack={handleBackToWelcome} />;
-    }
-    
-    if (onboardingStep === 'flow' && selectedUserType) {
-      return (
-        <OnboardingFlow 
-          userType={selectedUserType}
-          onComplete={handleOnboardingComplete}
-          onBack={handleBackToWelcome}
-        />
-      );
-    }
-    
+  // Show onboarding flow based on current step and user authentication status
+  if (onboardingStep === 'login') {
+    return <LoginPage onBack={handleBackToWelcome} />;
+  }
+  
+  if (onboardingStep === 'flow' && selectedUserType) {
+    return (
+      <OnboardingFlow 
+        userType={selectedUserType}
+        onComplete={handleOnboardingComplete}
+        onBack={handleBackToWelcome}
+      />
+    );
+  }
+  
+  if (onboardingStep === 'welcome') {
     return (
       <OnboardingWelcome 
         onUserChoice={handleUserChoice}
@@ -138,17 +146,18 @@ function AppContent() {
     );
   }
 
-  // Create a default user profile if none exists (for authenticated users)
+  // Must have a valid user profile to proceed to the app
   if (!userProfile) {
-    const defaultProfile: UserProfile = {
-      motherName: "Bruger",
-      expectedDate: new Date().toISOString().split('T')[0],
-      babyName: "Baby",
-      babyGender: "",
-      isPostpartum: false
-    };
-    setUserProfile(defaultProfile);
-    return null; // Will re-render with profile
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-primary to-primary-glow flex items-center justify-center shadow-warm animate-pulse">
+            <Heart className="w-8 h-8 text-primary-foreground fill-primary-foreground" />
+          </div>
+          <p className="text-muted-foreground">Forbereder din profil...</p>
+        </div>
+      </div>
+    );
   }
 
   // Main tab pages show bottom navigation

@@ -107,6 +107,9 @@ export default function OnboardingFlow({ userType, onComplete, onBack }: Onboard
         return;
       }
 
+      // Wait for auth state to update
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
       // 2. Get the created user
       const { data: { user } } = await supabase.auth.getUser();
       

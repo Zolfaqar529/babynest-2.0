@@ -50,6 +50,51 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_entries: {
+        Row: {
+          ai_feedback: string | null
+          created_at: string
+          date: string
+          emotional_state: string | null
+          energy_level: number | null
+          id: string
+          notes: string | null
+          physical_feelings: string | null
+          source_tab: string | null
+          symptoms: string[] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ai_feedback?: string | null
+          created_at?: string
+          date: string
+          emotional_state?: string | null
+          energy_level?: number | null
+          id?: string
+          notes?: string | null
+          physical_feelings?: string | null
+          source_tab?: string | null
+          symptoms?: string[] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ai_feedback?: string | null
+          created_at?: string
+          date?: string
+          emotional_state?: string | null
+          energy_level?: number | null
+          id?: string
+          notes?: string | null
+          physical_feelings?: string | null
+          source_tab?: string | null
+          symptoms?: string[] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
