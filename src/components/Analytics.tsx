@@ -120,7 +120,7 @@ export default function Analytics({ onBack }: AnalyticsProps) {
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div>
-            <h1 className="text-lg font-semibold">Indsigter</h1>
+            <h1 className="text-lg font-semibold">Overblik</h1>
             <p className="text-sm text-muted-foreground">Dine gennemsnitsværdier og trends</p>
           </div>
         </div>
