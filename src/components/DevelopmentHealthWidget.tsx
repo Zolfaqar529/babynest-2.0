@@ -209,36 +209,7 @@ export default function DevelopmentHealthWidget({
     <Card className="w-full overflow-hidden bg-[#FAF8F6] border-0 shadow-[0px_4px_16px_rgba(0,0,0,0.04)]" style={{ borderRadius: '16px' }}>
       <CardContent className="p-6">
         <div className="flex gap-4">
-          {/* Baby Development Side - Empati */}
-          <div className="flex-1 space-y-4" style={{ maxWidth: '32%' }}>
-            {/* Baby visualization - moved up */}
-            {!userProfile.isPostpartum && (
-              <div className="flex justify-center items-center -mt-4">
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-accent/10 rounded-full blur-2xl animate-baby-breathe" />
-                  <div className="relative drop-shadow-sm hover:scale-105 transition-transform duration-500">
-                    {getBabyVisualizationComponent()}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Minimalist button - smaller text and adjusted size */}
-            <div className="flex justify-center mt-6">
-              <button 
-                onClick={() => onNavigate?.("development")}
-                className="border border-[#EDEDED] rounded-full px-3 py-1 hover:border-[#E0E0E0] transition-all duration-200 flex items-center gap-1.5 bg-white/50 backdrop-blur-sm"
-                style={{ fontSize: '12px', borderRadius: '9999px', padding: '4px 12px' }}
-              >
-                <span className="font-medium text-muted-foreground">Se udvikling</span>
-                <svg className="w-2.5 h-2.5 text-[#C4A57B]" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          {/* Health Goals Side - Funktion */}
+          {/* Health Goals Side - Funktion (Left) */}
           <div className="flex-1" style={{ minWidth: '68%' }}>
             {/* Header with subtle divider */}
             <div className="flex items-center gap-3 mb-6 pb-3 border-b border-dotted border-muted-foreground/20">
@@ -303,6 +274,35 @@ export default function DevelopmentHealthWidget({
                 </p>
               </div>
             )}
+          </div>
+
+          {/* Baby Development Side - Empati (Right) */}
+          <div className="flex-1 space-y-4" style={{ maxWidth: '32%' }}>
+            {/* Baby visualization - moved up */}
+            {!userProfile.isPostpartum && (
+              <div className="flex justify-center items-center -mt-4">
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-accent/10 rounded-full blur-2xl animate-baby-breathe" />
+                  <div className="relative drop-shadow-sm hover:scale-105 transition-transform duration-500">
+                    {getBabyVisualizationComponent()}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Minimalist button - much smaller text */}
+            <div className="flex justify-center mt-6">
+              <button 
+                onClick={() => onNavigate?.("development")}
+                className="border border-[#EDEDED] rounded-full px-2 py-1 hover:border-[#E0E0E0] transition-all duration-200 flex items-center gap-1 bg-white/50 backdrop-blur-sm"
+                style={{ fontSize: '10px', borderRadius: '9999px', padding: '3px 8px' }}
+              >
+                <span className="font-medium text-muted-foreground">Se udvikling</span>
+                <svg className="w-2 h-2 text-[#C4A57B]" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </CardContent>
