@@ -236,14 +236,14 @@ function AppContent() {
       );
     
     case "insights":
-  return (
-    <div className="pb-20">
-      <OverviewPage 
-        onBack={() => handleTabChange("dashboard")} 
-      />
-      <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
-    </div>
-  );
+      return (
+        <div className="pb-20">
+          <Analytics 
+            onBack={() => handleTabChange("dashboard")} 
+          />
+          <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
+        </div>
+      );
     
     case "history":
       return (

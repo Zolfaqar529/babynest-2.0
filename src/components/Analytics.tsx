@@ -120,7 +120,7 @@ export default function Analytics({ onBack }: AnalyticsProps) {
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div>
-            <h1 className="text-lg font-semibold">Overblik</h1>
+            <h1 className="text-lg font-semibold">Indsigter</h1>
             <p className="text-sm text-muted-foreground">Dine gennemsnitsværdier og trends</p>
           </div>
         </div>
@@ -219,7 +219,7 @@ export default function Analytics({ onBack }: AnalyticsProps) {
           <Card>
             <CardContent className="p-8 text-center">
               <p className="text-muted-foreground">
-                Ingen data tilgængelig endnu. Start med at logge dine daglige oplevelser for at se dit overblik.
+                Ingen data tilgængelig endnu. Start med at logge dine daglige oplevelser for at se indsigter.
               </p>
             </CardContent>
           </Card>
