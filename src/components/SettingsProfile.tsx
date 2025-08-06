@@ -41,7 +41,26 @@ export default function SettingsProfile({ onBack }: SettingsProfileProps) {
   const [deleting, setDeleting] = useState(false);
 
   const handleSave = async () => {
-    await updateProfile(formData);
+    try {
+      // Clean up form data - convert empty strings to null for date fields
+      const cleanedData = {
+        ...formData,
+        due_date: formData.due_date || null
+      };
+      
+      await updateProfile(cleanedData);
+      toast({
+        title: "Profil opdateret",
+        description: "Dine ændringer er blevet gemt.",
+      });
+    } catch (error) {
+      console.error('Save error:', error);
+      toast({
+        title: "Fejl",
+        description: "Der opstod en fejl ved lagring af dine ændringer.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleDeleteProfile = async () => {

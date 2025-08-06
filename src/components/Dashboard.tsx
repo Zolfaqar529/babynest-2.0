@@ -206,17 +206,17 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
         />
 
         {/* Bottom 4 Widgets Grid */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3">
           {/* AI Rådgiver */}
           <div 
             className="nordic-card cursor-pointer transition-all duration-300 hover:shadow-sm hover:scale-[1.01] border-0"
             onClick={() => onNavigate("chat")}
           >
-            <div className="p-6 flex flex-col items-center text-center space-y-4">
-              <div className="w-10 h-10 rounded-full bg-primary/5 flex items-center justify-center">
-                <MessageCircle className="w-5 h-5 text-primary/70" />
+            <div className="p-4 flex flex-col items-center text-center space-y-3">
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                <MessageCircle className="w-6 h-6 text-primary" />
               </div>
-              <h3 className="text-sm font-medium text-foreground">AI Rådgiver</h3>
+              <h3 className="text-xs font-medium text-foreground">AI Rådgiver</h3>
             </div>
           </div>
 
@@ -225,11 +225,11 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
             className="nordic-card cursor-pointer transition-all duration-300 hover:shadow-sm hover:scale-[1.01] border-0"
             onClick={() => onNavigate("development")}
           >
-            <div className="p-6 flex flex-col items-center text-center space-y-4">
-              <div className="w-10 h-10 rounded-full bg-success/5 flex items-center justify-center">
-                <Baby className="w-5 h-5 text-success-foreground/70" />
+            <div className="p-4 flex flex-col items-center text-center space-y-3">
+              <div className="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center">
+                <Baby className="w-6 h-6 text-success-foreground" />
               </div>
-              <h3 className="text-sm font-medium text-foreground">Baby udvikling</h3>
+              <h3 className="text-xs font-medium text-foreground">Baby udvikling</h3>
             </div>
           </div>
 
@@ -238,11 +238,11 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
             className="nordic-card cursor-pointer transition-all duration-300 hover:shadow-sm hover:scale-[1.01] border-0"
             onClick={() => onNavigate("insights")}
           >
-            <div className="p-6 flex flex-col items-center text-center space-y-4">
-              <div className="w-10 h-10 rounded-full bg-accent/5 flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-accent-foreground/70" />
+            <div className="p-4 flex flex-col items-center text-center space-y-3">
+              <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center">
+                <TrendingUp className="w-6 h-6 text-accent-foreground" />
               </div>
-              <h3 className="text-sm font-medium text-foreground">Mine data</h3>
+              <h3 className="text-xs font-medium text-foreground">Mine data</h3>
             </div>
           </div>
 
@@ -251,11 +251,11 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
             className="nordic-card cursor-pointer transition-all duration-300 hover:shadow-sm hover:scale-[1.01] border-0"
             onClick={() => onNavigate("wellbeing")}
           >
-            <div className="p-6 flex flex-col items-center text-center space-y-4">
-              <div className="w-10 h-10 rounded-full bg-secondary/5 flex items-center justify-center">
-                <Heart className="w-5 h-5 text-secondary-foreground/70" />
+            <div className="p-4 flex flex-col items-center text-center space-y-3">
+              <div className="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center">
+                <Heart className="w-6 h-6 text-secondary-foreground" />
               </div>
-              <h3 className="text-sm font-medium text-foreground">Velbefinden</h3>
+              <h3 className="text-xs font-medium text-foreground">Velbefinden</h3>
             </div>
           </div>
         </div>
