@@ -193,8 +193,8 @@ export default function DevelopmentHealthWidget({
   }, [currentWeek]);
 
   const getBabyVisualizationComponent = () => {
-    const minSize = 140;
-    const maxSize = 200;
+    const minSize = 100;
+    const maxSize = 160;
     const sizeRange = maxSize - minSize;
     const weekProgress = Math.min(currentWeek / 40, 1);
     const scaledSize = minSize + (sizeRange * weekProgress);
@@ -208,9 +208,9 @@ export default function DevelopmentHealthWidget({
   return (
     <Card className="w-full overflow-hidden bg-[#FAF8F6] border-0 shadow-[0px_4px_16px_rgba(0,0,0,0.04)]" style={{ borderRadius: '16px' }}>
       <CardContent className="p-6">
-        <div className="flex gap-6">
+        <div className="flex gap-8">
           {/* Baby Development Side - Empati */}
-          <div className="flex-1 space-y-4" style={{ maxWidth: '40%' }}>
+          <div className="flex-1 space-y-4">
             {/* Baby visualization */}
             {!userProfile.isPostpartum && (
               <div className="flex justify-center items-center">
@@ -224,7 +224,7 @@ export default function DevelopmentHealthWidget({
             )}
 
             {/* Minimalist button */}
-            <div className="flex justify-center mt-8">
+            <div className="flex justify-center">
               <button 
                 onClick={() => onNavigate?.("development")}
                 className="border border-[#EDEDED] rounded-full px-4 py-1.5 hover:border-[#E0E0E0] transition-all duration-200 flex items-center gap-2 bg-white/50 backdrop-blur-sm"
@@ -239,16 +239,16 @@ export default function DevelopmentHealthWidget({
           </div>
 
           {/* Health Goals Side - Funktion */}
-          <div className="flex-1" style={{ minWidth: '60%' }}>
+          <div className="flex-1">
             {/* Header with subtle divider */}
             <div className="flex items-center gap-3 mb-6 pb-3 border-b border-dotted border-muted-foreground/20">
               <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
                 <Target className="w-2.5 h-2.5 text-primary/70" />
               </div>
-              <h3 className="text-xs font-medium text-muted-foreground" style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
+              <h3 className="text-sm font-medium text-muted-foreground" style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
                 Dagens mål
               </h3>
-              <span className="text-xs text-muted-foreground/60 ml-auto" style={{ fontSize: '10px' }}>
+              <span className="text-xs text-muted-foreground/60 ml-auto" style={{ fontSize: '12px' }}>
                 {completedGoals}/{healthGoals.length}
               </span>
             </div>
@@ -268,9 +268,9 @@ export default function DevelopmentHealthWidget({
                     className="flex-1 leading-relaxed text-muted-foreground" 
                     style={{ 
                       fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-                      fontSize: '10px',
+                      fontSize: '9px',
                       fontWeight: '400',
-                      lineHeight: '1.6'
+                      lineHeight: '1.5'
                     }}
                   >
                     {goal.text}
