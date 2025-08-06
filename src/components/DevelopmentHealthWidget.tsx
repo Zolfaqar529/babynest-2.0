@@ -211,6 +211,18 @@ export default function DevelopmentHealthWidget({
         <div className="flex gap-8">
           {/* Baby Development Side - Empati */}
           <div className="flex-1 space-y-4">
+            {/* Dynamic greeting - smaller, italic, higher placement */}
+            {userProfile.babyName && (
+              <div className="mb-6">
+                <p className="text-xs font-normal italic text-muted-foreground/70 leading-relaxed">
+                  {userProfile.isPostpartum ? 
+                    `${userProfile.babyName} er nu ${currentWeek} uger gammel! 🍼` : 
+                    getDynamicGreeting()
+                  }
+                </p>
+              </div>
+            )}
+
             {/* Baby visualization */}
             {!userProfile.isPostpartum && (
               <div className="flex justify-center items-center">
@@ -245,7 +257,7 @@ export default function DevelopmentHealthWidget({
               <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
                 <Target className="w-2.5 h-2.5 text-primary/70" />
               </div>
-              <h3 className="text-sm font-medium text-muted-foreground" style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
+              <h3 className="text-xs font-medium text-muted-foreground" style={{ fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
                 Dagens mål
               </h3>
               <span className="text-xs text-muted-foreground/60 ml-auto" style={{ fontSize: '12px' }}>
@@ -291,18 +303,6 @@ export default function DevelopmentHealthWidget({
                 </div>
               ))}
             </div>
-            
-            {/* Dynamic greeting - moved below goals list */}
-            {userProfile.babyName && (
-              <div className="mt-6 pt-4 border-t border-dotted border-muted-foreground/20">
-                <p className="text-xs font-normal italic text-muted-foreground/70 leading-relaxed">
-                  {userProfile.isPostpartum ? 
-                    `${userProfile.babyName} er nu ${currentWeek} uger gammel! 🍼` : 
-                    getDynamicGreeting()
-                  }
-                </p>
-              </div>
-            )}
           </div>
         </div>
       </CardContent>
