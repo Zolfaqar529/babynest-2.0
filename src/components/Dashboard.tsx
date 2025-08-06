@@ -209,46 +209,54 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
         <div className="grid grid-cols-2 gap-4">
           {/* AI Rådgiver */}
           <div 
-            className="bg-white p-6 rounded-2xl border border-gray-100 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02] flex flex-col items-center text-center"
+            className="nordic-card cursor-pointer transition-all duration-300 hover:shadow-sm hover:scale-[1.01] border-0"
             onClick={() => onNavigate("chat")}
           >
-            <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-4">
-              <MessageCircle className="w-6 h-6 text-gray-600" />
+            <div className="p-6 flex flex-col items-center text-center space-y-4">
+              <div className="w-10 h-10 rounded-full bg-primary/5 flex items-center justify-center">
+                <MessageCircle className="w-5 h-5 text-primary/70" />
+              </div>
+              <h3 className="text-sm font-medium text-foreground">AI Rådgiver</h3>
             </div>
-            <h3 className="font-medium text-gray-900">AI Rådgiver</h3>
           </div>
 
           {/* Baby udvikling */}
           <div 
-            className="bg-white p-6 rounded-2xl border border-gray-100 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02] flex flex-col items-center text-center"
+            className="nordic-card cursor-pointer transition-all duration-300 hover:shadow-sm hover:scale-[1.01] border-0"
             onClick={() => onNavigate("development")}
           >
-            <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-4">
-              <Baby className="w-6 h-6 text-green-600" />
+            <div className="p-6 flex flex-col items-center text-center space-y-4">
+              <div className="w-10 h-10 rounded-full bg-success/5 flex items-center justify-center">
+                <Baby className="w-5 h-5 text-success-foreground/70" />
+              </div>
+              <h3 className="text-sm font-medium text-foreground">Baby udvikling</h3>
             </div>
-            <h3 className="font-medium text-gray-900">Baby udvikling</h3>
           </div>
 
           {/* Mine data */}
           <div 
-            className="bg-white p-6 rounded-2xl border border-gray-100 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02] flex flex-col items-center text-center"
+            className="nordic-card cursor-pointer transition-all duration-300 hover:shadow-sm hover:scale-[1.01] border-0"
             onClick={() => onNavigate("insights")}
           >
-            <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-4">
-              <TrendingUp className="w-6 h-6 text-blue-600" />
+            <div className="p-6 flex flex-col items-center text-center space-y-4">
+              <div className="w-10 h-10 rounded-full bg-accent/5 flex items-center justify-center">
+                <TrendingUp className="w-5 h-5 text-accent-foreground/70" />
+              </div>
+              <h3 className="text-sm font-medium text-foreground">Mine data</h3>
             </div>
-            <h3 className="font-medium text-gray-900">Mine data</h3>
           </div>
 
           {/* Velbefinden */}
           <div 
-            className="bg-white p-6 rounded-2xl border border-gray-100 cursor-pointer hover:shadow-md transition-all duration-300 hover:scale-[1.02] flex flex-col items-center text-center"
+            className="nordic-card cursor-pointer transition-all duration-300 hover:shadow-sm hover:scale-[1.01] border-0"
             onClick={() => onNavigate("wellbeing")}
           >
-            <div className="w-12 h-12 rounded-full bg-pink-100 flex items-center justify-center mb-4">
-              <Heart className="w-6 h-6 text-pink-600" />
+            <div className="p-6 flex flex-col items-center text-center space-y-4">
+              <div className="w-10 h-10 rounded-full bg-secondary/5 flex items-center justify-center">
+                <Heart className="w-5 h-5 text-secondary-foreground/70" />
+              </div>
+              <h3 className="text-sm font-medium text-foreground">Velbefinden</h3>
             </div>
-            <h3 className="font-medium text-gray-900">Velbefinden</h3>
           </div>
         </div>
       </div>
