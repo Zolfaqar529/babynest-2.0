@@ -5,10 +5,9 @@ import { Heart, Smile } from "lucide-react";
 interface OnboardingWelcomeProps {
   onUserChoice: (choice: 'expecting' | 'hasChild') => void;
   onLoginRequest: () => void;
-  onTestAccess?: () => void;
 }
 
-export default function OnboardingWelcome({ onUserChoice, onLoginRequest, onTestAccess }: OnboardingWelcomeProps) {
+export default function OnboardingWelcome({ onUserChoice, onLoginRequest }: OnboardingWelcomeProps) {
   const [selectedChoice, setSelectedChoice] = useState<'expecting' | 'hasChild' | null>(null);
 
   const handleChoiceSelect = (choice: 'expecting' | 'hasChild') => {
@@ -97,17 +96,6 @@ export default function OnboardingWelcome({ onUserChoice, onLoginRequest, onTest
             </button>
           </div>
 
-          {/* Test Access */}
-          {onTestAccess && (
-            <div className="text-center">
-              <button
-                onClick={onTestAccess}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200 underline underline-offset-2"
-              >
-                Jeg er hverken gravid eller forælder, men jeg vil gerne teste appen
-              </button>
-            </div>
-          )}
 
           {/* Footer */}
           <div className="text-center">

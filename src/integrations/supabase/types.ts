@@ -14,7 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      babies: {
+        Row: {
+          baby_name: string
+          birth_date: string | null
+          created_at: string
+          due_date: string | null
+          gender: string | null
+          id: string
+          is_expecting: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          baby_name: string
+          birth_date?: string | null
+          created_at?: string
+          due_date?: string | null
+          gender?: string | null
+          id?: string
+          is_expecting?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          baby_name?: string
+          birth_date?: string | null
+          created_at?: string
+          due_date?: string | null
+          gender?: string | null
+          id?: string
+          is_expecting?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          updated_at: string
+          user_id: string
+          user_name: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          updated_at?: string
+          user_id: string
+          user_name: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+          user_name?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

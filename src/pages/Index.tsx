@@ -1,5 +1,8 @@
 import { useState, useEffect } from "react";
 import OnboardingWelcome from "@/components/OnboardingWelcome";
+import OnboardingFlow from "@/components/onboarding/OnboardingFlow";
+import LoginPage from "@/components/auth/LoginPage";
+import { AuthProvider, useAuth } from "@/components/auth/AuthProvider";
 import Dashboard from "@/components/Dashboard";
 import DailyTracking from "@/components/DailyTracking";
 import AIChat from "@/components/AIChat";
@@ -9,6 +12,7 @@ import BabyDevelopmentDetail from "@/components/BabyDevelopmentDetail";
 import Wellbeing from "@/components/Wellbeing";
 import Profile from "@/components/Profile";
 import BottomTabNavigation from "@/components/BottomTabNavigation";
+import { Heart } from "lucide-react";
 
 interface UserProfile {
   motherName: string;
@@ -31,52 +35,43 @@ interface TrackingData {
   date: string;
 }
 
-const Index = () => {
-  const [currentPage, setCurrentPage] = useState<string>("onboarding");
+function AppContent() {
+  const [currentPage, setCurrentPage] = useState<string>("dashboard");
   const [activeTab, setActiveTab] = useState<"dashboard" | "wellbeing" | "profile" | "development" | "insights">("dashboard");
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [trackingHistory, setTrackingHistory] = useState<TrackingData[]>([]);
+  const [onboardingStep, setOnboardingStep] = useState<'welcome' | 'flow' | 'login' | null>('welcome');
+  const [selectedUserType, setSelectedUserType] = useState<'expecting' | 'hasChild' | null>(null);
+  const { user, loading } = useAuth();
 
-  // Load user data from localStorage on mount
+  // Reset onboarding when user is authenticated
   useEffect(() => {
-    // Check for new BabyNest storage first, then fallback to old BeeNest/MammaTracker storage
-    const savedProfile = localStorage.getItem("babynest_profile") || localStorage.getItem("beenest_profile") || localStorage.getItem("mammatracker_profile");
-    const savedHistory = localStorage.getItem("babynest_history") || localStorage.getItem("beenest_history") || localStorage.getItem("mammatracker_history");
-    
-    if (savedProfile) {
-      const profile = JSON.parse(savedProfile);
-      setUserProfile(profile);
-      setCurrentPage("dashboard");
-      
-      // Migrate old data to new storage if needed
-      if (!localStorage.getItem("babynest_profile")) {
-        localStorage.setItem("babynest_profile", savedProfile);
-      }
+    if (user && onboardingStep) {
+      setOnboardingStep(null);
     }
-    
-    if (savedHistory) {
-      setTrackingHistory(JSON.parse(savedHistory));
-      
-      // Migrate old data to new storage if needed
-      if (!localStorage.getItem("babynest_history")) {
-        localStorage.setItem("babynest_history", savedHistory);
-      }
-    }
-  }, []);
+  }, [user, onboardingStep]);
 
-  const handleOnboardingComplete = (data: UserProfile) => {
-    setUserProfile(data);
-    localStorage.setItem("babynest_profile", JSON.stringify(data));
+  const handleUserChoice = (choice: 'expecting' | 'hasChild') => {
+    setSelectedUserType(choice);
+    setOnboardingStep('flow');
+  };
+
+  const handleLoginRequest = () => {
+    setOnboardingStep('login');
+  };
+
+  const handleOnboardingComplete = () => {
+    setOnboardingStep(null);
     setCurrentPage("dashboard");
+  };
+
+  const handleBackToWelcome = () => {
+    setOnboardingStep('welcome');
+    setSelectedUserType(null);
   };
 
   const handleProfileUpdate = (data: UserProfile) => {
     setUserProfile(data);
-    localStorage.setItem("babynest_profile", JSON.stringify(data));
-    if (!data.motherName) {
-      // Profile reset - go to onboarding
-      setCurrentPage("onboarding");
-    }
   };
 
   const handleTrackingSave = (data: TrackingData & { date: string }) => {
@@ -94,7 +89,6 @@ const Index = () => {
     }
     
     setTrackingHistory(newHistory);
-    localStorage.setItem("babynest_history", JSON.stringify(newHistory));
   };
 
   const navigateToPage = (page: string) => {
@@ -106,24 +100,55 @@ const Index = () => {
     setCurrentPage(tab);
   };
 
-  // Render current page
+  // Show loading while checking authentication
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-primary to-primary-glow flex items-center justify-center shadow-warm animate-pulse">
+            <Heart className="w-8 h-8 text-primary-foreground fill-primary-foreground" />
+          </div>
+          <p className="text-muted-foreground">Indlæser...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // If no user is authenticated, show onboarding flow
+  if (!user) {
+    if (onboardingStep === 'login') {
+      return <LoginPage onBack={handleBackToWelcome} />;
+    }
+    
+    if (onboardingStep === 'flow' && selectedUserType) {
+      return (
+        <OnboardingFlow 
+          userType={selectedUserType}
+          onComplete={handleOnboardingComplete}
+          onBack={handleBackToWelcome}
+        />
+      );
+    }
+    
+    return (
+      <OnboardingWelcome 
+        onUserChoice={handleUserChoice}
+        onLoginRequest={handleLoginRequest}
+      />
+    );
+  }
+
+  // Create a default user profile if none exists (for authenticated users)
   if (!userProfile) {
-    return <OnboardingWelcome 
-      onUserChoice={(choice) => {
-        // For now, create a simple profile to continue to dashboard
-        const basicProfile = {
-          motherName: "Test",
-          expectedDate: new Date().toISOString().split('T')[0],
-          babyName: "",
-          babyGender: "",
-          isPostpartum: choice === 'hasChild'
-        };
-        handleOnboardingComplete(basicProfile);
-      }}
-      onLoginRequest={() => {
-        console.log("Login requested");
-      }}
-    />;
+    const defaultProfile: UserProfile = {
+      motherName: "Bruger",
+      expectedDate: new Date().toISOString().split('T')[0],
+      babyName: "Baby",
+      babyGender: "",
+      isPostpartum: false
+    };
+    setUserProfile(defaultProfile);
+    return null; // Will re-render with profile
   }
 
   // Main tab pages show bottom navigation
@@ -211,6 +236,12 @@ const Index = () => {
         </div>
       );
   }
-};
+}
 
-export default Index;
+export default function Index() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
+}
