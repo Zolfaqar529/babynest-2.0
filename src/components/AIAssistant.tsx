@@ -32,6 +32,11 @@ export default function AIAssistant({ context, onResponse }: AIAssistantProps) {
     setShowResponse(false);
 
     try {
+      // Debug logging
+      console.log('🤖 AI Input received:', input);
+      console.log('🤖 Input length:', input.length);
+      console.log('🤖 Input toLowerCase:', input.toLowerCase());
+      
       // Get user's recent data for more context
       const todayEntry = getTodayEntry();
       const recentEntries = dailyEntries.slice(0, 7); // Last 7 entries
@@ -46,6 +51,8 @@ export default function AIAssistant({ context, onResponse }: AIAssistantProps) {
         const containsFood = text.toLowerCase().match(/(spise|mad|drikke|tun|kaffe|ost|alkohol)/);
         const containsSleep = text.toLowerCase().match(/(sov|søvn|træt|vågen|sover)/);
         
+        console.log('🔍 Message Analysis:', { words, isQuestion, isGreeting, isShortStatement, containsConcern, containsFood, containsSleep });
+        
         return { words, isQuestion, isGreeting, isShortStatement, containsConcern, containsFood, containsSleep };
       };
 
@@ -53,7 +60,10 @@ export default function AIAssistant({ context, onResponse }: AIAssistantProps) {
       let response = "";
 
       // Generate contextual response based on analysis
+      console.log('🎯 Generating response for analysis:', analysis);
+      
       if (analysis.isGreeting) {
+        console.log('✅ Detected greeting, sending short response');
         response = `Hej! 😊 Hvordan har du det?`;
         
       } else if (analysis.isShortStatement && analysis.words <= 2) {
@@ -128,7 +138,9 @@ ${todayEntry?.mood && todayEntry.mood <= 5 ?
 
 Jeg er her for at hjælpe 💕`;
       }
-
+      
+      console.log('🎤 Final AI Response:', response);
+      
       // Simulate network delay
       await new Promise(resolve => setTimeout(resolve, 2000));
       
