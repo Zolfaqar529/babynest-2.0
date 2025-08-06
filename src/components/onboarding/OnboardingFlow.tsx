@@ -30,7 +30,7 @@ interface OnboardingData {
 export default function OnboardingFlow({ userType, onComplete, onBack }: OnboardingFlowProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const { signUp } = useAuth();
+  const { signUp, signIn } = useAuth();
   const { toast } = useToast();
   
   const [data, setData] = useState<OnboardingData>({
@@ -86,20 +86,59 @@ export default function OnboardingFlow({ userType, onComplete, onBack }: Onboard
     setLoading(true);
 
     try {
-      // 1. Create user account
+      // 1. Try to create user account, or sign in if exists
+      let user = null;
       const { error: signUpError } = await signUp(data.email, data.password);
       
       if (signUpError) {
-        if (signUpError.message?.includes("User already registered")) {
-          toast({
-            title: "Email allerede i brug",
-            description: "Denne email er allerede registreret. Prøv med en anden email.",
-            variant: "destructive",
-          });
+        console.error('SignUp error:', signUpError);
+        
+        if (signUpError.message?.includes("User already registered") || 
+            signUpError.message?.includes("already registered")) {
+          // User exists, try to sign in instead
+          const { error: signInError } = await signIn(data.email, data.password);
+          
+          if (signInError) {
+            toast({
+              title: "Login fejl",
+              description: "Forkert adgangskode. Prøv igen eller opret en ny bruger med en anden email.",
+              variant: "destructive",
+            });
+            setLoading(false);
+            return;
+          }
+          
+          // Wait for auth state to update after sign in
+          await new Promise(resolve => setTimeout(resolve, 2000));
         } else {
           toast({
             title: "Fejl ved oprettelse af bruger",
             description: signUpError.message,
+            variant: "destructive",
+          });
+          setLoading(false);
+          return;
+        }
+      } else {
+        // New user created, wait for confirmation/auth state
+        await new Promise(resolve => setTimeout(resolve, 3000));
+      }
+
+      // 2. Get the current session to ensure we have the user
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session?.user) {
+        // Check if user needs email confirmation
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user && !user.email_confirmed_at) {
+          toast({
+            title: "Bekræft din email",
+            description: "Vi har sendt en bekræftelsesmail til din email. Tjek din indbakke og klik på linket for at fortsætte.",
+          });
+        } else {
+          toast({
+            title: "Der opstod en fejl",
+            description: "Kunne ikke oprette din bruger. Prøv igen eller kontakt support.",
             variant: "destructive",
           });
         }
@@ -107,65 +146,67 @@ export default function OnboardingFlow({ userType, onComplete, onBack }: Onboard
         return;
       }
 
-      // Wait a bit longer for auth state to fully update
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      user = session.user;
 
-      // 2. Get the current session to ensure we have the user
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      if (!session?.user) {
-        toast({
-          title: "Fejl ved autentificering",
-          description: "Kunne ikke bekræfte din identitet. Prøv at logge ind.",
-          variant: "destructive",
-        });
-        setLoading(false);
-        return;
-      }
-
-      const user = session.user;
-
-      // 3. Create profile
-      const { error: profileError } = await supabase
+      // 3. Check if profile already exists (for existing users)
+      const { data: existingProfile } = await supabase
         .from('profiles')
-        .insert({
-          user_id: user.id,
-          user_name: data.userName,
-          email: data.email,
-        });
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
 
-      if (profileError) {
-        console.error('Profile creation error:', profileError);
-        toast({
-          title: "Fejl ved oprettelse af profil",
-          description: `Database fejl: ${profileError.message}`,
-          variant: "destructive",
-        });
-        setLoading(false);
-        return;
+      if (!existingProfile) {
+        // Create profile only if it doesn't exist
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .insert({
+            user_id: user.id,
+            user_name: data.userName,
+            email: data.email,
+          });
+
+        if (profileError) {
+          console.error('Profile creation error:', profileError);
+          toast({
+            title: "Fejl ved oprettelse af profil",
+            description: `Database fejl: ${profileError.message}`,
+            variant: "destructive",
+          });
+          setLoading(false);
+          return;
+        }
       }
 
-      // 4. Create baby record
-      const { error: babyError } = await supabase
+      // 4. Check if baby record already exists
+      const { data: existingBaby } = await supabase
         .from('babies')
-        .insert({
-          user_id: user.id,
-          baby_name: data.babyName,
-          birth_date: isExpecting ? null : data.birthDate,
-          due_date: isExpecting ? data.dueDate : null,
-          gender: data.gender || null,
-          is_expecting: isExpecting,
-        });
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
 
-      if (babyError) {
-        console.error('Baby creation error:', babyError);
-        toast({
-          title: "Fejl ved oprettelse af barn",
-          description: "Der opstod en fejl ved oprettelse af barnets oplysninger",
-          variant: "destructive",
-        });
-        setLoading(false);
-        return;
+      if (!existingBaby) {
+        // Create baby record only if it doesn't exist
+        const { error: babyError } = await supabase
+          .from('babies')
+          .insert({
+            user_id: user.id,
+            baby_name: data.babyName,
+            birth_date: isExpecting ? null : data.birthDate,
+            due_date: isExpecting ? data.dueDate : null,
+            gender: data.gender || null,
+            is_expecting: isExpecting,
+          });
+
+        if (babyError) {
+          console.error('Baby creation error:', babyError);
+          toast({
+            title: "Fejl ved oprettelse af barn",
+            description: "Der opstod en fejl ved oprettelse af barnets oplysninger",
+            variant: "destructive",
+          });
+          setLoading(false);
+          return;
+        }
       }
 
       toast({
