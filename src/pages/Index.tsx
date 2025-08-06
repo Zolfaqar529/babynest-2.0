@@ -33,7 +33,10 @@ interface TrackingData {
   weight: string;
   exercise: string;
   notes: string;
-  date: string;
+  stress_level: number;
+  sleep_quality: number;
+  nausea_level: number;
+  date?: string;
 }
 
 function AppContent() {
@@ -94,7 +97,7 @@ function AppContent() {
     setUserProfile(data);
   };
 
-  const handleTrackingSave = (data: TrackingData & { date: string }) => {
+  const handleTrackingSave = (data: TrackingData) => {
     // Data is now handled by Supabase in the DailyTracking component
     // This callback is optional now
   };

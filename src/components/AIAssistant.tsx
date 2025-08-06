@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAIResponses } from "@/hooks/useAIResponses";
+import { useSupabaseData } from "@/hooks/useSupabaseData";
+import { useToast } from "@/hooks/use-toast";
 import { Sparkles, Send, Loader2, Heart, AlertCircle, CheckCircle } from "lucide-react";
 
 interface AIAssistantProps {
@@ -16,6 +19,9 @@ interface AIAssistantProps {
 }
 
 export default function AIAssistant({ context, onResponse }: AIAssistantProps) {
+  const { saveAIResponse } = useAIResponses();
+  const { dailyEntries, getTodayEntry } = useSupabaseData();
+  const { toast } = useToast();
   const [userInput, setUserInput] = useState("");
   const [aiResponse, setAiResponse] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -26,18 +32,37 @@ export default function AIAssistant({ context, onResponse }: AIAssistantProps) {
     setShowResponse(false);
 
     try {
-      // This would integrate with GPT-4 API in a real implementation
-      // For now, creating context-aware responses based on user input and context
+      // Get user's recent data for more context
+      const todayEntry = getTodayEntry();
+      const recentEntries = dailyEntries.slice(0, 7); // Last 7 entries
+      
+      // Enhanced context with user's tracking data
+      const enhancedContext = {
+        ...context,
+        todayData: todayEntry,
+        recentTrends: recentEntries.map(entry => ({
+          date: entry.date,
+          mood: entry.mood,
+          energy: entry.energy_level,
+          stress: entry.stress_level,
+          sleep_quality: entry.sleep_quality,
+          symptoms: entry.symptoms
+        }))
+      };
       
       const systemPrompt = `Du er en venlig og professionel AI-assistent specialiseret i graviditet og postpartum sundhed. 
       Du giver omsigtsfulde råd baseret på medicinsk viden, men understreger altid at brugeren skal konsultere deres læge eller jordemoder for personlig vejledning.
       
       Brugerens kontext:
       - ${context.isPostpartum ? `${context.currentWeek} uger efter fødsel` : `Graviditetsuge ${context.currentWeek}`}
-      - Humør: ${context.mood ? `${context.mood}/10` : 'Ikke angivet'}
-      - Symptomer: ${context.symptoms?.join(', ') || 'Ingen angivet'}
+      - Humør i dag: ${todayEntry?.mood ? `${todayEntry.mood}/10` : 'Ikke registreret'}
+      - Energi i dag: ${todayEntry?.energy_level ? `${todayEntry.energy_level}/10` : 'Ikke registreret'}
+      - Stress i dag: ${todayEntry?.stress_level ? `${todayEntry.stress_level}/10` : 'Ikke registreret'}
+      - Søvnkvalitet: ${todayEntry?.sleep_quality ? `${todayEntry.sleep_quality}/10` : 'Ikke registreret'}
+      - Kvalme: ${todayEntry?.nausea_level ? `${todayEntry.nausea_level}/10` : 'Ikke registreret'}
+      - Symptomer i dag: ${todayEntry?.symptoms?.join(', ') || 'Ingen registreret'}
       
-      Giv et venligt, opmuntrende og informativt svar på dansk.`;
+      Giv et venligt, omsigtsfuldt og informativt svar på dansk der tager højde for brugerens aktuelle tilstand.`;
 
       // Simulate AI response with context-aware logic
       let response = "";
@@ -122,6 +147,18 @@ Jeg er her for at støtte dig! 💕`;
 
       // Simulate network delay
       await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Save AI response to database
+      try {
+        await saveAIResponse(input, response);
+        toast({
+          title: "Svar gemt",
+          description: "Dit AI-svar er gemt i din historik",
+        });
+      } catch (error) {
+        console.error('Error saving AI response:', error);
+        // Don't show error to user, just log it
+      }
       
       setAiResponse(response);
       setShowResponse(true);

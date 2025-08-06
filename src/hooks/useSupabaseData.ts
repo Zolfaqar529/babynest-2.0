@@ -6,6 +6,7 @@ export interface UserProfile {
   id: string;
   user_name: string;
   email: string;
+  share_data_for_research?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -37,6 +38,9 @@ export interface DailyEntry {
   sleep?: number;
   weight?: string;
   exercise?: string;
+  stress_level?: number;
+  sleep_quality?: number;
+  nausea_level?: number;
   created_at: string;
   updated_at: string;
 }
@@ -116,6 +120,9 @@ export function useSupabaseData() {
     physical_feelings?: string;
     emotional_state?: string;
     source_tab?: string;
+    stress_level?: number;
+    sleep_quality?: number;
+    nausea_level?: number;
   }) => {
     if (!user) return null;
 

@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_responses: {
+        Row: {
+          created_at: string
+          id: string
+          question: string
+          response: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          question: string
+          response: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          question?: string
+          response?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       babies: {
         Row: {
           baby_name: string
@@ -58,9 +85,12 @@ export type Database = {
           emotional_state: string | null
           energy_level: number | null
           id: string
+          nausea_level: number | null
           notes: string | null
           physical_feelings: string | null
+          sleep_quality: number | null
           source_tab: string | null
+          stress_level: number | null
           symptoms: string[] | null
           updated_at: string
           user_id: string
@@ -72,9 +102,12 @@ export type Database = {
           emotional_state?: string | null
           energy_level?: number | null
           id?: string
+          nausea_level?: number | null
           notes?: string | null
           physical_feelings?: string | null
+          sleep_quality?: number | null
           source_tab?: string | null
+          stress_level?: number | null
           symptoms?: string[] | null
           updated_at?: string
           user_id: string
@@ -86,12 +119,48 @@ export type Database = {
           emotional_state?: string | null
           energy_level?: number | null
           id?: string
+          nausea_level?: number | null
           notes?: string | null
           physical_feelings?: string | null
+          sleep_quality?: number | null
           source_tab?: string | null
+          stress_level?: number | null
           symptoms?: string[] | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      pregnancy_week_content: {
+        Row: {
+          created_at: string
+          id: string
+          illustration_url: string | null
+          message: string
+          tip: string
+          title: string
+          updated_at: string
+          week_number: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          illustration_url?: string | null
+          message: string
+          tip: string
+          title: string
+          updated_at?: string
+          week_number: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          illustration_url?: string | null
+          message?: string
+          tip?: string
+          title?: string
+          updated_at?: string
+          week_number?: number
         }
         Relationships: []
       }
@@ -100,6 +169,7 @@ export type Database = {
           created_at: string
           email: string
           id: string
+          share_data_for_research: boolean | null
           updated_at: string
           user_id: string
           user_name: string
@@ -108,6 +178,7 @@ export type Database = {
           created_at?: string
           email: string
           id?: string
+          share_data_for_research?: boolean | null
           updated_at?: string
           user_id: string
           user_name: string
@@ -116,6 +187,7 @@ export type Database = {
           created_at?: string
           email?: string
           id?: string
+          share_data_for_research?: boolean | null
           updated_at?: string
           user_id?: string
           user_name?: string

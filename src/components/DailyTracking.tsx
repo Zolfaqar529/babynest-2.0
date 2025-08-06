@@ -28,6 +28,9 @@ interface TrackingData {
   weight: string;
   exercise: string;
   notes: string;
+  stress_level: number;
+  sleep_quality: number;
+  nausea_level: number;
   date?: string;
 }
 
@@ -48,7 +51,10 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
     symptoms: [],
     weight: "",
     exercise: "",
-    notes: ""
+    notes: "",
+    stress_level: 5,
+    sleep_quality: 7,
+    nausea_level: 1
   });
 
   // Load existing data for today if it exists
@@ -63,7 +69,10 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
         symptoms: todayEntry.symptoms || [],
         weight: todayEntry.weight || "",
         exercise: todayEntry.exercise || "",
-        notes: todayEntry.notes || ""
+        notes: todayEntry.notes || "",
+        stress_level: todayEntry.stress_level || 5,
+        sleep_quality: todayEntry.sleep_quality || 7,
+        nausea_level: todayEntry.nausea_level || 1
       });
     }
   }, [getTodayEntry]);
@@ -110,6 +119,9 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
         weight: trackingData.weight,
         exercise: trackingData.exercise,
         notes: trackingData.notes,
+        stress_level: trackingData.stress_level,
+        sleep_quality: trackingData.sleep_quality,
+        nausea_level: trackingData.nausea_level,
         source_tab: 'tracking'
       });
 
@@ -295,6 +307,87 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
                   value={trackingData.exercise}
                   onChange={(e) => setTrackingData(prev => ({ ...prev, exercise: e.target.value }))}
                 />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* New fields: Stress, Sleep Quality, Nausea */}
+        <div className="grid grid-cols-1 gap-3">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Heart className="w-5 h-5 mr-2 text-warning" />
+                Stressniveau
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Ingen stress</span>
+                <span className="text-sm text-muted-foreground">Meget stresset</span>
+              </div>
+              <Slider
+                value={[trackingData.stress_level]}
+                onValueChange={([value]) => setTrackingData(prev => ({ ...prev, stress_level: value }))}
+                max={10}
+                min={1}
+                step={1}
+                className="w-full"
+              />
+              <div className="text-center">
+                <span className="font-medium">{trackingData.stress_level}/10</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Moon className="w-5 h-5 mr-2 text-accent" />
+                Søvnkvalitet
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Meget dårlig</span>
+                <span className="text-sm text-muted-foreground">Fantastisk</span>
+              </div>
+              <Slider
+                value={[trackingData.sleep_quality]}
+                onValueChange={([value]) => setTrackingData(prev => ({ ...prev, sleep_quality: value }))}
+                max={10}
+                min={1}
+                step={1}
+                className="w-full"
+              />
+              <div className="text-center">
+                <span className="font-medium">{trackingData.sleep_quality}/10</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Frown className="w-5 h-5 mr-2 text-destructive" />
+                Kvalme niveau
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Ingen kvalme</span>
+                <span className="text-sm text-muted-foreground">Meget kvalm</span>
+              </div>
+              <Slider
+                value={[trackingData.nausea_level]}
+                onValueChange={([value]) => setTrackingData(prev => ({ ...prev, nausea_level: value }))}
+                max={10}
+                min={1}
+                step={1}
+                className="w-full"
+              />
+              <div className="text-center">
+                <span className="font-medium">{trackingData.nausea_level}/10</span>
               </div>
             </CardContent>
           </Card>

@@ -2,7 +2,9 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import DailyReport from "./DailyReport";
+import DailyReportComplete from "./DailyReportComplete";
+import { useSupabaseData } from "@/hooks/useSupabaseData";
+import { useAIResponses } from "@/hooks/useAIResponses";
 import { 
   ArrowLeft,
   Heart,
@@ -33,36 +35,22 @@ interface DataHistoryProps {
 }
 
 export default function DataHistory({ onBack }: DataHistoryProps) {
-  const [historyData, setHistoryData] = useState<TrackingData[]>([]);
-  const [wellbeingHistory, setWellbeingHistory] = useState<any[]>([]);
+  const { dailyEntries, loading } = useSupabaseData();
+  const { aiResponses } = useAIResponses();
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-  useEffect(() => {
-    const savedHistory = localStorage.getItem("babynest_history") || localStorage.getItem("beenest_history") || localStorage.getItem("mammatracker_history");
-    const savedWellbeing = localStorage.getItem("babynest_wellbeing") || localStorage.getItem("beenest_wellbeing") || localStorage.getItem("mammatracker_wellbeing");
-    
-    if (savedHistory) {
-      const data = JSON.parse(savedHistory);
-      // Sort by date descending (newest first)
-      const sortedData = data.sort((a: TrackingData, b: TrackingData) => 
-        new Date(b.date).getTime() - new Date(a.date).getTime()
-      );
-      setHistoryData(sortedData);
+  // Group entries by date for better overview
+  const entriesByDate = dailyEntries.reduce((acc, entry) => {
+    if (!acc[entry.date]) {
+      acc[entry.date] = [];
     }
-    
-    if (savedWellbeing) {
-      const data = JSON.parse(savedWellbeing);
-      const sortedData = data.sort((a: any, b: any) => 
-        new Date(b.date).getTime() - new Date(a.date).getTime()
-      );
-      setWellbeingHistory(sortedData);
-    }
-  }, []);
+    acc[entry.date].push(entry);
+    return acc;
+  }, {} as Record<string, typeof dailyEntries>);
 
-  const deleteEntry = (dateToDelete: string) => {
-    const updatedHistory = historyData.filter(entry => entry.date !== dateToDelete);
-    setHistoryData(updatedHistory);
-    localStorage.setItem("babynest_history", JSON.stringify(updatedHistory));
-  };
+  const dates = Object.keys(entriesByDate).sort((a, b) => 
+    new Date(b).getTime() - new Date(a).getTime()
+  );
 
   const getMoodIcon = (mood: number) => {
     if (mood <= 3) return <Frown className="w-4 h-4 text-destructive" />;
@@ -103,22 +91,25 @@ export default function DataHistory({ onBack }: DataHistoryProps) {
           <div>
             <h1 className="text-lg font-bold">Mine Data & Historik</h1>
             <p className="text-muted-foreground">
-              {historyData.length + wellbeingHistory.length} registreringer i alt
+              {dailyEntries.length} registreringer + {aiResponses.length} AI samtaler
             </p>
           </div>
         </div>
 
-        {/* Daily Report Component */}
-        <DailyReport userProfile={{
-          motherName: "Sara",
-          expectedDate: "2024-12-15",
-          babyName: "Luna",
-          babyGender: "pige",
-          isPostpartum: false
-        }} />
+        {/* Complete Daily Report Component */}
+        <DailyReportComplete selectedDate={selectedDate || undefined} />
 
         {/* History list */}
-        {historyData.length === 0 && wellbeingHistory.length === 0 ? (
+        {loading ? (
+          <Card>
+            <CardContent className="p-12 text-center">
+              <div className="animate-pulse space-y-4">
+                <div className="h-4 bg-muted rounded w-3/4 mx-auto"></div>
+                <div className="h-4 bg-muted rounded w-1/2 mx-auto"></div>
+              </div>
+            </CardContent>
+          </Card>
+        ) : dates.length === 0 ? (
           <Card>
             <CardContent className="p-12 text-center">
               <Calendar className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
@@ -133,199 +124,86 @@ export default function DataHistory({ onBack }: DataHistoryProps) {
           </Card>
         ) : (
           <div className="space-y-4">
-            {/* Tracking Data */}
-            {historyData.map((entry, index) => (
-              <Card key={`tracking-${entry.date}`} className="overflow-hidden">
+            {/* Date-grouped entries */}
+            {dates.map((date) => {
+              const dateEntries = entriesByDate[date];
+              const mainEntry = dateEntries[0]; // Use first entry for main display
+              
+              return (
+              <Card 
+                key={`entry-${date}`} 
+                className={`overflow-hidden cursor-pointer transition-all hover:shadow-md ${
+                  selectedDate === date ? 'ring-2 ring-primary' : ''
+                }`}
+                onClick={() => setSelectedDate(selectedDate === date ? null : date)}
+              >
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <div>
                       <CardTitle className="text-lg flex items-center">
                         <Activity className="w-5 h-5 mr-2 text-primary" />
-                        Daglig tracking - {formatDate(entry.date)}
+                        {formatDate(date)}
                       </CardTitle>
-                      <p className="text-sm text-muted-foreground">{getDaysAgo(entry.date)}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {getDaysAgo(date)} • {dateEntries.length} registrering{dateEntries.length !== 1 ? 'er' : ''}
+                      </p>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => deleteEntry(entry.date)}
-                      className="text-muted-foreground hover:text-destructive"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
                   </div>
                 </CardHeader>
                 
                 <CardContent className="space-y-4">
-                  {/* Main metrics */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="flex items-center space-x-2 p-3 bg-muted/50 rounded-lg">
-                      {getMoodIcon(entry.mood)}
-                      <div>
-                        <p className="text-sm text-muted-foreground">Humør</p>
-                        <p className="font-medium">{entry.mood}/10</p>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center space-x-2 p-3 bg-muted/50 rounded-lg">
-                      <Activity className="w-4 h-4 text-success" />
-                      <div>
-                        <p className="text-sm text-muted-foreground">Energi</p>
-                        <p className="font-medium">{entry.energy}/10</p>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center space-x-2 p-3 bg-muted/50 rounded-lg">
-                      <Moon className="w-4 h-4 text-accent" />
-                      <div>
-                        <p className="text-sm text-muted-foreground">Søvn</p>
-                        <p className="font-medium">{entry.sleep}t</p>
-                      </div>
-                    </div>
-                    
-                    {entry.weight && (
-                      <div className="flex items-center space-x-2 p-3 bg-muted/50 rounded-lg">
-                        <Scale className="w-4 h-4 text-warning" />
+                  {/* Quick overview metrics */}
+                  <div className="grid grid-cols-3 gap-3">
+                    {mainEntry.mood && (
+                      <div className="flex items-center space-x-2 p-2 bg-muted/30 rounded-lg">
+                        {getMoodIcon(mainEntry.mood)}
                         <div>
-                          <p className="text-sm text-muted-foreground">Vægt</p>
-                          <p className="font-medium">{entry.weight}kg</p>
+                          <p className="text-xs text-muted-foreground">Humør</p>
+                          <p className="font-medium text-sm">{mainEntry.mood}/10</p>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {mainEntry.energy_level && (
+                      <div className="flex items-center space-x-2 p-2 bg-muted/30 rounded-lg">
+                        <Activity className="w-4 h-4 text-success" />
+                        <div>
+                          <p className="text-xs text-muted-foreground">Energi</p>
+                          <p className="font-medium text-sm">{mainEntry.energy_level}/10</p>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {mainEntry.sleep && (
+                      <div className="flex items-center space-x-2 p-2 bg-muted/30 rounded-lg">
+                        <Moon className="w-4 h-4 text-accent" />
+                        <div>
+                          <p className="text-xs text-muted-foreground">Søvn</p>
+                          <p className="font-medium text-sm">{mainEntry.sleep}t</p>
                         </div>
                       </div>
                     )}
                   </div>
 
-                  {/* Symptoms */}
-                  {entry.symptoms.length > 0 && (
+                  {/* Quick symptoms preview */}
+                  {mainEntry.symptoms && mainEntry.symptoms.length > 0 && (
                     <div>
-                      <p className="font-medium mb-2">Symptomer:</p>
-                      <div className="flex flex-wrap gap-2">
-                        {entry.symptoms.map((symptom, idx) => (
-                          <Badge key={idx} variant="secondary">
-                            {symptom}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Exercise */}
-                  {entry.exercise && (
-                    <div>
-                      <p className="font-medium mb-1">Aktivitet:</p>
-                      <p className="text-muted-foreground">{entry.exercise}</p>
-                    </div>
-                  )}
-
-                  {/* Notes */}
-                  {entry.notes && (
-                    <div>
-                      <p className="font-medium mb-1">Noter:</p>
-                      <p className="text-muted-foreground bg-muted/30 p-3 rounded-lg">
-                        {entry.notes}
+                      <p className="text-sm text-muted-foreground mb-2">
+                        {mainEntry.symptoms.length} symptom{mainEntry.symptoms.length !== 1 ? 'er' : ''} registreret
                       </p>
                     </div>
                   )}
+
+                  <p className="text-xs text-muted-foreground">
+                    Klik for at se fuld rapport →
+                  </p>
                 </CardContent>
               </Card>
-            ))}
+            );
+            })}
 
-            {/* Wellbeing Data */}
-            {wellbeingHistory.map((entry, index) => (
-              <Card key={`wellbeing-${entry.date}`} className="overflow-hidden border-success/20">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="text-lg flex items-center">
-                        <Heart className="w-5 h-5 mr-2 text-success" />
-                        Mit velbefindende - {formatDate(entry.date)}
-                      </CardTitle>
-                      <p className="text-sm text-muted-foreground">{getDaysAgo(entry.date)}</p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        const newHistory = wellbeingHistory.filter((_, i) => i !== index);
-                        setWellbeingHistory(newHistory);
-                        localStorage.setItem("babynest_wellbeing", JSON.stringify(newHistory));
-                      }}
-                      className="text-muted-foreground hover:text-destructive"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </CardHeader>
-                
-                <CardContent className="space-y-4">
-                  {/* Physical symptoms */}
-                  {entry.physicalSymptoms && entry.physicalSymptoms.length > 0 && (
-                    <div>
-                      <p className="font-medium mb-2 flex items-center">
-                        <Heart className="w-4 h-4 mr-1 text-primary" />
-                        Kropsfornemmelser:
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {entry.physicalSymptoms.map((symptom: string, idx: number) => (
-                          <Badge key={idx} variant="outline" className="border-primary/20 text-primary">
-                            {symptom}
-                          </Badge>
-                        ))}
-                      </div>
-                      {entry.otherPhysical && (
-                        <p className="text-sm text-muted-foreground mt-2 italic">
-                          Andet: {entry.otherPhysical}
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Emotional state */}
-                  {entry.emotionalState && entry.emotionalState.length > 0 && (
-                    <div>
-                      <p className="font-medium mb-2 flex items-center">
-                        <Brain className="w-4 h-4 mr-1 text-accent" />
-                        Følelsesmæssigt:
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {entry.emotionalState.map((emotion: string, idx: number) => (
-                          <Badge key={idx} variant="outline" className="border-accent/20 text-accent">
-                            {emotion}
-                          </Badge>
-                        ))}
-                      </div>
-                      {entry.otherEmotional && (
-                        <p className="text-sm text-muted-foreground mt-2 italic">
-                          Andet: {entry.otherEmotional}
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Comment */}
-                  {entry.comment && (
-                    <div>
-                      <p className="font-medium mb-1">Dine tanker:</p>
-                      <p className="text-muted-foreground bg-muted/30 p-3 rounded-lg">
-                        {entry.comment}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* AI Response */}
-                  {entry.aiResponse && (
-                    <div className="p-3 bg-gradient-to-r from-success/5 to-accent/5 rounded-lg border border-success/20">
-                      <p className="font-medium mb-1 text-success flex items-center">
-                        <Heart className="w-4 h-4 mr-1" />
-                        AI Rådgiver:
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {entry.aiResponse}
-                      </p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
+            {/* Legacy wellbeing data from localStorage - gradually phase out */}
+            {/* This section can be removed once all users have migrated to Supabase */}
           </div>
         )}
       </div>
