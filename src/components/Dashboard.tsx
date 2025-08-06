@@ -128,7 +128,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
       description: "Registrer symptomer og humør",
       icon: Heart,
       color: "bg-primary",
-      action: () => onNavigate("tracking")
+      action: () => onNavigate("daily-tracking")
     },
     { 
       title: "Mit velbefindende", 
@@ -269,7 +269,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
         {/* Main widgets */}
         <div className="grid grid-cols-2 gap-4">
           <button
-            onClick={() => onNavigate("tracking")}
+            onClick={() => onNavigate("daily-tracking")}
             className="nordic-card hover:scale-105 transition-all duration-300 text-center py-6 group"
           >
             <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-3 group-hover:bg-primary/30 transition-colors">
@@ -314,7 +314,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           <Button 
             size="lg"
             className="rounded-full w-16 h-16 bg-gradient-to-r from-primary to-primary-glow shadow-xl hover:shadow-2xl"
-            onClick={() => onNavigate("tracking")}
+            onClick={() => onNavigate("daily-tracking")}
           >
             <Plus className="w-8 h-8" />
           </Button>
