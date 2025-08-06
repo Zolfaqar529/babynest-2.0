@@ -269,11 +269,6 @@ export default function DevelopmentHealthWidget({
             <div className="space-y-5">
               {healthGoals.map((goal, index) => (
                 <div 
-                  <div className="pt-4">
-  <p className="text-xs italic text-muted-foreground text-center">
-    {getDynamicGreeting()}
-  </p>
-</div>
                   key={goal.id} 
                   className="flex items-center gap-3 group transition-all duration-300"
                   style={{ 
