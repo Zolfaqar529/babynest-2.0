@@ -44,7 +44,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
   });
   const [welcomeMessage, setWelcomeMessage] = useState("");
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
-  const [hasCheckedWelcome, setHasCheckedWelcome] = useState(false);
+  const [modalShownThisSession, setModalShownThisSession] = useState(false);
 
   // Calculate pregnancy info and welcome message
   useEffect(() => {
@@ -59,20 +59,29 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
 
   // Show welcome modal for new users (only once per session)
   useEffect(() => {
-    // Only show if user exists, hasn't seen welcome, has profile data, and we haven't checked yet in this component instance
-    if (user && hasShownWelcome === false && userProfile.motherName && !hasCheckedWelcome) {
-      console.log('Showing welcome modal for user:', user.id, 'hasShownWelcome:', hasShownWelcome);
-      setShowWelcomeModal(true);
-      setHasCheckedWelcome(true);
-    } else if (hasShownWelcome === true && !hasCheckedWelcome) {
-      setHasCheckedWelcome(true);
+    // Tjek direkte i localStorage for at sikre welcome ikke er vist før
+    if (user && userProfile.motherName && !modalShownThisSession) {
+      const welcomeKey = `babynest_welcome_shown_${user.id}`;
+      const hasShownBefore = localStorage.getItem(welcomeKey) === 'true';
+      
+      if (!hasShownBefore) {
+        console.log('Showing welcome modal for NEW user:', user.id);
+        setShowWelcomeModal(true);
+        setModalShownThisSession(true);
+      } else {
+        console.log('User has seen welcome before, skipping:', user.id);
+        setModalShownThisSession(true);
+      }
     }
-  }, [user, hasShownWelcome, userProfile.motherName, hasCheckedWelcome]);
+  }, [user, userProfile.motherName, modalShownThisSession]);
 
   const handleWelcomeModalClose = () => {
-    console.log('Closing welcome modal and marking as shown');
+    if (user) {
+      const welcomeKey = `babynest_welcome_shown_${user.id}`;
+      localStorage.setItem(welcomeKey, 'true');
+      console.log('Welcome modal closed and marked as shown for user:', user.id);
+    }
     setShowWelcomeModal(false);
-    markWelcomeShown();
   };
 
   // Load baby development data (deferred for performance)
