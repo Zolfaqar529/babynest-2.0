@@ -219,7 +219,7 @@ export default function Analytics({ onBack }: AnalyticsProps) {
           <Card>
             <CardContent className="p-8 text-center">
               <p className="text-muted-foreground">
-                Ingen data tilgængelig endnu. Start med at logge dine daglige oplevelser for at se indsigter.
+                Ingen data tilgængelig endnu. Start med at logge dine daglige oplevelser for at se dit overblik.
               </p>
             </CardContent>
           </Card>
