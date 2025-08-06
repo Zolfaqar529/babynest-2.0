@@ -207,10 +207,10 @@ export default function DevelopmentHealthWidget({
 
   return (
     <Card className="w-full overflow-hidden bg-[#FAF8F6] border-0 shadow-[0px_4px_16px_rgba(0,0,0,0.04)]" style={{ borderRadius: '16px' }}>
-      <CardContent className="p-4">
-        <div className="flex gap-2">
+      <CardContent className="p-6">
+        <div className="flex gap-4">
           {/* Baby Development Side - Empati */}
-          <div className="flex-1 space-y-4" style={{ maxWidth: '30%' }}>
+          <div className="flex-1 space-y-4" style={{ maxWidth: '32%' }}>
             {/* Baby visualization */}
             {!userProfile.isPostpartum && (
               <div className="flex justify-center items-center">
@@ -224,7 +224,7 @@ export default function DevelopmentHealthWidget({
             )}
 
             {/* Minimalist button */}
-            <div className="flex justify-center mt-4">
+            <div className="flex justify-center mt-8">
               <button 
                 onClick={() => onNavigate?.("development")}
                 className="border border-[#EDEDED] rounded-full px-4 py-1.5 hover:border-[#E0E0E0] transition-all duration-200 flex items-center gap-2 bg-white/50 backdrop-blur-sm"
@@ -239,7 +239,7 @@ export default function DevelopmentHealthWidget({
           </div>
 
           {/* Health Goals Side - Funktion */}
-          <div className="flex-1" style={{ minWidth: '70%' }}>
+          <div className="flex-1" style={{ minWidth: '68%' }}>
             {/* Header with subtle divider */}
             <div className="flex items-center gap-3 mb-6 pb-3 border-b border-dotted border-muted-foreground/20">
               <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
@@ -254,7 +254,7 @@ export default function DevelopmentHealthWidget({
             </div>
             
             {/* Goals list - more spacious */}
-            <div className="space-y-3">
+            <div className="space-y-5">
               {healthGoals.map((goal, index) => (
                 <div 
                   key={goal.id} 
