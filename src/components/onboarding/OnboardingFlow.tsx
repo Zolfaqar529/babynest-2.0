@@ -146,20 +146,11 @@ export default function OnboardingFlow({ userType, onComplete, onBack }: Onboard
       const { data: { session } } = await supabase.auth.getSession();
       
       if (!session?.user) {
-        // Check if user needs email confirmation
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user && !user.email_confirmed_at) {
-          toast({
-            title: "Bekræft din email",
-            description: "Vi har sendt en bekræftelsesmail til din email. Tjek din indbakke og klik på linket for at fortsætte.",
-          });
-        } else {
-          toast({
-            title: "Der opstod en fejl",
-            description: "Kunne ikke oprette din bruger. Prøv igen eller kontakt support.",
-            variant: "destructive",
-          });
-        }
+        toast({
+          title: "Der opstod en fejl",
+          description: "Kunne ikke oprette din bruger. Prøv igen eller kontakt support.",
+          variant: "destructive",
+        });
         setLoading(false);
         return;
       }
