@@ -64,85 +64,96 @@ export default function AIAssistant({ context, onResponse }: AIAssistantProps) {
       
       Giv et venligt, omsigtsfuldt og informativt svar på dansk der tager højde for brugerens aktuelle tilstand.`;
 
-      // Simulate AI response with context-aware logic
+      // Generate empathetic and contextual AI response
       let response = "";
+      const userName = "søde"; // Can be personalized later
+      const input_lower = input.toLowerCase().trim();
 
-      if (input.toLowerCase().includes("bekymret") || input.toLowerCase().includes("ondt") || input.toLowerCase().includes("smerter")) {
-        response = `💛 Jeg forstår din bekymring. ${context.isPostpartum ? 'I tiden efter fødslen' : 'Under graviditeten'} er det normalt at opleve forskellige forandringer i kroppen.
-
-${context.isPostpartum ? 
-  `I uge ${context.currentWeek} efter fødslen er det almindeligt at opleve hormonelle forandringer, træthed og fysisk genopretning. ` :
-  `I uge ${context.currentWeek} er din baby i fuld udvikling, og din krop tilpasser sig løbende.`
-}
-
-**Mine anbefalinger:**
-- Hold øje med dine symptomer og noter ændringer
-- Sørg for at få nok hvile og næring
-- Kontakt din jordemoder eller læge hvis du er bekymret
-
-Husk: Du kender din krop bedst. Hvis noget føles forkert, så kontakt altid din sundhedsperson.
-
-Er der noget specifikt du gerne vil vide mere om? 🤗`;
-      } else if (input.toLowerCase().includes("normal") || input.toLowerCase().includes("almindelig")) {
-        response = `✨ Det er en helt naturlig bekymring! ${context.isPostpartum ? 'Efter fødslen' : 'Under graviditeten'} er kroppen i en fantastisk, men også udfordrende periode.
-
-${context.isPostpartum ?
-  `Uge ${context.currentWeek} efter fødslen: Din krop helper stadig efter den utrolige præstation at bringe dit barn til verden. Hormonelle forandringer, søvnmangel og fysisk genopretning er helt normale.` :
-  `Graviditetsuge ${context.currentWeek}: Din baby vokser og udvikler sig, og din krop arbejder utroligt hårdt for at støtte denne proces.`
-}
-
-**Hvad er normalt i denne periode:**
-- Træthed og energisvingninger
-- Følelsesmæssige op- og nedture
-- Fysiske forandringer og ubehag
-- Bekymringer og tanker om fremtiden
-
-Du gør det fantastisk! 💕 Tag det dag for dag og vær mild ved dig selv.`;
-      } else if (input.toLowerCase().includes("baby") || input.toLowerCase().includes("udvikling")) {
-        response = `👶 Hvor spændende! ${context.isPostpartum ? `Dit barn er nu ${context.currentWeek} uger gammel` : `I uge ${context.currentWeek} sker der så meget spændende`}!
+      // Check for greetings
+      if (input_lower.match(/^(hej|hallo|hi|godmorgen|godaften|god dag)/)) {
+        response = `Hej ${userName}! 🌸 Dejligt at høre fra dig. Jeg er her for at hjælpe og støtte dig ${context.isPostpartum ? `i tiden efter fødslen` : `gennem din graviditet`}. 
 
 ${context.isPostpartum ? 
-  `**Babyens udvikling nu:**
-- Begynder at genkende ansigter og stemmer
-- Udvikler dag-nat rytme gradvist
-- Vokser hurtigt og lærer dagligt
-
-**Din rolle som mor:**
-- Bonding og tilknytning fortsætter
-- Din intuition som mor styrkes
-- Kropslig og følelsesmæssig genopretning` :
-  `**Din babys udvikling:**
-- Organer og systemer udvikler sig hurtigt
-- Bevægelser bliver mere koordinerede
-- Sanser begynder at fungere
-- Forberedelse til livet uden for livmoderen
-
-**Det kan du gøre:**
-- Spis nærende mad og tag dine vitaminer
-- Tal og syng til din baby
-- Få masser af hvile`
+  `Hvordan har du det i dag i uge ${context.currentWeek} efter fødslen?` :
+  `Hvordan går det i graviditetsuge ${context.currentWeek}?`
 }
 
-Hver dag er et lille mirakel i denne utrolige rejse! ✨`;
+Fortæl mig gerne hvordan du har det, eller stil et spørgsmål - jeg er her for dig! 💕`;
+
+      // Pain and discomfort responses
+      } else if (input_lower.includes("ondt") || input_lower.includes("smerter") || input_lower.includes("gør ondt")) {
+        const painArea = input_lower.includes("ryg") ? "rygsmerter" : 
+                         input_lower.includes("hoved") ? "hovedpine" :
+                         input_lower.includes("mave") ? "mavesmerter" : "smerter";
+        
+        response = `Det lyder ubehageligt, ${userName} 😔 ${painArea.charAt(0).toUpperCase() + painArea.slice(1)} ${context.isPostpartum ? 'efter fødslen' : 'under graviditeten'} er ret almindelige.
+
+**Mine forslag:**
+- Tag pauser og hvil når du kan
+- ${painArea.includes("ryg") ? "Støt din lænd og undgå tungt løft" : "Sørg for at drikke vand og få frisk luft"}
+- Kontakt din jordemoder hvis det bliver værre
+
+💡 **Tip:** Du kan logge dine symptomer under "Daglig tracking" så du kan følge med over tid og vise det til din sundhedsperson.`;
+
+      // Emotional support responses  
+      } else if (input_lower.includes("alene") || input_lower.includes("ked af") || input_lower.includes("trist") || input_lower.includes("bange")) {
+        response = `Jeg forstår godt at du har det sådan, ${userName} 💙 ${context.isPostpartum ? 'Tiden efter fødslen' : 'Graviditeten'} kan være følelsesmæssigt udfordrende, og det er helt normalt at have både op- og nedture.
+
+**Husk på:**
+- Dine følelser er gyldige og naturlige
+- Du er ikke alene - mange oplever det samme
+- Det er okay at søge hjælp og støtte
+- Din krop og sind gennemgår store forandringer
+
+💕 **Støtte:** Overvej at kontakte din jordemoder, en ven eller familie. Du kan også logge dine følelser i appen under "Mit velbefindende" for at holde øje med mønstre.`;
+
+      // Food and nutrition  
+      } else if (input_lower.includes("spise") || input_lower.includes("mad") || input_lower.includes("tun") || input_lower.includes("kaffe")) {
+        const foodItem = input_lower.includes("tun") ? "tun" :
+                         input_lower.includes("kaffe") ? "kaffe" :
+                         input_lower.includes("ost") ? "ost" : "den mad";
+        
+        response = `Det er rigtig godt at du tænker over din kost, ${userName}! 🥗 ${context.isPostpartum ? 'Efter fødslen' : 'Under graviditeten'} er god ernæring super vigtig.
+
+**Om ${foodItem}:**
+${foodItem === "tun" ? "Tun i dåse/glas kan spises i begrænsede mængder (max 1-2 gange om ugen). Vælg tun i vand frem for olie." :
+  foodItem === "kaffe" ? "Kaffe er okay i moderate mængder (max 1-2 kopper om dagen). Husk at drikke masser af vand også." :
+  "Sørg for varieret kost med frugt, grønt, fuldkorn og protein."}
+
+💡 **Råd:** Ved tvivl om specifikke fødevarer, så spørg din jordemoder. De har de seneste retningslinjer!`;
+
+      // Sleep issues
+      } else if (input_lower.includes("sov") || input_lower.includes("søvn") || input_lower.includes("træt") || input_lower.includes("sovede")) {
+        response = `Åh nej, dårlig søvn er så hårdt! 😴 ${context.isPostpartum ? 'Søvnmangel er en af de største udfordringer efter fødslen' : 'Søvnproblemer er meget almindelige under graviditet'}.
+
+**Forslag til bedre søvn:**
+- Fast rutine før sengetid
+- Undgå skærme 1 time før sove
+- ${context.isPostpartum ? 'Sov når baby sover - også midt på dagen' : 'Brug puder til støtte under maven'}
+- Lav aktivitet om dagen kan hjælpe
+
+${todayEntry?.sleep_quality ? `Jeg kan se du har vurderet din søvnkvalitet til ${todayEntry.sleep_quality}/10 i dag.` : '💡 **Tip:** Log din søvn i "Daglig tracking" for at spotte mønstre og finde ud af hvad der hjælper.'}`;
+
+      // General support and catch-all
       } else {
-        response = `🌸 Tak for dit spørgsmål! ${context.isPostpartum ? 'Som nybagt mor' : 'Som gravid'} er det vigtigt at lytte til din krop og dine følelser.
+        response = `Tak for at du deler det med mig, ${userName} 🌸 ${context.isPostpartum ? 'Som nybagt mor' : 'Under graviditeten'} er det vigtigt at lytte til din krop og dine følelser.
 
-I ${context.isPostpartum ? `uge ${context.currentWeek} efter fødslen` : `graviditetsuge ${context.currentWeek}`} er du midt i en utrolig periode af forandring og vækst.
+${context.isPostpartum ? 
+  `I uge ${context.currentWeek} efter fødslen er det normalt at opleve mange forskellige ting - både fysisk og følelsesmæssigt.` :
+  `I graviditetsuge ${context.currentWeek} sker der så meget spændende med din baby, men din krop arbejder også hårdt.`
+}
 
-**Mine generelle råd:**
-- Prioritér hvile og god næring
-- Hør på din krops signaler
-- Søg støtte når du har brug for det
-- Vær tålmodig med dig selv
+${todayEntry?.mood && todayEntry.mood <= 5 ? 
+  `Jeg kan se at dit humør er ${todayEntry.mood}/10 i dag - det er okay at have svære dage. ` : ''
+}
 
-**Husk:**
-- Hver graviditet og postpartum-periode er unik
-- Det er okay at have både gode og svære dage
-- Du er stærkere end du tror
+**Husk altid:**
+- Du gør det fantastisk, selvom det ikke altid føles sådan
+- Det er okay at have både gode og dårlige dage  
+- Søg hjælp når du har brug for det
+- Din sundhed og velbefindende er vigtig
 
-Hvis du har specifikke bekymringer, så kontakt altid din jordemoder eller læge. De kender dig og din situation bedst.
-
-Jeg er her for at støtte dig! 💕`;
+💕 Jeg er her for at støtte dig! Stil gerne flere spørgsmål eller fortæl mig hvordan du har det.`;
       }
 
       // Simulate network delay
