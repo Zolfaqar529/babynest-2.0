@@ -162,7 +162,12 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
               max={10}
               min={1}
               step={1}
-              className="w-full"
+              className="w-full touch-manipulation"
+              style={{ 
+                zIndex: 10,
+                pointerEvents: 'auto',
+                touchAction: 'none'
+              }}
             />
             <div className="flex items-center justify-center space-x-3 p-4 rounded-2xl bg-muted/30">
               {getMoodIcon(trackingData.mood)}
@@ -194,7 +199,12 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
                 max={10}
                 min={1}
                 step={1}
-                className="w-full"
+                className="w-full touch-manipulation"
+                style={{ 
+                  zIndex: 10,
+                  pointerEvents: 'auto',
+                  touchAction: 'none'
+                }}
               />
               <div className="text-center">
                 <span className="text-sm font-medium">{trackingData.energy}/10</span>
@@ -210,7 +220,12 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
                 max={12}
                 min={1}
                 step={0.5}
-                className="w-full"
+                className="w-full touch-manipulation"
+                style={{ 
+                  zIndex: 10,
+                  pointerEvents: 'auto',
+                  touchAction: 'none'
+                }}
               />
               <div className="text-center">
                 <span className="text-sm font-medium">{trackingData.sleep} timer</span>
@@ -304,7 +319,12 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
                 max={10}
                 min={1}
                 step={1}
-                className="w-full"
+                className="w-full touch-manipulation"
+                style={{ 
+                  zIndex: 10,
+                  pointerEvents: 'auto',
+                  touchAction: 'none'
+                }}
               />
               <div className="text-center">
                 <span className="text-sm font-medium">{trackingData.stress_level}/10</span>
@@ -324,7 +344,12 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
                 max={10}
                 min={1}
                 step={1}
-                className="w-full"
+                className="w-full touch-manipulation"
+                style={{ 
+                  zIndex: 10,
+                  pointerEvents: 'auto',
+                  touchAction: 'none'
+                }}
               />
               <div className="text-center">
                 <span className="text-sm font-medium">{trackingData.sleep_quality}/10</span>
@@ -344,7 +369,12 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
                 max={10}
                 min={1}
                 step={1}
-                className="w-full"
+                className="w-full touch-manipulation"
+                style={{ 
+                  zIndex: 10,
+                  pointerEvents: 'auto',
+                  touchAction: 'none'
+                }}
               />
               <div className="text-center">
                 <span className="text-sm font-medium">{trackingData.nausea_level}/10</span>
