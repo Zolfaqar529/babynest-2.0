@@ -346,7 +346,7 @@ export default function DailyReport({ userProfile }: DailyReportProps) {
               <CardContent className="p-3 space-y-3">
                 {dailyData.physicalSymptoms && dailyData.physicalSymptoms.length > 0 && (
                   <div>
-                    <p className="font-medium mb-2">Kropsfornemmelser:</p>
+                    <p className="font-medium mb-2 text-sm">Kropsfornemmelser:</p>
                     <div className="flex flex-wrap gap-2">
                       {dailyData.physicalSymptoms.map((symptom, idx) => (
                         <Badge key={idx} variant="outline" className="border-primary/20 text-primary">

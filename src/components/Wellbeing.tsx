@@ -173,8 +173,8 @@ export default function Wellbeing({ onBack, userProfile }: WellbeingProps) {
         {/* Physical symptoms */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center">
-              <Heart className="w-5 h-5 mr-2 text-primary" />
+            <CardTitle className="flex items-center text-sm">
+              <Heart className="w-4 h-4 mr-2 text-primary" />
               Kropsfornemmelser
             </CardTitle>
           </CardHeader>
@@ -205,8 +205,8 @@ export default function Wellbeing({ onBack, userProfile }: WellbeingProps) {
         {/* Emotional wellbeing */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center">
-              <Brain className="w-5 h-5 mr-2 text-accent" />
+            <CardTitle className="flex items-center text-sm">
+              <Brain className="w-4 h-4 mr-2 text-accent" />
               Følelsesmæssigt velbefindende
             </CardTitle>
           </CardHeader>
@@ -237,8 +237,8 @@ export default function Wellbeing({ onBack, userProfile }: WellbeingProps) {
         {/* Comment/diary */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center">
-              <MessageCircle className="w-5 h-5 mr-2 text-success" />
+            <CardTitle className="flex items-center text-sm">
+              <MessageCircle className="w-4 h-4 mr-2 text-success" />
               Dine tanker i dag
             </CardTitle>
           </CardHeader>

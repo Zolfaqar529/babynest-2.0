@@ -43,8 +43,8 @@ export default function DailyReportComplete({ selectedDate }: DailyReportComplet
     return (
       <Card className="nordic-card">
         <CardHeader>
-          <CardTitle className="flex items-center">
-            <Calendar className="w-5 h-5 mr-2 text-primary" />
+          <CardTitle className="flex items-center text-sm">
+            <Calendar className="w-4 h-4 mr-2 text-primary" />
             Daglig rapport - {formatDate(reportDate)}
           </CardTitle>
         </CardHeader>
