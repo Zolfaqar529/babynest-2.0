@@ -8,7 +8,7 @@ import WeekInfoWidget from "./WeekInfoWidget";
 import DailyReminderWidget from "./DailyReminderWidget";
 import TodayWidget from "./TodayWidget";
 import QuickActionsWidget from "./QuickActionsWidget";
-import DailyHealthGoalsWidget from "./DailyHealthGoalsWidget";
+import DevelopmentHealthWidget from "./DevelopmentHealthWidget";
 import { useSupabaseData } from "@/hooks/useSupabaseData";
 import { useOptimizedAuth } from "@/hooks/useOptimizedAuth";
 import { calculatePregnancyInfo } from "@/utils/pregnancyCalculations";
@@ -142,7 +142,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 p-4 pb-20">
-      <div className="max-w-sm mx-auto space-y-6">
+      <div className="max-w-sm mx-auto space-y-4">
         {/* Date */}
         <div className="pt-2">
           <p className="text-sm text-muted-foreground">
@@ -175,6 +175,9 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           </Avatar>
         </div>
 
+        {/* Quick Actions - første og mindre */}
+        <QuickActionsWidget onNavigate={onNavigate} />
+
         {/* Week Info Widget */}
         <WeekInfoWidget 
           currentWeek={pregnancyInfo.currentWeek}
@@ -194,23 +197,15 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           onNavigateToTracking={() => onNavigate("daily-tracking")}
         />
 
-        {/* Baby Development Widget with dynamic greeting */}
-        <div className="nordic-card bg-gradient-to-br from-warm-beige to-warm-sand overflow-hidden">
-          <WeeklyBabyDisplay 
-            userProfile={userProfile}
-            currentWeek={pregnancyInfo.currentWeek}
-            daysLeft={pregnancyInfo.daysLeft}
-            babySize={pregnancyInfo.babySize}
-            todayEntry={todayEntry}
-            onNavigate={onNavigate}
-          />
-        </div>
-
-        {/* Quick Actions */}
-        <QuickActionsWidget onNavigate={onNavigate} />
-
-        {/* Daily Health Goals */}
-        <DailyHealthGoalsWidget todayEntry={todayEntry} />
+        {/* Combined Development & Health Goals Widget */}
+        <DevelopmentHealthWidget
+          userProfile={userProfile}
+          currentWeek={pregnancyInfo.currentWeek}
+          daysLeft={pregnancyInfo.daysLeft}
+          babySize={pregnancyInfo.babySize}
+          todayEntry={todayEntry}
+          onNavigate={onNavigate}
+        />
 
         {/* Main action widgets */}
         <div className="grid grid-cols-2 gap-4">
