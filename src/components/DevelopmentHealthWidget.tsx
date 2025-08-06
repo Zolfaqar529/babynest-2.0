@@ -152,25 +152,21 @@ export default function DevelopmentHealthWidget({
     const goals = [
       {
         id: "mood",
-        emoji: "😊",
         text: "Har du logget humør?",
         completed: todayEntry?.mood !== undefined,
       },
       {
         id: "sleep",
-        emoji: "😴",
         text: "Sovet mindst 7 timer?",
         completed: todayEntry?.sleep >= 7,
       },
       {
         id: "symptoms",
-        emoji: "📝",
         text: "Har du logget symptomer?",
         completed: todayEntry?.symptoms && todayEntry.symptoms.length > 0,
       },
       {
         id: "activity",
-        emoji: "🚶‍♀️",
         text: "Været fysisk aktiv?",
         completed: todayEntry?.exercise && todayEntry.exercise !== "",
       }
@@ -280,9 +276,6 @@ export default function DevelopmentHealthWidget({
                     transform: goal.completed ? 'scale(1)' : 'scale(0.98)'
                   }}
                 >
-                  <span className="text-base opacity-80" style={{ fontSize: '16px' }}>
-                    {goal.emoji}
-                  </span>
                   <span 
                     className="flex-1 leading-relaxed text-muted-foreground" 
                     style={{ 

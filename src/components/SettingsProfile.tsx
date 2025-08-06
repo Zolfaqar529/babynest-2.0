@@ -66,6 +66,19 @@ export default function SettingsProfile({ onBack }: SettingsProfileProps) {
       };
       
       await updateProfile(cleanedData);
+      
+      // Also update baby information if baby name changed
+      if (baby && formData.baby_name !== baby.baby_name) {
+        const { error: babyError } = await supabase
+          .from('babies')
+          .update({ baby_name: formData.baby_name })
+          .eq('user_id', user?.id);
+          
+        if (babyError) {
+          console.error('Baby update error:', babyError);
+        }
+      }
+      
       toast({
         title: "Profil opdateret",
         description: "Dine ændringer er blevet gemt.",

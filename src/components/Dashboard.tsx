@@ -180,11 +180,6 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           isPostpartum={pregnancyInfo.isPostpartum}
         />
 
-        {/* Daily Reminder */}
-        <DailyReminderWidget 
-          hasLoggedMood={hasLoggedMood}
-          hasLoggedToday={hasLoggedToday}
-        />
 
         {/* Quick Actions */}
         <QuickActionsWidget onNavigate={onNavigate} />
