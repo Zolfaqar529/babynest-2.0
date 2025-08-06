@@ -107,21 +107,23 @@ export default function OnboardingFlow({ userType, onComplete, onBack }: Onboard
         return;
       }
 
-      // Wait for auth state to update
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Wait a bit longer for auth state to fully update
+      await new Promise(resolve => setTimeout(resolve, 2000));
 
-      // 2. Get the created user
-      const { data: { user } } = await supabase.auth.getUser();
+      // 2. Get the current session to ensure we have the user
+      const { data: { session } } = await supabase.auth.getSession();
       
-      if (!user) {
+      if (!session?.user) {
         toast({
-          title: "Fejl",
-          description: "Kunne ikke oprette bruger profil",
+          title: "Fejl ved autentificering",
+          description: "Kunne ikke bekræfte din identitet. Prøv at logge ind.",
           variant: "destructive",
         });
         setLoading(false);
         return;
       }
+
+      const user = session.user;
 
       // 3. Create profile
       const { error: profileError } = await supabase
@@ -136,7 +138,7 @@ export default function OnboardingFlow({ userType, onComplete, onBack }: Onboard
         console.error('Profile creation error:', profileError);
         toast({
           title: "Fejl ved oprettelse af profil",
-          description: "Der opstod en fejl ved oprettelse af din profil",
+          description: `Database fejl: ${profileError.message}`,
           variant: "destructive",
         });
         setLoading(false);
