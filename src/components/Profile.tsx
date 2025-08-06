@@ -9,6 +9,8 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { useSupabaseData } from "@/hooks/useSupabaseData";
+import { useToast } from "@/hooks/use-toast";
 
 interface UserProfile {
   motherName: string;
@@ -31,6 +33,8 @@ export default function Profile({ userProfile, onBack, onProfileUpdate }: Profil
   const [profileImage, setProfileImage] = useState<string>(userProfile.profileImage || "");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { signOut } = useAuth();
+  const { updateProfile } = useSupabaseData();
+  const { toast } = useToast();
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -45,8 +49,29 @@ export default function Profile({ userProfile, onBack, onProfileUpdate }: Profil
     }
   };
 
-  const handleSave = () => {
-    onProfileUpdate({ ...formData, profileImage });
+  const handleSave = async () => {
+    try {
+      // Update the profile in the database
+      await updateProfile({
+        user_name: formData.motherName,
+        profile_image_url: profileImage || null,
+      });
+      
+      // Call the parent callback
+      onProfileUpdate({ ...formData, profileImage });
+      
+      toast({
+        title: "Gemt!",
+        description: "Dine profilændringer er gemt!",
+      });
+    } catch (error) {
+      console.error('Error saving profile:', error);
+      toast({
+        title: "Fejl",
+        description: "Der opstod en fejl ved gemning af profilen",
+        variant: "destructive"
+      });
+    }
   };
 
   const handleResetData = () => {

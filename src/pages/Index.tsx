@@ -4,6 +4,7 @@ import OnboardingFlow from "@/components/onboarding/OnboardingFlow";
 import LoginPage from "@/components/auth/LoginPage";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { useOptimizedAuth } from "@/hooks/useOptimizedAuth";
+import { useSupabaseData } from "@/hooks/useSupabaseData";
 import Dashboard from "@/components/Dashboard";
 import DailyTracking from "@/components/DailyTracking";
 import AIChat from "@/components/AIChat";
@@ -44,6 +45,7 @@ interface TrackingData {
 
 function AppContent() {
   const { user, profile, baby, loading } = useOptimizedAuth();
+  const { updateProfile } = useSupabaseData();
   const [currentPage, setCurrentPage] = useState<string>("dashboard");
   const [activeTab, setActiveTab] = useState<"dashboard" | "wellbeing" | "profile" | "development" | "insights" | "history" | "settings" | "baby-tracking">("dashboard");
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
@@ -61,7 +63,7 @@ function AppContent() {
           babyName: baby.baby_name,
           babyGender: baby.gender || "",
           isPostpartum: !baby.is_expecting,
-          profileImage: "",
+          profileImage: profile.profile_image_url || "",
           language: "da"
         });
         setOnboardingStep(null);
@@ -96,8 +98,20 @@ function AppContent() {
     setSelectedUserType(null);
   };
 
-  const handleProfileUpdate = (data: UserProfile) => {
+  const handleProfileUpdate = async (data: UserProfile) => {
     setUserProfile(data);
+    
+    // Also update the database with the profile image
+    if (user) {
+      try {
+        await updateProfile({
+          user_name: data.motherName,
+          profile_image_url: data.profileImage || null,
+        });
+      } catch (error) {
+        console.error('Error updating profile in database:', error);
+      }
+    }
   };
 
   const handleTrackingSave = (data: TrackingData) => {
