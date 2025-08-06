@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,7 +12,8 @@ import {
   Trash2, 
   Save,
   LogOut,
-  Calendar
+  Calendar,
+  Upload
 } from 'lucide-react';
 import { AnimatedButton } from '@/components/ui/animated-button';
 import { useSupabaseData } from '@/hooks/useSupabaseData';
@@ -30,13 +31,27 @@ export default function SettingsProfile({ onBack }: SettingsProfileProps) {
   const { toast } = useToast();
   
   const [formData, setFormData] = useState({
-    user_name: profile?.user_name || '',
-    parent_name: profile?.parent_name || '',
-    email: profile?.email || '',
-    due_date: profile?.due_date || baby?.due_date || '',
-    baby_name: profile?.baby_name || baby?.baby_name || '',
-    baby_gender: profile?.baby_gender || baby?.gender || ''
+    user_name: '',
+    parent_name: '',
+    email: '',
+    due_date: '',
+    baby_name: '',
+    baby_gender: ''
   });
+
+  // Update form data when profile/baby data loads
+  useEffect(() => {
+    if (profile || baby) {
+      setFormData({
+        user_name: profile?.user_name || '',
+        parent_name: profile?.parent_name || '',
+        email: profile?.email || '',
+        due_date: profile?.due_date || baby?.due_date || '',
+        baby_name: profile?.baby_name || baby?.baby_name || '',
+        baby_gender: profile?.baby_gender || baby?.gender || ''
+      });
+    }
+  }, [profile, baby]);
 
   const [deleting, setDeleting] = useState(false);
 
@@ -150,6 +165,36 @@ export default function SettingsProfile({ onBack }: SettingsProfileProps) {
             <p className="text-sm text-muted-foreground">Administrer dine personlige oplysninger</p>
           </div>
         </div>
+
+        {/* Profile Image Section */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center text-sm">
+              <Upload className="w-4 h-4 mr-2 text-primary" />
+              Profilbillede
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center space-x-4">
+              {profile?.profile_image_url ? (
+                <img 
+                  src={profile.profile_image_url} 
+                  alt="Profilbillede" 
+                  className="w-16 h-16 rounded-full object-cover border-2 border-border"
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+                  <User className="w-8 h-8 text-muted-foreground" />
+                </div>
+              )}
+              <div>
+                <p className="text-sm text-muted-foreground">
+                  {profile?.profile_image_url ? 'Profilbillede uploadet' : 'Ingen profilbillede uploadet'}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Personal Information */}
         <Card>
