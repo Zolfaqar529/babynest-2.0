@@ -12,9 +12,9 @@ import BabyDevelopment from "@/components/BabyDevelopment";
 import BabyDevelopmentDetail from "@/components/BabyDevelopmentDetail";
 import Wellbeing from "@/components/Wellbeing";
 import Profile from "@/components/Profile";
-import { Analytics } from "@/components/Analytics";
-import { BabyTracking } from "@/components/BabyTracking";
-import { SettingsProfile } from "@/components/SettingsProfile";
+import Analytics from "@/components/Analytics";
+import BabyTracking from "@/components/BabyTracking";
+import SettingsProfile from "@/components/SettingsProfile";
 import BottomTabNavigation from "@/components/BottomTabNavigation";
 import { Heart } from "lucide-react";
 

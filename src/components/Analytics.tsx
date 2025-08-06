@@ -22,7 +22,7 @@ interface AnalyticsProps {
   onBack: () => void;
 }
 
-export function Analytics({ onBack }: AnalyticsProps) {
+export default function Analytics({ onBack }: AnalyticsProps) {
   const { dailyEntries, loading } = useSupabaseData();
 
   // Prepare data for charts

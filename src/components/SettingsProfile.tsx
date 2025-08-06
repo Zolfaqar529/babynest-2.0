@@ -23,7 +23,7 @@ interface SettingsProfileProps {
   onBack: () => void;
 }
 
-export function SettingsProfile({ onBack }: SettingsProfileProps) {
+export default function SettingsProfile({ onBack }: SettingsProfileProps) {
   const { profile, updateProfile, baby } = useSupabaseData();
   const { signOut } = useAuth();
   const { toast } = useToast();

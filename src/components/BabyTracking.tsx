@@ -22,7 +22,7 @@ interface BabyTrackingProps {
   onBack: () => void;
 }
 
-export function BabyTracking({ onBack }: BabyTrackingProps) {
+export default function BabyTracking({ onBack }: BabyTrackingProps) {
   const { saveBabyLog, getTodayBabyLog, baby } = useSupabaseData();
   const { toast } = useToast();
   
