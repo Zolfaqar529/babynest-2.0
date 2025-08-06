@@ -44,6 +44,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
   });
   const [welcomeMessage, setWelcomeMessage] = useState("");
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
+  const [hasCheckedWelcome, setHasCheckedWelcome] = useState(false);
 
   // Calculate pregnancy info and welcome message
   useEffect(() => {
@@ -56,16 +57,18 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
     }
   }, [userProfile]);
 
-  // Show welcome modal for new users
+  // Show welcome modal for new users (only once per session)
   useEffect(() => {
-    if (user && !hasShownWelcome && userProfile.motherName) {
+    if (user && !hasShownWelcome && userProfile.motherName && !hasCheckedWelcome) {
       setShowWelcomeModal(true);
+      setHasCheckedWelcome(true);
     }
-  }, [user, hasShownWelcome, userProfile.motherName]);
+  }, [user, hasShownWelcome, userProfile.motherName, hasCheckedWelcome]);
 
   const handleWelcomeModalClose = () => {
     setShowWelcomeModal(false);
     markWelcomeShown();
+    setHasCheckedWelcome(true);
   };
 
   // Load baby development data (deferred for performance)
