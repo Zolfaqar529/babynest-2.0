@@ -229,12 +229,12 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
           </div>
           <p className="text-sm text-muted-foreground mb-4">Vælg alle der passer</p>
           
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-3">
             {commonSymptoms.map((symptom, index) => (
               <Badge
                 key={index}
                 variant={trackingData.symptoms.includes(symptom) ? "default" : "outline"}
-                className="cursor-pointer text-center py-2 px-3 hover:bg-primary hover:text-primary-foreground transition-all"
+                className="cursor-pointer text-center py-3 px-4 hover:bg-primary hover:text-primary-foreground transition-all duration-200 pointer-events-auto touch-manipulation min-h-[44px] flex items-center justify-center"
                 onClick={() => handleSymptomToggle(symptom)}
               >
                 {trackingData.symptoms.includes(symptom) && (
