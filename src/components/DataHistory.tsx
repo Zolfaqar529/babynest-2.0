@@ -1,209 +1,191 @@
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import DailyReportComplete from "./DailyReportComplete";
-import { useSupabaseData } from "@/hooks/useSupabaseData";
-import { useAIResponses } from "@/hooks/useAIResponses";
-import { 
-  ArrowLeft,
-  Heart,
-  Moon,
-  Activity,
-  Scale,
-  Calendar,
-  Trash2,
-  Smile,
-  Frown,
-  Meh,
-  Brain
-} from "lucide-react";
-
-interface TrackingData {
-  mood: number;
-  energy: number;
-  sleep: number;
-  symptoms: string[];
-  weight: string;
-  exercise: string;
-  notes: string;
-  date: string;
-}
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Calendar, Heart, Activity, Moon } from 'lucide-react';
+import { useSupabaseData } from '@/hooks/useSupabaseData';
+import { format, parseISO } from 'date-fns';
 
 interface DataHistoryProps {
   onBack: () => void;
 }
 
 export default function DataHistory({ onBack }: DataHistoryProps) {
-  const { dailyEntries, loading } = useSupabaseData();
-  const { aiResponses } = useAIResponses();
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const { dailyEntries, babyLogs, loading } = useSupabaseData();
 
-  // Group entries by date for better overview
-  const entriesByDate = dailyEntries.reduce((acc, entry) => {
-    if (!acc[entry.date]) {
-      acc[entry.date] = [];
+  const formatDate = (dateStr: string) => {
+    try {
+      return format(parseISO(dateStr), 'dd/MM/yyyy');
+    } catch {
+      return dateStr;
     }
-    acc[entry.date].push(entry);
-    return acc;
-  }, {} as Record<string, typeof dailyEntries>);
-
-  const dates = Object.keys(entriesByDate).sort((a, b) => 
-    new Date(b).getTime() - new Date(a).getTime()
-  );
-
-  const getMoodIcon = (mood: number) => {
-    if (mood <= 3) return <Frown className="w-4 h-4 text-destructive" />;
-    if (mood <= 7) return <Meh className="w-4 h-4 text-warning" />;
-    return <Smile className="w-4 h-4 text-success" />;
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("da-DK", { 
-      weekday: "long", 
-      year: "numeric", 
-      month: "long", 
-      day: "numeric" 
-    });
+  const getMoodEmoji = (mood: number) => {
+    if (mood <= 3) return "😔";
+    if (mood <= 7) return "😊";
+    return "😃";
   };
 
-  const getDaysAgo = (dateString: string) => {
-    const date = new Date(dateString);
-    const today = new Date();
-    const diffTime = today.getTime() - date.getTime();
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-    
-    if (diffDays === 0) return "I dag";
-    if (diffDays === 1) return "I går";
-    return `${diffDays} dage siden`;
-  };
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background p-4">
+        <div className="max-w-2xl mx-auto space-y-6">
+          <div className="flex items-center space-x-4">
+            <Button variant="ghost" size="sm" onClick={onBack}>
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
+            <div className="h-8 w-32 bg-muted animate-pulse rounded"></div>
+          </div>
+          <div className="space-y-4">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="h-32 bg-muted animate-pulse rounded-lg"></div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-primary-glow/10 p-4 pb-20">
-      <div className="max-w-sm mx-auto space-y-4">
+    <div className="min-h-screen bg-background p-4">
+      <div className="max-w-2xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex items-center space-x-4 mb-6">
+        <div className="flex items-center space-x-4">
           <Button variant="ghost" size="sm" onClick={onBack}>
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Tilbage
+            <ArrowLeft className="w-4 h-4" />
           </Button>
           <div>
-            <h1 className="text-base font-bold">Mine Data & Historik</h1>
-            <p className="text-xs text-muted-foreground">
-              {dailyEntries.length} registreringer + {aiResponses.length} AI samtaler
-            </p>
+            <h1 className="text-lg font-semibold">Mine data & historik</h1>
+            <p className="text-sm text-muted-foreground">Se dine tidligere logninger</p>
           </div>
         </div>
 
-        {/* Complete Daily Report Component */}
-        <DailyReportComplete selectedDate={selectedDate || undefined} />
-
-        {/* History list */}
-        {loading ? (
-          <Card>
-            <CardContent className="p-12 text-center">
-              <div className="animate-pulse space-y-4">
-                <div className="h-4 bg-muted rounded w-3/4 mx-auto"></div>
-                <div className="h-4 bg-muted rounded w-1/2 mx-auto"></div>
-              </div>
-            </CardContent>
-          </Card>
-        ) : dates.length === 0 ? (
-          <Card>
-            <CardContent className="p-12 text-center">
-              <Calendar className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-              <h3 className="text-lg font-medium mb-2">Ingen data endnu</h3>
-              <p className="text-muted-foreground mb-4">
-                Start med at registrere dine daglige data for at se din historik her.
-              </p>
-              <Button onClick={onBack}>
-                Begynd at tracke
-              </Button>
-            </CardContent>
-          </Card>
-        ) : (
+        {/* Daily Entries */}
+        {dailyEntries.length > 0 ? (
           <div className="space-y-4">
-            {/* Date-grouped entries */}
-            {dates.map((date) => {
-              const dateEntries = entriesByDate[date];
-              const mainEntry = dateEntries[0]; // Use first entry for main display
-              
-              return (
-              <Card 
-                key={`entry-${date}`} 
-                className={`overflow-hidden cursor-pointer transition-all hover:shadow-md ${
-                  selectedDate === date ? 'ring-2 ring-primary' : ''
-                }`}
-                onClick={() => setSelectedDate(selectedDate === date ? null : date)}
-              >
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="text-lg flex items-center">
-                        <Activity className="w-5 h-5 mr-2 text-primary" />
-                        {formatDate(date)}
-                      </CardTitle>
-                      <p className="text-sm text-muted-foreground">
-                        {getDaysAgo(date)} • {dateEntries.length} registrering{dateEntries.length !== 1 ? 'er' : ''}
-                      </p>
-                    </div>
-                  </div>
-                </CardHeader>
-                
-                <CardContent className="space-y-4">
-                  {/* Quick overview metrics */}
-                  <div className="grid grid-cols-3 gap-3">
-                    {mainEntry.mood && (
-                      <div className="flex items-center space-x-2 p-2 bg-muted/30 rounded-lg">
-                        {getMoodIcon(mainEntry.mood)}
-                        <div>
-                          <p className="text-xs text-muted-foreground">Humør</p>
-                          <p className="font-medium text-sm">{mainEntry.mood}/10</p>
+            <h2 className="text-base font-medium">Daglige logninger</h2>
+            {dailyEntries
+              .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+              .map((entry) => (
+                <Card key={entry.id}>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="flex items-center text-sm">
+                      <Calendar className="w-4 h-4 mr-2 text-primary" />
+                      {formatDate(entry.date)}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="grid grid-cols-2 gap-4">
+                      {entry.mood && (
+                        <div className="flex items-center space-x-2">
+                          <Heart className="w-4 h-4 text-primary" />
+                          <span className="text-sm">Humør: {getMoodEmoji(entry.mood)} ({entry.mood}/10)</span>
                         </div>
+                      )}
+                      {entry.energy_level && (
+                        <div className="flex items-center space-x-2">
+                          <Activity className="w-4 h-4 text-success" />
+                          <span className="text-sm">Energi: {entry.energy_level}/10</span>
+                        </div>
+                      )}
+                      {entry.sleep && (
+                        <div className="flex items-center space-x-2">
+                          <Moon className="w-4 h-4 text-accent" />
+                          <span className="text-sm">Søvn: {entry.sleep} timer</span>
+                        </div>
+                      )}
+                      {entry.weight && (
+                        <div className="text-sm">
+                          <span className="font-medium">Vægt:</span> {entry.weight}kg
+                        </div>
+                      )}
+                    </div>
+                    
+                    {entry.symptoms && entry.symptoms.length > 0 && (
+                      <div>
+                        <span className="text-sm font-medium">Symptomer: </span>
+                        <span className="text-sm text-muted-foreground">
+                          {entry.symptoms.join(', ')}
+                        </span>
                       </div>
                     )}
                     
-                    {mainEntry.energy_level && (
-                      <div className="flex items-center space-x-2 p-2 bg-muted/30 rounded-lg">
-                        <Activity className="w-4 h-4 text-success" />
-                        <div>
-                          <p className="text-xs text-muted-foreground">Energi</p>
-                          <p className="font-medium text-sm">{mainEntry.energy_level}/10</p>
-                        </div>
+                    {entry.exercise && (
+                      <div>
+                        <span className="text-sm font-medium">Motion: </span>
+                        <span className="text-sm text-muted-foreground">{entry.exercise}</span>
                       </div>
                     )}
                     
-                    {mainEntry.sleep && (
-                      <div className="flex items-center space-x-2 p-2 bg-muted/30 rounded-lg">
-                        <Moon className="w-4 h-4 text-accent" />
-                        <div>
-                          <p className="text-xs text-muted-foreground">Søvn</p>
-                          <p className="font-medium text-sm">{mainEntry.sleep}t</p>
-                        </div>
+                    {entry.notes && (
+                      <div>
+                        <span className="text-sm font-medium">Noter: </span>
+                        <span className="text-sm text-muted-foreground">{entry.notes}</span>
                       </div>
                     )}
-                  </div>
+                  </CardContent>
+                </Card>
+              ))
+            }
+          </div>
+        ) : (
+          <Card>
+            <CardContent className="p-8 text-center">
+              <p className="text-muted-foreground">
+                Ingen daglige logninger endnu. Start med at logge dine oplevelser for at se historik.
+              </p>
+            </CardContent>
+          </Card>
+        )}
 
-                  {/* Quick symptoms preview */}
-                  {mainEntry.symptoms && mainEntry.symptoms.length > 0 && (
-                    <div>
-                      <p className="text-sm text-muted-foreground mb-2">
-                        {mainEntry.symptoms.length} symptom{mainEntry.symptoms.length !== 1 ? 'er' : ''} registreret
-                      </p>
+        {/* Baby Logs */}
+        {babyLogs.length > 0 && (
+          <div className="space-y-4">
+            <h2 className="text-base font-medium">Baby logninger</h2>
+            {babyLogs
+              .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+              .map((log) => (
+                <Card key={log.id}>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="flex items-center text-sm">
+                      <Calendar className="w-4 h-4 mr-2 text-accent" />
+                      {formatDate(log.date)}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="grid grid-cols-2 gap-4">
+                      {log.sleep_hours && (
+                        <div className="text-sm">
+                          <span className="font-medium">Søvn:</span> {log.sleep_hours} timer
+                        </div>
+                      )}
+                      {log.feeding_times && (
+                        <div className="text-sm">
+                          <span className="font-medium">Måltider:</span> {log.feeding_times}
+                        </div>
+                      )}
+                      {log.diaper_changes && (
+                        <div className="text-sm">
+                          <span className="font-medium">Blesskift:</span> {log.diaper_changes}
+                        </div>
+                      )}
+                      {log.weight_grams && (
+                        <div className="text-sm">
+                          <span className="font-medium">Vægt:</span> {log.weight_grams}g
+                        </div>
+                      )}
                     </div>
-                  )}
-
-                  <p className="text-xs text-muted-foreground">
-                    Klik for at se fuld rapport →
-                  </p>
-                </CardContent>
-              </Card>
-            );
-            })}
-
-            {/* Legacy wellbeing data from localStorage - gradually phase out */}
-            {/* This section can be removed once all users have migrated to Supabase */}
+                    
+                    {log.notes && (
+                      <div>
+                        <span className="text-sm font-medium">Noter: </span>
+                        <span className="text-sm text-muted-foreground">{log.notes}</span>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ))
+            }
           </div>
         )}
       </div>

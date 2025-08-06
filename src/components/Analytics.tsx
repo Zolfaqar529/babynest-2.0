@@ -23,12 +23,7 @@ interface AnalyticsProps {
 }
 
 export default function Analytics({ onBack }: AnalyticsProps) {
-  const { dailyEntries, loading, refreshData } = useSupabaseData();
-  
-  // Refresh data when component mounts
-  React.useEffect(() => {
-    refreshData();
-  }, [refreshData]);
+  const { dailyEntries, loading } = useSupabaseData();
 
   // Prepare data for charts
   const prepareChartData = () => {
@@ -306,7 +301,7 @@ export default function Analytics({ onBack }: AnalyticsProps) {
           </Card>
         )}
 
-        {dailyEntries.length === 0 && (
+        {dailyEntries.length === 0 && !loading && (
           <Card>
             <CardContent className="p-8 text-center">
               <p className="text-muted-foreground">

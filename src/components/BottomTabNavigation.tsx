@@ -10,7 +10,7 @@ export default function BottomTabNavigation({ activeTab, onTabChange }: BottomTa
     { id: "dashboard", icon: Home, label: "Hjem" },
     { id: "wellbeing", icon: Heart, label: "Velbefindende" },
     { id: "development", icon: Baby, label: "Baby" },
-    { id: "insights", icon: BarChart3, label: "Data" },
+    { id: "insights", icon: BarChart3, label: "Indsigter" },
     { id: "settings", icon: Settings, label: "Indstillinger" }
   ];
 

@@ -7,7 +7,6 @@ import { useOptimizedAuth } from "@/hooks/useOptimizedAuth";
 import Dashboard from "@/components/Dashboard";
 import DailyTracking from "@/components/DailyTracking";
 import AIChat from "@/components/AIChat";
-import DataHistory from "@/components/DataHistory";
 import BabyDevelopment from "@/components/BabyDevelopment";
 import BabyDevelopmentDetail from "@/components/BabyDevelopmentDetail";
 import Wellbeing from "@/components/Wellbeing";
@@ -15,6 +14,7 @@ import Profile from "@/components/Profile";
 import Analytics from "@/components/Analytics";
 import BabyTracking from "@/components/BabyTracking";
 import SettingsProfile from "@/components/SettingsProfile";
+import DataHistory from "@/components/DataHistory";
 import BottomTabNavigation from "@/components/BottomTabNavigation";
 import { Heart } from "lucide-react";
 
@@ -267,11 +267,11 @@ function AppContent() {
         </div>
       );
     
-    case "tracking":
+    case "daily-tracking":
       return (
         <div className="animate-scale-in">
           <DailyTracking 
-            onBack={() => handleTabChange("dashboard")} 
+            onBack={() => setCurrentPage("dashboard")} 
             onSave={handleTrackingSave}
           />
         </div>
