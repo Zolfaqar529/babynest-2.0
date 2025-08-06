@@ -7,6 +7,8 @@ import WelcomeModal from "./WelcomeModal";
 import WeekInfoWidget from "./WeekInfoWidget";
 import DailyReminderWidget from "./DailyReminderWidget";
 import TodayWidget from "./TodayWidget";
+import QuickActionsWidget from "./QuickActionsWidget";
+import DailyHealthGoalsWidget from "./DailyHealthGoalsWidget";
 import { useSupabaseData } from "@/hooks/useSupabaseData";
 import { useOptimizedAuth } from "@/hooks/useOptimizedAuth";
 import { calculatePregnancyInfo } from "@/utils/pregnancyCalculations";
@@ -140,7 +142,7 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 p-4 pb-20">
-      <div className="max-w-sm mx-auto space-y-4">
+      <div className="max-w-sm mx-auto space-y-6">
         {/* Date */}
         <div className="pt-2">
           <p className="text-sm text-muted-foreground">
@@ -191,6 +193,12 @@ export default function Dashboard({ userProfile, onNavigate }: DashboardProps) {
           todayStats={todayStats}
           onNavigateToTracking={() => onNavigate("daily-tracking")}
         />
+
+        {/* Quick Actions */}
+        <QuickActionsWidget onNavigate={onNavigate} />
+
+        {/* Daily Health Goals */}
+        <DailyHealthGoalsWidget todayEntry={todayEntry} />
 
         {/* Baby illustration section */}
         <div className="nordic-card bg-gradient-to-br from-warm-beige to-warm-sand overflow-hidden">
