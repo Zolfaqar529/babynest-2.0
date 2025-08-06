@@ -60,8 +60,9 @@ function AppContent() {
         });
         setOnboardingStep(null);
       } else {
-        // User is authenticated but has no profile/baby data - show onboarding
-        setOnboardingStep('welcome');
+        // User is authenticated but has no profile/baby data - stay in preparing state
+        // Don't redirect to welcome flow
+        setOnboardingStep(null);
       }
     } else if (!user && !loading) {
       // No user authenticated - show welcome
@@ -111,11 +112,20 @@ function AppContent() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-primary to-primary-glow flex items-center justify-center shadow-warm animate-pulse">
-            <Heart className="w-8 h-8 text-primary-foreground fill-primary-foreground" />
+        <div className="text-center animate-fade-in">
+          <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-primary to-primary-glow flex items-center justify-center shadow-warm animate-pulse">
+            <Heart className="w-10 h-10 text-primary-foreground fill-primary-foreground animate-scale-in" />
           </div>
-          <p className="text-muted-foreground">Indlæser din profil...</p>
+          <div className="space-y-3">
+            <div className="flex justify-center space-x-1">
+              <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+              <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+              <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+            </div>
+            <p className="text-muted-foreground font-nunito animate-fade-in" style={{ animationDelay: '500ms' }}>
+              Indlæser din profil...
+            </p>
+          </div>
         </div>
       </div>
     );
@@ -149,11 +159,23 @@ function AppContent() {
   if (!userProfile) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-accent/10 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-primary to-primary-glow flex items-center justify-center shadow-warm animate-pulse">
-            <Heart className="w-8 h-8 text-primary-foreground fill-primary-foreground" />
+        <div className="text-center animate-fade-in">
+          <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-primary to-primary-glow flex items-center justify-center shadow-warm">
+            <Heart className="w-10 h-10 text-primary-foreground fill-primary-foreground animate-scale-in" />
           </div>
-          <p className="text-muted-foreground">Forbereder din profil...</p>
+          <div className="space-y-3">
+            <div className="flex justify-center space-x-1">
+              <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+              <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+              <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+            </div>
+            <p className="text-muted-foreground font-nunito animate-fade-in" style={{ animationDelay: '500ms' }}>
+              Forbereder din profil...
+            </p>
+            <p className="text-xs text-muted-foreground/70 font-nunito animate-fade-in" style={{ animationDelay: '750ms' }}>
+              Dette tager kun et øjeblik
+            </p>
+          </div>
         </div>
       </div>
     );
@@ -165,7 +187,7 @@ function AppContent() {
   switch (currentPage) {
     case "dashboard":
       return (
-        <div className="pb-20">
+        <div className="pb-20 animate-fade-in">
           <Dashboard userProfile={userProfile} onNavigate={navigateToPage} />
           <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
         </div>
@@ -173,7 +195,7 @@ function AppContent() {
     
     case "wellbeing":
       return (
-        <div className="pb-20">
+        <div className="pb-20 animate-slide-in-right">
           <Wellbeing onBack={() => handleTabChange("dashboard")} />
           <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
         </div>
@@ -214,31 +236,37 @@ function AppContent() {
     
     case "tracking":
       return (
-        <DailyTracking 
-          onBack={() => handleTabChange("dashboard")} 
-          onSave={handleTrackingSave}
-        />
+        <div className="animate-scale-in">
+          <DailyTracking 
+            onBack={() => handleTabChange("dashboard")} 
+            onSave={handleTrackingSave}
+          />
+        </div>
       );
     
     case "chat":
       return (
-        <AIChat 
-          onBack={() => handleTabChange("dashboard")} 
-          userProfile={userProfile}
-        />
+        <div className="animate-scale-in">
+          <AIChat 
+            onBack={() => handleTabChange("dashboard")} 
+            userProfile={userProfile}
+          />
+        </div>
       );
     
     case "baby-detail":
       return (
-        <BabyDevelopmentDetail 
-          userProfile={userProfile}
-          onBack={() => handleTabChange("dashboard")}
-        />
+        <div className="animate-fade-in">
+          <BabyDevelopmentDetail 
+            userProfile={userProfile}
+            onBack={() => handleTabChange("dashboard")}
+          />
+        </div>
       );
     
     default:
       return (
-        <div className="pb-20">
+        <div className="pb-20 animate-fade-in">
           <Dashboard userProfile={userProfile} onNavigate={navigateToPage} />
           <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
         </div>
