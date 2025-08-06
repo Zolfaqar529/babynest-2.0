@@ -18,7 +18,7 @@ export default function WelcomeModal({ isOpen, onClose, userName }: WelcomeModal
               <Heart className="w-8 h-8 text-primary-foreground fill-primary-foreground" />
             </div>
             
-            <DialogTitle className="text-2xl font-playfair font-medium text-warm-text mb-2">
+            <DialogTitle className="text-lg font-playfair font-medium text-warm-text mb-2">
               Velkommen til, {userName}! 🎉
             </DialogTitle>
           </div>

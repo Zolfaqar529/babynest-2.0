@@ -190,8 +190,8 @@ Jeg er her for at hjælpe 💕`;
               <Sparkles className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h3 className="text-lg font-playfair font-medium">AI Rådgiver</h3>
-              <p className="text-sm text-muted-foreground font-normal">
+              <h3 className="text-base font-playfair font-medium">AI Rådgiver</h3>
+              <p className="text-xs text-muted-foreground font-normal">
                 Specialiseret i graviditet og postpartum sundhed
               </p>
             </div>
@@ -199,7 +199,7 @@ Jeg er her for at hjælpe 💕`;
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-3">
-            <label htmlFor="ai-input" className="text-sm font-medium">
+            <label htmlFor="ai-input" className="text-xs font-medium">
               Hvordan kan jeg hjælpe dig i dag?
             </label>
             <Textarea

@@ -89,8 +89,8 @@ export default function DataHistory({ onBack }: DataHistoryProps) {
             Tilbage
           </Button>
           <div>
-            <h1 className="text-lg font-bold">Mine Data & Historik</h1>
-            <p className="text-muted-foreground">
+            <h1 className="text-base font-bold">Mine Data & Historik</h1>
+            <p className="text-xs text-muted-foreground">
               {dailyEntries.length} registreringer + {aiResponses.length} AI samtaler
             </p>
           </div>
