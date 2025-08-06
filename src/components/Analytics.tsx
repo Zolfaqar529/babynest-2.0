@@ -1,22 +1,9 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  AreaChart,
-  Area
-} from 'recharts';
 import { ArrowLeft, TrendingUp, Heart, Brain, Zap } from 'lucide-react';
 import { useSupabaseData } from '@/hooks/useSupabaseData';
-import { format, parseISO, subDays } from 'date-fns';
+import { format, subDays } from 'date-fns';
 
 interface AnalyticsProps {
   onBack: () => void;
@@ -30,8 +17,8 @@ export default function Analytics({ onBack }: AnalyticsProps) {
     refreshData();
   }, []);
 
-  // Prepare data for charts
-  const prepareChartData = () => {
+  // Prepare data for calculations only
+  const prepareData = () => {
     const last30Days = Array.from({ length: 30 }, (_, i) => {
       const date = subDays(new Date(), 29 - i);
       const dateStr = format(date, 'yyyy-MM-dd');
@@ -72,12 +59,12 @@ export default function Analytics({ onBack }: AnalyticsProps) {
       .slice(0, 10);
   };
 
-  const chartData = prepareChartData();
+  const data = prepareData();
   const symptomData = prepareSymptomData();
 
   // Calculate averages
-  const calculateAverage = (field: keyof typeof chartData[0]) => {
-    const values = chartData
+  const calculateAverage = (field: keyof typeof data[0]) => {
+    const values = data
       .map(d => d[field])
       .filter(v => v !== null && typeof v === 'number') as number[];
     
@@ -93,8 +80,8 @@ export default function Analytics({ onBack }: AnalyticsProps) {
   const avgNausea = calculateAverage('nausea');
   
   // Calculate trends
-  const recentData = chartData.slice(-7); // Last 7 days
-  const olderData = chartData.slice(-14, -7); // Previous 7 days
+  const recentData = data.slice(-7); // Last 7 days
+  const olderData = data.slice(-14, -7); // Previous 7 days
   
   const getMoodTrend = () => {
     const recentAvg = recentData.filter(d => d.mood).reduce((sum, d) => sum + (d.mood || 0), 0) / recentData.filter(d => d.mood).length;
@@ -133,13 +120,13 @@ export default function Analytics({ onBack }: AnalyticsProps) {
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div>
-            <h1 className="text-lg font-semibold">Visuelle indsigter</h1>
-            <p className="text-sm text-muted-foreground">Dine mønstre og udvikling over tid</p>
+            <h1 className="text-lg font-semibold">Indsigter</h1>
+            <p className="text-sm text-muted-foreground">Dine gennemsnitsværdier og trends</p>
           </div>
         </div>
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center space-x-3">
@@ -198,162 +185,7 @@ export default function Analytics({ onBack }: AnalyticsProps) {
           </Card>
         </div>
 
-        {/* Energy & Mood Chart */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center text-sm">
-              <TrendingUp className="w-4 h-4 mr-2 text-primary" />
-              Energi og humør over tid
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis 
-                    dataKey="date" 
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={12}
-                  />
-                  <YAxis 
-                    domain={[0, 10]}
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={12}
-                  />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))',
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px'
-                    }}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="energy" 
-                    stroke="hsl(var(--primary))" 
-                    strokeWidth={2}
-                    name="Energi"
-                    connectNulls={false}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="mood" 
-                    stroke="hsl(var(--accent))" 
-                    strokeWidth={2}
-                    name="Humør"
-                    connectNulls={false}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Sleep Quality Chart */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center text-sm">
-              <Heart className="w-4 h-4 mr-2 text-success" />
-              Søvn timer vs kvalitet over tid
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis 
-                    dataKey="date" 
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={12}
-                  />
-                  <YAxis 
-                    domain={[0, 12]}
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={12}
-                  />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))',
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px'
-                    }}
-                  />
-                  <Area 
-                    type="monotone" 
-                    dataKey="sleep" 
-                    stroke="hsl(var(--success))" 
-                    fill="hsl(var(--success) / 0.2)"
-                    strokeWidth={2}
-                    name="Søvn timer"
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="sleep_quality" 
-                    stroke="hsl(var(--primary))" 
-                    strokeWidth={2}
-                    name="Søvnkvalitet"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Stress & Nausea Chart */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center text-sm">
-              <TrendingUp className="w-4 h-4 mr-2 text-warning" />
-              Stress og kvalme niveau
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis 
-                    dataKey="date" 
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={12}
-                  />
-                  <YAxis 
-                    domain={[0, 10]}
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={12}
-                  />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))',
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px'
-                    }}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="stress" 
-                    stroke="hsl(var(--warning))" 
-                    strokeWidth={2}
-                    name="Stress"
-                    connectNulls={false}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="nausea" 
-                    stroke="hsl(var(--destructive))" 
-                    strokeWidth={2}
-                    name="Kvalme"
-                    connectNulls={false}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Symptoms Frequency */}
+        {/* Top Symptoms */}
         {symptomData.length > 0 && (
           <Card>
             <CardHeader>
@@ -363,36 +195,21 @@ export default function Analytics({ onBack }: AnalyticsProps) {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={symptomData} layout="horizontal">
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis 
-                      type="number"
-                      stroke="hsl(var(--muted-foreground))"
-                      fontSize={12}
-                    />
-                    <YAxis 
-                      type="category"
-                      dataKey="symptom"
-                      stroke="hsl(var(--muted-foreground))"
-                      fontSize={12}
-                      width={100}
-                    />
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: 'hsl(var(--card))',
-                        border: '1px solid hsl(var(--border))',
-                        borderRadius: '8px'
-                      }}
-                    />
-                    <Bar 
-                      dataKey="count" 
-                      fill="hsl(var(--primary) / 0.8)"
-                      name="Antal gange"
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
+              <div className="space-y-3">
+                {symptomData.slice(0, 5).map((item, index) => (
+                  <div key={item.symptom} className="flex justify-between items-center">
+                    <span className="text-sm">{item.symptom}</span>
+                    <div className="flex items-center space-x-2">
+                      <div className="w-20 bg-muted rounded-full h-2">
+                        <div 
+                          className="bg-primary h-2 rounded-full" 
+                          style={{ width: `${(item.count / symptomData[0].count) * 100}%` }}
+                        />
+                      </div>
+                      <span className="text-sm text-muted-foreground">{item.count}</span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>
