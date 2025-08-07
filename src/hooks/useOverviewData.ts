@@ -37,7 +37,7 @@ export interface ChartData {
 }
 
 export function useOverviewData() {
-  const { dailyEntries, profile, loading: dataLoading } = useSupabaseData();
+  const { dailyEntries, babyLogs, profile, loading: dataLoading } = useSupabaseData();
   const [loading, setLoading] = useState(true);
   const [timelineData, setTimelineData] = useState<TimelineDay[]>([]);
   const [summaryData, setSummaryData] = useState<SummaryData | null>(null);
@@ -47,7 +47,7 @@ export function useOverviewData() {
     if (!dataLoading && dailyEntries) {
       processData();
     }
-  }, [dataLoading, dailyEntries]);
+  }, [dataLoading, dailyEntries, babyLogs]);
 
   const processData = () => {
     const timeline = generateTimelineData();
@@ -103,13 +103,25 @@ export function useOverviewData() {
     const last7Days = timelineData.slice(-7);
     const previous7Days = timelineData.slice(-14, -7);
 
-    // Most common symptoms
+    // Most common symptoms from both daily entries and baby logs
     const symptomCounts: { [key: string]: number } = {};
+    
+    // Count symptoms from daily tracking
     dailyEntries.forEach(entry => {
       if (entry.symptoms) {
         entry.symptoms.forEach(symptom => {
           symptomCounts[symptom] = (symptomCounts[symptom] || 0) + 1;
         });
+      }
+    });
+
+    // Add notes from baby logs as "symptoms" if they contain concerning content
+    babyLogs.forEach(log => {
+      if (log.notes && log.notes.trim()) {
+        symptomCounts['Baby noter'] = (symptomCounts['Baby noter'] || 0) + 1;
+      }
+      if (log.sleep_quality && log.sleep_quality < 5) {
+        symptomCounts['Dårlig baby søvn'] = (symptomCounts['Dårlig baby søvn'] || 0) + 1;
       }
     });
 
@@ -138,7 +150,7 @@ export function useOverviewData() {
     const moodTrend = recentMoodAvg > previousMoodAvg ? 'improving' : recentMoodAvg < previousMoodAvg ? 'declining' : 'stable';
     const energyTrend = recentEnergyAvg > previousEnergyAvg ? 'improving' : recentEnergyAvg < previousEnergyAvg ? 'declining' : 'stable';
 
-    // Generate weekly summary text
+    // Generate weekly summary text including baby data
     const weeklySummary = generateWeeklySummaryText(mostCommonSymptoms, moodTrend, energyTrend);
 
     return {
@@ -172,13 +184,25 @@ export function useOverviewData() {
       .filter(d => d.sleep !== null)
       .map(d => ({ date: d.formattedDate, value: d.sleep! }));
 
-    // Symptoms frequency
+    // Symptoms frequency including baby data
     const symptomCounts: { [key: string]: number } = {};
+    
+    // Count symptoms from daily tracking
     dailyEntries.forEach(entry => {
       if (entry.symptoms) {
         entry.symptoms.forEach(symptom => {
           symptomCounts[symptom] = (symptomCounts[symptom] || 0) + 1;
         });
+      }
+    });
+
+    // Add baby tracking data to symptoms
+    babyLogs.forEach(log => {
+      if (log.notes && log.notes.trim()) {
+        symptomCounts['Baby dokumentation'] = (symptomCounts['Baby dokumentation'] || 0) + 1;
+      }
+      if (log.mood_rating && log.mood_rating < 5) {
+        symptomCounts['Baby utilpasshed'] = (symptomCounts['Baby utilpasshed'] || 0) + 1;
       }
     });
 
@@ -198,8 +222,11 @@ export function useOverviewData() {
     const topSymptoms = symptoms.slice(0, 3).map(s => s.symptom).join(', ');
     const moodText = moodTrend === 'improving' ? 'forbedret' : moodTrend === 'declining' ? 'forværret' : 'stabilt';
     const energyText = energyTrend === 'improving' ? 'forbedret' : energyTrend === 'declining' ? 'forværret' : 'stabilt';
+    
+    const babyDataCount = babyLogs.length;
+    const babyText = babyDataCount > 0 ? ` ${babyDataCount} baby-logføringer registreret.` : '';
 
-    return `De mest rapporterede symptomer: ${topSymptoms}. Humør har været ${moodText} og energiniveau ${energyText} i løbet af ugen.`;
+    return `De mest rapporterede symptomer: ${topSymptoms}. Humør har været ${moodText} og energiniveau ${energyText} i løbet af ugen.${babyText}`;
   };
 
   const generateReport = async () => {

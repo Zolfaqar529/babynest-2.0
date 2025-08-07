@@ -140,7 +140,7 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
         nausea_level: todayEntry.nausea_level || 1
       });
     }
-  }, []); // Empty dependency array to run only once
+  }, [getTodayEntry]); // Depend on the function to reload when data changes
 
   const commonSymptoms = [
     "Kvalme", "Hovedpine", "Træthed", "Rygsmerter", 
@@ -193,9 +193,12 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
         source_tab: 'tracking'
       });
 
+      // Refresh data after saving
+      await refreshData();
+
       toast({
         title: "Gemt!",
-        description: "Dine daglige data er gemt!",
+        description: "Dine daglige data er gemt og vil nu vises i Overblik!",
       });
 
       if (onSave) {
@@ -205,7 +208,7 @@ export default function DailyTracking({ onBack, onSave }: DailyTrackingProps) {
       console.error('Save error:', error);
       toast({
         title: "Fejl",
-        description: "Der opstod en fejl ved gemning",
+        description: "Der opstod en fejl ved gemning. Prøv igen.",
         variant: "destructive"
       });
     }
