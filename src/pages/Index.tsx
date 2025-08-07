@@ -12,7 +12,7 @@ import BabyDevelopment from "@/components/BabyDevelopment";
 import BabyDevelopmentDetail from "@/components/BabyDevelopmentDetail";
 import Wellbeing from "@/components/Wellbeing";
 import Profile from "@/components/Profile";
-import Analytics from "@/components/Analytics";
+import OverviewPage from "@/components/OverviewPage";
 import BabyTracking from "@/components/BabyTracking";
 import Settings from "@/components/Settings";
 import DataHistory from "@/components/DataHistory";
@@ -238,7 +238,7 @@ function AppContent() {
     case "insights":
       return (
         <div className="pb-20">
-          <Analytics 
+          <OverviewPage 
             onBack={() => handleTabChange("dashboard")} 
           />
           <BottomTabNavigation activeTab={activeTab} onTabChange={handleTabChange} />

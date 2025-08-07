@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSupabaseData } from './useSupabaseData';
 import { format, subDays, startOfWeek, endOfWeek, eachDayOfInterval } from 'date-fns';
 import { da } from 'date-fns/locale';
+import type { PDFReportData } from './pdfGenerator';
 
 export interface TimelineDay {
   date: string;
@@ -202,13 +203,82 @@ export function useOverviewData() {
   };
 
   const generateReport = async () => {
-    // Implementation for PDF generation
-    console.log('Generating PDF report...');
+    if (!summaryData || !chartData || !profile) {
+      console.error('Manglende data til rapport generation');
+      return;
+    }
+
+    const { generatePDFReport } = await import('./pdfGenerator');
+    const { calculatePregnancyWeek } = await import('../utils/pregnancyCalculations');
+    
+    const currentWeek = calculatePregnancyWeek(profile.due_date || '');
+    
+    const reportData: PDFReportData = {
+      userProfile: {
+        motherName: profile.parent_name || profile.user_name || 'Mor',
+        expectedDate: profile.due_date || '',
+        babyName: profile.baby_name || 'Baby',
+        currentWeek: currentWeek,
+      },
+      timelineData,
+      summaryData,
+      chartData,
+      generatedDate: new Date().toLocaleDateString('da-DK'),
+    };
+
+    try {
+      const pdfBlob = await generatePDFReport(reportData);
+      const url = URL.createObjectURL(pdfBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `BabyNest-Rapport-${new Date().toISOString().split('T')[0]}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Fejl ved PDF generation:', error);
+    }
   };
 
   const exportCSV = async () => {
-    // Implementation for CSV export
-    console.log('Exporting CSV...');
+    if (!summaryData || !chartData || !profile) {
+      console.error('Manglende data til CSV eksport');
+      return;
+    }
+
+    const { exportToCSV } = await import('./pdfGenerator');
+    const { calculatePregnancyWeek } = await import('../utils/pregnancyCalculations');
+    
+    const currentWeek = calculatePregnancyWeek(profile.due_date || '');
+    
+    const reportData: PDFReportData = {
+      userProfile: {
+        motherName: profile.parent_name || profile.user_name || 'Mor',
+        expectedDate: profile.due_date || '',
+        babyName: profile.baby_name || 'Baby',
+        currentWeek: currentWeek,
+      },
+      timelineData,
+      summaryData,
+      chartData,
+      generatedDate: new Date().toLocaleDateString('da-DK'),
+    };
+
+    try {
+      const csvContent = exportToCSV(reportData);
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `BabyNest-Data-${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Fejl ved CSV eksport:', error);
+    }
   };
 
   return {

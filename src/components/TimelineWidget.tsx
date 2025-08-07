@@ -18,10 +18,13 @@ export function TimelineWidget({ data }: TimelineWidgetProps) {
     { label: 'Sidste 7 dage', days: 7 },
     { label: '8-14 dage siden', days: 7 },
     { label: '15-21 dage siden', days: 7 },
-    { label: '22-30 dage siden', days: 7 },
+    { label: '22-30 dage siden', days: 9 },
   ];
 
-  const currentData = data.slice(currentPeriod * 7, (currentPeriod + 1) * 7);
+  const itemsPerPeriod = currentPeriod === 3 ? 9 : 7; // Last period shows 9 days to complete 30 days
+  const startIndex = currentPeriod === 3 ? 21 : currentPeriod * 7;
+  const endIndex = currentPeriod === 3 ? 30 : (currentPeriod + 1) * 7;
+  const currentData = data.slice(startIndex, endIndex);
 
   const getStatusIcon = (status: TimelineDay['status']) => {
     switch (status) {
@@ -94,7 +97,7 @@ export function TimelineWidget({ data }: TimelineWidgetProps) {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-7 gap-2">
+        <div className={`grid gap-2 ${currentPeriod === 3 ? 'grid-cols-3' : 'grid-cols-7'}`}>
           {currentData.map((day, index) => (
             <Button
               key={day.date}

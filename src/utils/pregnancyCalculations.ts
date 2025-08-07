@@ -62,6 +62,20 @@ function getBabySizeForWeek(week: number): string {
   return "baby";
 }
 
+export function calculatePregnancyWeek(expectedDate: string): number {
+  if (!expectedDate) return 0;
+  
+  const expectedDateObj = new Date(expectedDate);
+  const today = new Date();
+  
+  // Calculate pregnancy weeks from conception (2 weeks after LMP)
+  const pregnancyStart = new Date(expectedDateObj);
+  pregnancyStart.setDate(pregnancyStart.getDate() - 280); // 40 weeks = 280 days
+  
+  const pregnancyWeeks = differenceInWeeks(today, pregnancyStart);
+  return Math.min(42, Math.max(0, pregnancyWeeks));
+}
+
 export function getWelcomeMessage(
   userName: string, 
   pregnancyInfo: PregnancyInfo
